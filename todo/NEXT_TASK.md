@@ -41,7 +41,10 @@ Use these working identifiers consistently:
 - `gla-ffi` exposing a typed `health_check()` through `flutter_rust_bridge`.
 - A Flutter screen that invokes and visibly renders the real Rust health result.
 - Rust unit test and Flutter test for the bridge behavior.
-- `rust-toolchain.toml`, pinned Flutter metadata/documentation, and lockfiles.
+- `rust-toolchain.toml` pinned to Rust `1.93.1`.
+- A repository version file and documentation pinning one exact Flutter stable patch selected during Gate 1; `scripts/doctor.sh` must check it.
+- Exactly matching pinned versions for the `flutter_rust_bridge` runtime and code generator; pre-release versions require separate user approval with rationale.
+- Committed `Cargo.lock` and `pubspec.lock`. System tools such as Clang, CMake, Ninja and pkg-config use documented compatibility minimums plus observed versions rather than exact Ubuntu package pins.
 - `justfile` with narrowly scoped `doctor`, `test`, `analyze` and `run` commands.
 - `scripts/doctor.sh` that reports required versions and checks Portal interface availability without changing the system.
 - `.gitignore` that excludes build outputs, local secrets, downloaded models/dictionaries and all local copyrighted OCR fixture directories.
