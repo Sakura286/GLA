@@ -81,7 +81,8 @@
 - 每次请求记录 input/output token、当前会话累计和全部历史累计。Provider 返回 usage 时标记为 `reported`；否则使用统一近似算法并标记为 `estimated`。
 - Token 记录必须包含 Provider、模型和 estimator/version；不同 Provider 的 token 口径只作近似观察，不伪装成精确可比。
 - 金额、currency、模型单价、账单对账和 monetary hard cap 全部留待 post-MVP。
-- AI 请求默认包含当前修正文、最近少量上下文、游戏名、说话人和可选术语表，不包含整段历史或截图。
+- AI 请求默认只包含当前用户确认过的修正文。最近上下文、游戏名、说话人和术语表分别 opt-in；截图永不发送。
+- 首次使用每个 Provider 时展示 endpoint、可能发送的字段和本地保存策略。Manual mode 发送前可查看 payload preview；auto mode 必须单独明确启用，并只沿用用户确认过的字段范围。
 - 默认输出中文，目标语言可切换并分别缓存。
 - 返回值使用版本化 JSON Schema：整句翻译、分段对应、语法点、歧义/不确定性、专有名词备注。
 - Provider 不支持原生 Structured Outputs 时，退化为“JSON 指令 + 客户端 Schema 校验 + 有限重试”，并允许查看失败的原始响应。
@@ -585,12 +586,12 @@ galgame-language-assistant/
 1. 定义 Provider 能力矩阵：JSON Schema、usage、streaming、max tokens。
 2. 实现 OpenAI-compatible `/v1/chat/completions` 基线；不要假定所有端点支持 Responses API。
 3. API Key 写入 Secret Service/keyring，测试 SQLite/日志/备份中不存在密钥。
-4. 实现请求预览和上下文构建。
+4. 实现 minimal-disclosure 上下文构建与 payload preview：默认仅当前修正文，其他文本字段分别 opt-in；首次使用 Provider 显示 endpoint、字段范围和本地保存策略。
 5. 实现 JSON Schema 校验、有限重试和原始失败响应查看。
 6. 实现缓存键和提示词版本化。
 7. 实现 request/session/lifetime token accounting；优先使用 reported usage，否则使用带版本的 estimator。实现用户可配置的 per-session token cap。
 8. 自动模式只接收稳定、高于置信度阈值、未命中缓存的新句子。
-9. 实现手动热键和设置中的自动模式。
+9. 实现手动热键和设置中的自动模式。Auto mode 需要单独 consent，并锁定用户已确认的 outbound field scope。
 10. 用本地 mock server 测试成功、429、超时、无 usage、非法 JSON、token cap 耗尽和中途取消。
 
 ### Phase 8：隐私、诊断与 MVP 验收
