@@ -39,7 +39,7 @@
 - OCR 引擎以内部接口隔离，可选择不同模型和预处理方案。
 - 低置信度结果明确标记；不得静默“纠正”为看似合理的句子。
 - 用户可编辑 OCR 结果；原始文本与修正文同时保留，后续分词、AI 和卡片基于修正文重新计算。
-- 云端视觉复核只在用户主动调用时启用，默认不上传截图。
+- MVP 不实现 cloud visual OCR review；AI 只接收文本，截图永不上传。多模态复核留待 post-MVP 独立评估。
 - 样板游戏建立人工真值数据集；候选门槛为 CER ≤ 1%、整句完全正确率 ≥ 90%。未知游戏不承诺统一准确率，只透明报告置信度和兼容情况。
 - 从稳定帧到 OCR、分词和振假名显示的长期 CPU-only 目标为 warmed P95 ≤ 1.5 秒；AI 延迟单独计算。首个可复核 reference machine 是 Intel Core i7-12700F（12 cores / 20 threads），结果不得泛化为所有“普通 CPU”。
 
@@ -112,6 +112,7 @@
 - Flatpak、AppImage、deb/rpm 安装包。
 - 对 Ubuntu 26.04 + GNOME Wayland 以外环境作首版支持承诺。
 - 程序保证 always-on-top、为置顶强制 XWayland 或安装 GNOME Shell extension。
+- Cloud visual OCR review、截图上传和多模态 Provider capability。
 
 ## 3. 推荐技术架构
 
