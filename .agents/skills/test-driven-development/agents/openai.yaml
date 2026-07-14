@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test-Driven Development"
+  short_description: "Enforce safe RED-GREEN-REFACTOR for production behavior"
+  default_prompt: "Use $test-driven-development to implement this behavior with verified RED-GREEN-REFACTOR cycles."

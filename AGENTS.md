@@ -20,6 +20,7 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 
 - Activate `.agents/skills/grill-me/SKILL.md` only when the user explicitly asks to use `grill-me` or asks to be grilled. Do not trigger it implicitly.
 - Read and follow `.agents/skills/commit-work/SKILL.md` when preparing or creating commits. It does not override the requirement for explicit user authorization to commit or push.
+- Read and follow `.agents/skills/test-driven-development/SKILL.md` before implementing production behavior, bug fixes or behavior-preserving refactors.
 
 ## Commit conventions
 
