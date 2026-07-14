@@ -1,0 +1,703 @@
+# Galgame Language Assistant 初期设计与实施计划
+
+> **For Hermes:** 实施前加载 `test-driven-development`；按阶段执行，每个阶段结束后用真实工具输出验证。未经用户确认，不跨越 Spike 直接开发完整产品。
+
+**Goal:** 构建一个 Linux 优先、核心可移植的 Galgame 日语学习助手：自动从游戏窗口获取日文文本，本地拆词、查词与振假名，收藏生词并用 FSRS 复习，同时可选调用 OpenAI-compatible API 做结构化翻译与语法解释。
+
+**Architecture:** Flutter/Dart 负责跨平台 UI，Rust 以内嵌库形式负责领域核心、OCR/NLP 管线、SQLite、FSRS 和 AI 编排；Linux 平台适配层通过 XDG Desktop Portal + PipeWire 捕获 Steam/Proton 游戏窗口。所有外部能力先以内部接口隔离，MVP 不加载第三方可执行插件。
+
+**Tech Stack:** Flutter/Dart、Rust、flutter_rust_bridge、XDG Desktop Portal、PipeWire、ONNX Runtime、SQLite、FSRS、OpenAI-compatible HTTP API。
+
+---
+
+## 1. 已确认的产品决策
+
+### 1.1 平台与样板
+
+- 首发与唯一承诺环境：Ubuntu 26.04 LTS、GNOME Wayland。
+- 首个样板游戏：Steam/Proton 下的《Fate/stay night REMASTERED》（Steam App ID `2396980`）。
+- Windows、Android 暂不提供可运行版本，但核心数据模型和 UI 组件不得绑定 Linux 概念。
+- Android 最终功能范围以后决定；MVP 不实现 MediaProjection、悬浮窗或跨应用 OCR。
+- 游戏首版要求窗口化或无边框窗口模式。
+- 首版只提供源码构建。
+
+### 1.2 文本捕获
+
+- 通用性优先，因此 OCR 是主路径；文本 Hook 后置。
+- 用户开始学习会话时，通过 ScreenCast Portal 选择游戏窗口。
+- 用户首次框选对话框区域；区域使用相对坐标保存到游戏配置档。
+- 软件监测区域变化，等待文本稳定后自动 OCR。
+- 提供 GlobalShortcuts Portal 全局热键进行手动重识别；不支持 Portal 的环境退化为应用内按钮。
+- 不持续识别整个屏幕。
+- 阅读历史保存文本和元信息；临时截图 OCR 完成后删除，只有收藏或明确标记时永久保存截图。
+
+### 1.3 OCR 策略
+
+- 本地 OCR 默认运行，CPU 路径必须可用；GPU/NPU 只作可选加速。
+- OCR 引擎以内部接口隔离，可选择不同模型和预处理方案。
+- 低置信度结果明确标记；不得静默“纠正”为看似合理的句子。
+- 用户可编辑 OCR 结果；原始文本与修正文同时保留，后续分词、AI 和卡片基于修正文重新计算。
+- 云端视觉复核只在用户主动调用时启用，默认不上传截图。
+- 样板游戏建立人工真值数据集；候选门槛为 CER ≤ 1%、整句完全正确率 ≥ 90%。未知游戏不承诺统一准确率，只透明报告置信度和兼容情况。
+- 从台词稳定到 OCR、分词和振假名显示，普通 CPU 目标延迟 ≤ 1.5 秒；AI 延迟单独计算。
+
+### 1.4 日语学习能力
+
+- 本地分词、振假名和词典查询为基础能力；API 不可用时仍能工作。
+- 阅读侧边栏默认显示汉字振假名，可全局一键隐藏。
+- 复习卡正面默认隐藏读音，答案面显示。
+- 用户点击词语查看释义，再明确点击收藏；不自动把查过的词全部做成卡。
+- 收藏时自动保存词元、读音、所选义项、原句、游戏、说话人（若有）和裁剪截图。
+- 同一“词元 + 读音 + 义项”默认只有一张主卡，不同场景追加为多个例句；不同读音或义项可拆分。
+- 默认只生成“日文词语/原句 → 读音与释义”识别卡；其他卡型后置或由用户选择启用。
+- 音频和 TTS 后置，但数据模型预留附件字段。
+
+### 1.5 词典
+
+- 支持多个词典同时启用、排序和按语言筛选。
+- 目标释义语言包括中文、英文、日文。
+- 内置或下载的数据必须允许合法再分发；来源、版本和许可证独立记录。
+- 支持导入 Yomitan 风格词典，但导入器只兼容数据格式，不复制 Yomitan GPL 代码。
+- AI 解释必须与词典原文分开标记。
+- 卡片保存释义快照，避免词典更新或删除后破坏旧卡。
+
+### 1.6 复习
+
+- 本地 SQLite 是唯一事实来源。
+- 使用 FSRS 调度。
+- 评分采用 Again / Hard / Good / Easy 四档，并显示预计下次复习时间。
+- 新卡上限和每日复习上限可配置。
+- 首版不实现 Anki 导出或双向同步；后续考虑 APKG/CSV 导出。
+
+### 1.7 AI
+
+- 首版只实现 OpenAI-compatible Provider：Base URL、模型名、API Key 和能力开关均可配置。
+- API Key 存系统密钥环，不进入 SQLite、日志、备份或诊断包。
+- 默认不自动调用 AI；用户可用按钮或全局热键调用。
+- 设置中可开启自动模式。
+- 自动模式受到金额硬上限控制；用户为模型填写输入/输出单价。
+- 请求前按最大输出 token 预留预算，请求完成后按 API 返回的实际 usage 对账；端点不返回 usage 时使用本地 tokenizer/估算器并标记为估算值。
+- 达到硬上限时自动调用停止；手动调用也不能静默越限。
+- AI 请求默认包含当前修正文、最近少量上下文、游戏名、说话人和可选术语表，不包含整段历史或截图。
+- 默认输出中文，目标语言可切换并分别缓存。
+- 返回值使用版本化 JSON Schema：整句翻译、分段对应、语法点、歧义/不确定性、专有名词备注。
+- Provider 不支持原生 Structured Outputs 时，退化为“JSON 指令 + 客户端 Schema 校验 + 有限重试”，并允许查看失败的原始响应。
+- 缓存键至少包含：规范化原文、上下文摘要哈希、游戏元信息哈希、目标语言、Provider、模型、提示词版本、Schema 版本。
+
+### 1.8 数据、隐私与发布
+
+- 本地优先；首版无账号、服务端或云同步。
+- SQLite 使用 WAL；通过 SQLite Backup API 生成轮换备份，不直接复制活动数据库。
+- 提供版本化归档的手动导入/导出，包含数据库、收藏截图、个人词典、游戏配置和 manifest。
+- 默认零遥测。
+- 用户主动导出诊断包；默认剔除 API Key、台词、截图和词典正文。
+- 开源并允许他人使用，但主许可证要在完整依赖、模型和数据审计后决定。
+- UI 首版为简体中文，但从第一天使用 Flutter 本地化资源；词典语言独立于 UI 语言。
+- 模型与词典按需下载，显示大小、版本、来源和许可证，校验 SHA-256；支持离线导入。
+
+## 2. MVP 明确排除项
+
+以下能力不得在 MVP 中以“顺手做一下”为由加入：
+
+- 文本 Hook、Wine 内存读取、Textractor 集成。
+- 游戏内透明 Overlay。
+- Windows/Android 可运行版本。
+- 云同步、账号系统、服务端。
+- Anki 导出或双向同步。
+- 游戏原声音频截取、TTS。
+- 在线游戏配置社区。
+- 第三方动态库、脚本或独立进程插件系统。
+- Flatpak、AppImage、deb/rpm 安装包。
+- 对 Ubuntu 26.04 + GNOME Wayland 以外环境作首版支持承诺。
+
+## 3. 推荐技术架构
+
+### 3.1 分层
+
+```text
+┌──────────────── Flutter / Dart ────────────────┐
+│ Side Panel │ Review UI │ Settings │ Model UI  │
+│ Riverpod state │ l10n │ keyboard/button UX    │
+└──────────────────────┬─────────────────────────┘
+                       │ generated FFI API
+                 flutter_rust_bridge
+                       │
+┌──────────────────────▼──── Rust Core ──────────┐
+│ Application services / task orchestration      │
+│ Capture contracts │ OCR pipeline │ NLP         │
+│ Dictionary index │ Vocabulary │ FSRS           │
+│ AI gateway + budget │ SQLite repositories      │
+│ Backup/import/export │ diagnostics/redaction   │
+└───────────────┬──────────────────┬──────────────┘
+                │                  │
+┌───────────────▼────────┐  ┌──────▼─────────────┐
+│ Linux platform adapter │  │ External resources │
+│ ashpd / Portal         │  │ ONNX models        │
+│ PipeWire frames        │  │ dictionaries       │
+│ GlobalShortcuts        │  │ OpenAI-compatible  │
+│ Secret Service/keyring │  │ API                │
+└────────────────────────┘  └────────────────────┘
+```
+
+### 3.2 语言职责
+
+**Dart/Flutter 负责：**
+
+- 窗口布局、侧边栏、复习页、设置页、模型/词典管理 UI。
+- UI 状态与异步任务展示。
+- 本地化和无障碍标签。
+- 不直接操作数据库，不持有 API Key，不实现 OCR/NLP 业务规则。
+
+**Rust 负责：**
+
+- 捕获会话状态机和平台能力抽象。
+- 图像变化检测、稳定判断、预处理和 OCR 调度。
+- 日语分词、读音、振假名对齐和个人词典覆盖。
+- 词典导入、索引和查询。
+- SQLite schema、迁移、事务和备份。
+- 词汇去重、例句关联、FSRS 调度和复习日志。
+- AI 请求构建、Schema 校验、缓存、重试、费用预留与对账。
+- 日志脱敏、诊断包 manifest。
+
+### 3.3 并发模型
+
+- Flutter 主 isolate 只做 UI。
+- Rust 暴露异步命令和事件流；不得在 FFI 调用线程执行长时间推理。
+- 使用有界任务队列，至少区分：捕获帧、OCR、NLP、数据库写入、AI 网络请求。
+- 每个捕获会话只允许一个“当前句”OCR 任务；新稳定帧可取消尚未开始的旧任务，已完成结果用 generation ID 丢弃过时输出。
+- SQLite 由专用 worker 串行写入；读请求可通过受控连接执行。
+- OCR 与 AI 分开限流；AI 自动模式不得因快速翻页形成无界队列。
+
+## 4. 核心接口草案
+
+以下是概念接口，Spike 后再锁定具体 Rust 签名。
+
+```rust
+pub trait CaptureBackend: Send {
+    fn capabilities(&self) -> CaptureCapabilities;
+    async fn start(&mut self, request: CaptureRequest) -> Result<CaptureSession>;
+    async fn stop(&mut self) -> Result<()>;
+}
+
+pub trait OcrEngine: Send + Sync {
+    fn descriptor(&self) -> OcrEngineDescriptor;
+    async fn recognize(&self, image: &ImageFrame, options: &OcrOptions)
+        -> Result<OcrResult>;
+}
+
+pub trait JapaneseAnalyzer: Send + Sync {
+    fn analyze(&self, text: &str) -> Result<AnalyzedSentence>;
+}
+
+pub trait DictionarySource: Send + Sync {
+    fn metadata(&self) -> DictionaryMetadata;
+    fn lookup(&self, query: &DictionaryQuery) -> Result<Vec<DictionaryEntry>>;
+}
+
+pub trait AiProvider: Send + Sync {
+    fn capabilities(&self) -> AiCapabilities;
+    async fn analyze(&self, request: AiAnalysisRequest) -> Result<AiAnalysisResponse>;
+}
+```
+
+MVP 只在编译期注册实现；这些 trait 不是稳定公共插件 ABI。
+
+## 5. 捕获与 OCR 状态机
+
+```text
+Idle
+  └─ start session
+SelectingSource (Portal dialog)
+  └─ PipeWire node + optional restore token
+SelectingRegion
+  └─ normalized crop saved in GameProfile
+Monitoring
+  ├─ no meaningful change → remain
+  └─ meaningful change → Stabilizing
+Stabilizing
+  ├─ changed again → reset timer
+  └─ stable threshold reached → Recognizing
+Recognizing
+  ├─ stale generation → discard
+  ├─ low confidence → PresentLowConfidence
+  └─ accepted → AnalyzeLocally
+AnalyzeLocally
+  └─ Present
+Present
+  ├─ user correction → Reanalyze + persist correction
+  ├─ manual AI → BudgetGate → AI
+  ├─ collect word → Vocabulary service
+  └─ next frame change → Stabilizing
+```
+
+### 建议的变化检测步骤
+
+1. 只裁剪配置档中的对话区域。
+2. 降采样为灰度小图。
+3. 使用轻量差异指标过滤无变化帧；具体选择在 Spike 比较绝对差、感知哈希和 SSIM。
+4. 变化后等待区域连续稳定若干采样周期。
+5. 对稳定帧做预处理候选：原图、放大、灰度/对比度、颜色遮罩、二值化。
+6. OCR 适配器返回文本、整体置信度、可选字符/行置信度、耗时和模型版本。
+7. 用文本规范化哈希和短时间窗口去重，但不把相隔很久出现的相同台词从阅读历史中删除。
+
+所有阈值存入 `GameProfile`，而不是硬编码 Fate 专用条件。
+
+## 6. 日语分析与振假名
+
+### 6.1 输出模型
+
+每个 token 至少包含：
+
+```rust
+pub struct JapaneseToken {
+    pub surface: String,
+    pub lemma: String,
+    pub reading_katakana: Option<String>,
+    pub reading_hiragana: Option<String>,
+    pub part_of_speech: Vec<String>,
+    pub conjugation: Option<String>,
+    pub source_range_utf8: TextRange,
+    pub furigana_segments: Vec<FuriganaSegment>,
+}
+```
+
+### 6.2 振假名规则
+
+- 先取形态分析器读音，再做 surface 与 reading 的字符对齐。
+- 已经是平假名/片假名的部分不重复标注。
+- 汉字连续段用 Ruby 显示读音。
+- 对无法唯一对齐的词标记 `alignment_uncertain`，允许用户修正。
+- 用户修正进入个人读音词典，优先级高于系统分析结果。
+- Unicode 范围必须以 UTF-8 字节范围或明确的 scalar index 表示，Dart/Rust 两端不得混用索引语义。
+
+### 6.3 分词器候选
+
+在 Spike 中比较而不是现在锁死：
+
+- `vibrato` + 合法可分发的 MeCab/UniDic 系词典。
+- `lindera` + 对应日文词典。
+
+比较指标：词元、读音、活用信息、专有名词行为、Rust/Android 可编译性、模型大小、许可证、加载时间和句级耗时。
+
+## 7. 词典架构
+
+### 7.1 规范化模型
+
+```text
+Dictionary
+- id, title, revision, source_url
+- source_language, target_languages[]
+- license_id, license_text_path, attribution
+- format, checksum, enabled, priority
+
+DictionaryEntry
+- dictionary_id, entry_key
+- headwords[]
+- readings[]
+- senses[]
+- tags[], frequencies[], pitch_accents[]
+- raw_payload (optional, versioned)
+```
+
+查询先按 surface、lemma、reading 建候选，再按用户词典优先级合并展示；不得丢失词典归属。
+
+### 7.2 初筛结果（不是最终许可证批准）
+
+- PaddleOCR 源码仓库：Apache-2.0；模型权重仍需逐个读取模型卡和下载条款。
+- `manga-ocr` 源码仓库：Apache-2.0；仍需确认具体 Hugging Face 权重和依赖数据的条款。
+- `ort`：GitHub API 报告 Apache-2.0。
+- `ashpd`：MIT。
+- `flutter_rust_bridge`：MIT。
+- `vibrato`：GitHub API 报告 Apache-2.0。
+- `lindera`：GitHub API 报告 MIT。
+- `fsrs-rs`：BSD-3-Clause。
+- JMdict/JMnedict/KANJIDIC 发布数据：候选为 CC BY-SA 4.0，采用前必须保存官方许可文本和署名要求。
+- Jitendex：官方搜索结果标注 CC BY-SA 4.0，可作为英文候选。
+- Yomitan 主项目为 GPL-3.0；`yomitan-import` GitHub API 报告 MIT。MVP 应自行实现格式读取或研究 MIT 导入器，禁止复制 GPL 主项目代码进入可能采用宽松许可证的核心。
+- 中文释义和日文释义词典尚未批准候选；必须先核验内容权利与再分发条件，不得抓取商业词典。
+
+### 7.3 模型/词典包 manifest
+
+每个资源包必须包含：
+
+```json
+{
+  "schema_version": 1,
+  "id": "resource-id",
+  "kind": "ocr-model-or-dictionary",
+  "version": "upstream-version",
+  "source_url": "https://...",
+  "license": "SPDX-or-custom",
+  "license_files": ["LICENSE"],
+  "sha256": "...",
+  "files": [],
+  "runtime_requirements": {}
+}
+```
+
+安装时校验路径穿越、解压大小、文件数量和 SHA-256。
+
+## 8. 数据模型草案
+
+建议 SQLite 主表：
+
+- `schema_migrations`
+- `games`
+- `game_profiles`
+- `capture_sessions`
+- `utterances`
+- `utterance_revisions`
+- `analysis_runs`
+- `tokens`
+- `dictionaries`
+- `dictionary_entries`（或每词典独立索引库）
+- `lexeme_notes`
+- `lexeme_senses`
+- `examples`
+- `media_assets`
+- `cards`
+- `review_states`
+- `review_logs`
+- `ai_providers`（不含密钥）
+- `ai_model_pricing`
+- `ai_requests`
+- `ai_usage_ledger`
+- `ai_cache`
+- `resource_packages`
+- `user_reading_overrides`
+
+### 8.1 关键约束
+
+- `utterances` 保存 OCR 原文，`utterance_revisions` 保存用户修正文和修订原因。
+- 所有派生分析记录输入 revision ID、引擎/模型版本与配置哈希。
+- `lexeme_notes` 不直接等同 tokenizer token；用户可以修正词元和义项。
+- `examples` 是词汇笔记与台词的多对多关系。
+- `cards` 与 `lexeme_notes` 分离，未来一个笔记可生成多卡型。
+- `review_logs` 只追加不修改；`review_states` 保存当前调度快照。
+- AI 费用用整数最小货币单位或高精度 decimal 表示，禁止 `f32/f64` 直接累计金额。
+- 截图以内容哈希命名并由 `media_assets` 引用；无引用时可安全回收。
+
+## 9. AI JSON Schema 草案
+
+```json
+{
+  "schema_version": 1,
+  "source_language": "ja",
+  "target_language": "zh-CN",
+  "translation": "...",
+  "segments": [
+    {
+      "source": "...",
+      "translation": "...",
+      "grammar_role": "..."
+    }
+  ],
+  "grammar_points": [
+    {
+      "pattern": "...",
+      "explanation": "...",
+      "source_span": "..."
+    }
+  ],
+  "proper_nouns": [
+    {
+      "surface": "...",
+      "rendering": "...",
+      "note": "..."
+    }
+  ],
+  "ambiguities": [
+    {
+      "source": "...",
+      "alternatives": ["..."],
+      "reason": "..."
+    }
+  ],
+  "confidence_note": "..."
+}
+```
+
+- JSON Schema 必须设置长度、数组项数和字符串大小上限。
+- 模型返回内容永远视为不可信数据：验证、截断、转义后再渲染。
+- 不允许 AI 返回内容触发工具调用、文件访问或任意 HTML。
+
+## 10. 推荐仓库结构
+
+```text
+galgame-language-assistant/
+├── .github/workflows/
+│   ├── rust.yml
+│   └── flutter.yml
+├── .hermes/plans/
+├── app/                         # Flutter UI
+│   ├── lib/
+│   │   ├── app/
+│   │   ├── features/capture/
+│   │   ├── features/reader/
+│   │   ├── features/dictionary/
+│   │   ├── features/vocabulary/
+│   │   ├── features/review/
+│   │   ├── features/ai/
+│   │   ├── features/settings/
+│   │   ├── l10n/
+│   │   └── bridge/
+│   └── test/
+├── crates/
+│   ├── gla-domain/              # 纯领域类型与规则
+│   ├── gla-application/         # 用例与任务编排
+│   ├── gla-storage-sqlite/      # schema、迁移、repository
+│   ├── gla-capture/             # 平台无关捕获契约
+│   ├── gla-capture-linux/       # Portal/PipeWire/GlobalShortcuts
+│   ├── gla-image-pipeline/      # 变化检测与预处理
+│   ├── gla-ocr/                 # OCR trait 与 ONNX 实现
+│   ├── gla-japanese/            # tokenizer、读音与振假名
+│   ├── gla-dictionary/          # 导入、索引、查询
+│   ├── gla-srs/                 # FSRS 适配层
+│   ├── gla-ai/                  # provider、Schema、预算、缓存
+│   ├── gla-backup/              # 备份、归档与恢复
+│   └── gla-ffi/                 # 唯一 Dart/Rust 边界
+├── resources/
+│   ├── schemas/
+│   └── manifests/
+├── fixtures/
+│   ├── ocr/                     # 默认只提交可合法分发的合成/授权样本
+│   └── dictionaries/
+├── scripts/
+│   ├── doctor.sh
+│   ├── bootstrap-ubuntu-26.04.sh
+│   └── verify-licenses.sh
+├── docs/
+│   ├── architecture.md
+│   ├── privacy.md
+│   ├── resource-licenses.md
+│   └── game-profile-format.md
+├── Cargo.toml
+├── rust-toolchain.toml
+├── justfile
+├── README.md
+└── THIRD_PARTY_LICENSES.md
+```
+
+游戏真实截图可能受版权保护。默认公开仓库只提交合成、最小引用或取得授权的样本；本地完整评测集放入 gitignored 目录，并通过 manifest 记录采集版本。
+
+## 11. 分阶段实施计划
+
+### Phase 0：工具链与最小桥接
+
+**目标：** 在 Ubuntu 26.04 上建立可复现的 Flutter + Rust 最小工程，不实现产品功能。
+
+1. 在 `~/Project/galgame-language-assistant` 初始化 Git、Flutter Linux 工程和 Cargo workspace。
+2. 创建上述 crate 空壳，只保留依赖方向，不提前实现插件系统。
+3. 锁定 Flutter、Rust 和 flutter_rust_bridge 版本。
+4. 添加 `just doctor`：检查 Flutter、Dart、Clang、CMake、Ninja、pkg-config、Portal、PipeWire 和 Secret Service。
+5. 写 Dart→Rust `health_check()` 失败测试，再实现最小桥接。
+6. CI 只保证 Ubuntu 26.04 设计目标；若 GitHub runner 无 26.04，使用明确记录的容器或 self-hosted 策略，不偷偷声称其他版本受支持。
+7. 验证：源码构建、启动窗口、Rust 单测、Flutter 测试全部真实通过。
+
+### Phase 1：风险优先 OCR Spike
+
+**目标：** 在搭完整 UI 前证明“真实游戏截图 → 可接受 OCR”成立。
+
+1. 等游戏下载完成并通过 Proton 正常运行。
+2. 手工采集至少包含普通台词、不同背景、人物名、标点、字体描边和过渡动画的本地截图。
+3. 人工录入真值，定义不计入/计入 CER 的空白和标点规则。
+4. 建立离线 benchmark CLI，输入图片目录和 manifest，输出 CER、整句准确率、P50/P95 延迟、模型版本和 CPU 信息。
+5. 比较至少一个 PaddleOCR 日文 ONNX 候选和一个特殊字体候选；确认每个权重的许可证。
+6. 比较预处理组合，禁止只挑成功截图汇报。
+7. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
+8. Go/No-Go：Fate 候选达到门槛或形成明确可修正差距；否则暂停 Flutter 功能开发，先解决 OCR。
+
+### Phase 2：领域模型与 SQLite
+
+**目标：** 先固定可迁移的数据语义，再接 UI。
+
+1. 为 utterance/revision、token、lexeme note/example、card/review log、AI usage 建纯 Rust 类型和约束测试。
+2. 写 migration v1 和 repository 集成测试。
+3. 测试 OCR 原文不可被修正操作覆盖。
+4. 测试同词同义项合并例句、不同读音/义项可拆分。
+5. 测试 review log 追加语义。
+6. 测试 SQLite Backup API 在 WAL 活跃写入时可恢复一致数据库。
+
+### Phase 3：Wayland 捕获 Spike 与正式适配器
+
+**目标：** Portal 选择 Fate 窗口并持续获得 PipeWire 帧。
+
+1. 用 `ashpd` 完成 ScreenCast session、SelectSources、Start 和 restore token Spike。
+2. 比较 `pipewire` Rust crate 与 GStreamer 管线的构建、延迟、帧格式和关闭行为，选择更小的可靠实现。
+3. 把 Portal 和 PipeWire 细节封装进 `gla-capture-linux`。
+4. 实现相对区域选择和缩放/窗口尺寸变化映射。
+5. 实现变化检测、稳定等待、有界队列和 generation ID。
+6. 实现 GlobalShortcuts Portal；模拟接口缺失并验证按钮退化路径。
+7. 验证停止会话后释放 PipeWire stream、文件描述符和 Portal session。
+
+### Phase 4：阅读侧边栏
+
+**目标：** 完成从真实游戏到可编辑文本的最小闭环。
+
+1. Flutter 实现会话开始、窗口选择状态、区域选择向导。
+2. 实现置顶侧边栏和捕获状态指示，不做透明 Overlay。
+3. 展示 OCR 文本、置信度、耗时和模型名。
+4. 允许编辑并保存 revision；重新分析时显示 loading/error 而不冻结 UI。
+5. 实现文本阅读历史和当前/前后句导航。
+6. 实现游戏配置档 JSON 导入导出和 schema validation。
+
+### Phase 5：本地日语分析与词典
+
+**目标：** 无 AI 完成拆词、振假名和多词典查询。
+
+1. 通过 benchmark 选择 Vibrato 或 Lindera，并锁定词典包许可证。
+2. 为活用、混合汉字假名、片假名、专有名词和标点写固定测试。
+3. 实现振假名对齐与不确定标记。
+4. 实现用户读音覆盖。
+5. 定义内部词典 schema 和索引。
+6. 用最小自制 fixture 实现 Yomitan 格式导入；测试恶意 zip、路径穿越、超大文件和未知 schema。
+7. 接入经过批准的英/中/日候选词典；若中文或日文数据未通过审计，功能保留导入能力但不随程序分发数据。
+8. Flutter 实现按 token 点击、三语分栏和词典来源/许可证展示。
+
+### Phase 6：收藏与 FSRS
+
+**目标：** 完成“读到生词 → 收藏 → 当天复习”的闭环。
+
+1. 实现 lexeme/义项确认和同词合并。
+2. 收藏时复制释义快照并保存截图内容哈希。
+3. 集成 `fsrs-rs`，用官方/固定测试向量验证调度结果。
+4. 实现 Again/Hard/Good/Easy 和预计复习时间。
+5. 实现新卡/复习上限。
+6. 验证时区与跨午夜行为；数据库存 UTC，展示使用本地时区。
+7. 实现轮换备份与版本化归档恢复。
+
+### Phase 7：AI Provider、结构化输出与预算
+
+**目标：** 在不破坏离线能力的前提下加入可控 AI 增强。
+
+1. 定义 Provider 能力矩阵：JSON Schema、usage、streaming、max tokens。
+2. 实现 OpenAI-compatible `/v1/chat/completions` 基线；不要假定所有端点支持 Responses API。
+3. API Key 写入 Secret Service/keyring，测试 SQLite/日志/备份中不存在密钥。
+4. 实现请求预览和上下文构建。
+5. 实现 JSON Schema 校验、有限重试和原始失败响应查看。
+6. 实现缓存键和提示词版本化。
+7. 实现金额定价、预算预留、实际 usage 对账和估算标记。
+8. 自动模式只接收稳定、高于置信度阈值、未命中缓存的新句子。
+9. 实现手动热键和设置中的自动模式。
+10. 用本地 mock server 测试成功、429、超时、无 usage、非法 JSON、超预算和中途取消。
+
+### Phase 8：隐私、诊断与 MVP 验收
+
+**目标：** 用真实用户流程证明 MVP，而不是只通过单元测试。
+
+1. 实现结构化日志与字段级脱敏。
+2. 实现诊断包导出，默认不含台词、截图、密钥和词典正文。
+3. 运行完整 Fate OCR benchmark，保存机器配置和真实结果。
+4. 连续运行捕获会话，检查 CPU、内存、句子遗漏、重复和资源释放。
+5. 走通：开始会话 → 自动 OCR → 修正 → 查词 → 收藏 → 复习 → 备份 → 恢复。
+6. 断网运行，确认除 AI/资源下载外的核心流程可用。
+7. 删除/禁用模型、词典、Portal 权限和 Secret Service，验证错误提示与恢复路径。
+8. 完成 `README.md`、隐私说明、资源许可证清单和已知限制。
+
+## 12. 测试矩阵
+
+### Rust 单元测试
+
+- 文本规范化和 Unicode 范围。
+- 振假名对齐。
+- 词汇身份与例句合并。
+- FSRS 评分映射。
+- 金额 decimal、预算预留和对账。
+- AI 缓存键稳定性。
+- 游戏配置 schema 与相对坐标。
+- 日志脱敏。
+
+### Rust 集成测试
+
+- SQLite migrations、WAL、并发和 backup/restore。
+- 词典 zip 导入安全。
+- ONNX 模型加载失败与取消。
+- Mock OpenAI-compatible server。
+- Portal/PipeWire 用接口替身测试状态机；真实 Portal 另做手工/环境测试。
+
+### Flutter 测试
+
+- 侧边栏不同宽度。
+- Ruby/Furigana 显示和隐藏。
+- OCR 低置信度视觉状态。
+- 原文编辑与重新分析。
+- 三语词典标签和来源。
+- 复习四按钮与键盘导航。
+- AI 预算耗尽、失败 JSON 和缓存状态。
+- 简中 l10n，不允许业务页面出现散落硬编码字符串。
+
+### 性能与真实验收
+
+- OCR benchmark：CER、整句准确率、P50/P95 延迟。
+- 普通 CPU 从稳定帧到本地结果 ≤ 1.5 秒。
+- 快速翻页不会形成无界 OCR/AI 队列。
+- 30 分钟捕获会话无持续内存增长和句子重复爆炸。
+- Portal 取消授权、游戏关闭、分辨率变化后可恢复或明确结束。
+
+## 13. 主要风险与缓解
+
+1. **特殊字体 OCR 不稳定**  
+   缓解：模型接口、每游戏预处理配置、置信度、手动修正、第二引擎/云复核、真值 benchmark。
+
+2. **Wayland/Portal 实现差异**  
+   缓解：MVP 只承诺当前 GNOME 50.1；Portal 能力探测；应用内按钮退化；保存 restore token 但不假定一定可恢复。
+
+3. **Flutter ↔ Rust FFI 复杂度**  
+   缓解：只有 `gla-ffi` 暴露边界；传领域 DTO 和事件，不传数据库连接、原始推理指针或平台句柄。
+
+4. **词典/模型版权污染**  
+   缓解：资源 manifest、独立许可文件、SBOM、采用前审计、用户导入与随程序分发严格区分。
+
+5. **AI 费用上限无法绝对精确**  
+   缓解：请求前按最大输出预留；完成后对账；无 usage 时标记估算；硬上限默认保守拒绝。
+
+6. **OCR 语言模型幻觉**  
+   缓解：保留图片与原始结果、显示置信度、AI 不静默覆盖、允许逐句修正和引擎对比。
+
+7. **数据 schema 过早围绕 tokenizer 固化**  
+   缓解：台词 revision、analysis run、token 和用户 lexeme note 分层，所有派生数据记录引擎版本。
+
+8. **“核心可移植”演变为提前开发三端**  
+   缓解：只抽象平台边界，不实现 Windows/Android backend；MVP 验收只针对 Ubuntu 26.04。
+
+## 14. 尚待 Spike/审计决定的问题
+
+这些不是遗漏，而是刻意延迟的技术决策：
+
+- OCR 主模型与特殊字体备用模型。
+- PipeWire 使用原生 Rust crate 还是 GStreamer。
+- Vibrato 与 Lindera 的最终选择及其日语词典包。
+- 可合法再分发的中文、英文、日文词典组合。
+- 主项目采用 Apache-2.0、MIT、GPLv3 或其他许可证。
+- Flutter 状态管理、窗口管理和 secure storage 插件的具体包及许可证。
+- OCR 变化检测的最终指标与阈值。
+- Fate benchmark 的截图数量和候选指标是否需要根据真实样本调整。
+
+任何候选库进入 `Cargo.toml` 或 `pubspec.yaml` 前，都要记录版本、上游 URL、SPDX、用途和替代方案。
+
+## 15. 参考来源（初筛）
+
+- Flutter desktop support: https://docs.flutter.dev/platform-integration/desktop
+- Flutter supported platforms: https://docs.flutter.dev/reference/supported-platforms
+- flutter_rust_bridge: https://github.com/fzyzcjy/flutter_rust_bridge
+- XDG ScreenCast Portal: https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html
+- XDG GlobalShortcuts Portal: https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html
+- ashpd: https://github.com/bilelmoussaoui/ashpd
+- PaddleOCR: https://github.com/PaddlePaddle/PaddleOCR
+- manga-ocr: https://github.com/kha-white/manga-ocr
+- Rust ONNX Runtime bindings (`ort`): https://github.com/pykeio/ort
+- Vibrato: https://github.com/daac-tools/vibrato
+- Lindera: https://github.com/lindera/lindera
+- JMdict project: https://www.edrdg.org/jmdict/j_jmdict.html
+- EDRDG license: https://www.edrdg.org/edrdg/licence.html
+- Jitendex legal: https://jitendex.org/pages/legal.html
+- Yomitan dictionaries: https://yomitan.wiki/dictionaries/
+- Yomitan importer: https://github.com/yomidevs/yomitan-import
+- fsrs-rs: https://github.com/open-spaced-repetition/fsrs-rs
+- SQLite backup API: https://sqlite.org/backup.html
+- SQLite WAL: https://sqlite.org/wal.html
+- OpenAI structured outputs: https://developers.openai.com/api/docs/guides/structured-outputs
+
+## 16. 下一步建议
+
+不要立即实现完整 Flutter 应用。下一步应先执行 **Phase 0 最小桥接 + Phase 1 OCR 风险 Spike**。只有在真实《Fate/stay night REMASTERED》截图上证明准确率、延迟和许可证路径可接受后，才进入数据库、捕获和 UI 的完整开发。

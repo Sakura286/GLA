@@ -1,0 +1,30 @@
+# AGENTS.md
+
+## Start here
+
+Before changing code, read in this order:
+
+1. `todo/CODEX_HANDOFF.md`
+2. `todo/initial-design.md`
+3. `todo/NEXT_TASK.md`
+
+The design document is the product source of truth. If a task conflicts with it, stop and surface the conflict rather than silently changing scope.
+
+## Working rules
+
+- MVP target is Ubuntu 26.04 LTS + GNOME Wayland only.
+- UI is Flutter/Dart; portable domain/application core is Rust embedded through `flutter_rust_bridge`.
+- Use XDG Desktop Portal + PipeWire for Linux capture. Do not implement X11-only capture as the primary path.
+- OCR is local-first and CPU-capable. Text Hook, Overlay, cloud sync, Windows, Android runtime, audio and executable third-party plugins are outside MVP.
+- Keep platform-specific code behind narrow adapters; do not prematurely implement other platforms.
+- Follow risk-first order: minimal bridge, then real-game OCR Spike, then full application layers.
+- Use TDD for production behavior. Run real tests/builds and report actual output.
+- Do not add a dependency, OCR model or dictionary dataset without recording its version, upstream URL, license and purpose.
+- Do not commit proprietary game assets or real game screenshots. Local benchmark fixtures containing copyrighted screenshots must remain gitignored.
+- Never write API keys into source, SQLite, logs, backups or fixtures.
+- Do not commit unless the user explicitly asks Codex to commit.
+- Keep changes narrowly scoped to the current task; do not implement later phases opportunistically.
+
+## Verification baseline
+
+At minimum, a completed coding task must run the relevant Rust tests, Flutter tests, static analysis and build command. If a prerequisite is unavailable, report the exact blocker instead of fabricating success.
