@@ -40,7 +40,7 @@ Use these working identifiers consistently:
 - Only `crates/gla-ffi/` for the first bridge; do not create empty crates or implementation code for later phases.
 - `gla-ffi` exposing a typed `health_check()` through `flutter_rust_bridge`.
 - A Flutter screen that invokes and visibly renders the real Rust health result.
-- Rust unit test and Flutter test for the bridge behavior.
+- Rust unit test for `health_check()`, Flutter widget tests for loading/result/error presentation, and a Linux integration test that calls the real generated binding and asserts the Rust result is rendered.
 - `rust-toolchain.toml` pinned to Rust `1.93.1`.
 - A repository version file and documentation pinning one exact Flutter stable patch selected during Gate 1; `scripts/doctor.sh` must check it.
 - Exactly matching pinned versions for the `flutter_rust_bridge` runtime and code generator; pre-release versions require separate user approval with rationale.
@@ -59,6 +59,7 @@ Run and report actual results for:
 - `just doctor`
 - Rust formatting/lint/tests
 - Flutter format/analyze/tests
+- `flutter test integration_test -d linux` against the real Rust library; mocks/fakes do not count as bridge proof
 - Linux debug build
 - Manual startup proving Dart calls the real Rust library
 - Run `just generate` twice after bridge changes; the second run must leave no generated-file diff.
