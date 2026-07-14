@@ -47,6 +47,13 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Do not commit unless the user explicitly asks the agent to commit.
 - Keep changes narrowly scoped to the current task; do not implement later phases opportunistically.
 
+## Toolchain approval gate
+
+- Prerequisite audits are read-only. Do not install or upgrade system packages, user-local SDKs, `cargo install` tools or other global tooling during the audit.
+- Report the exact missing prerequisites and the narrowest versioned installation plan, then stop for explicit user approval.
+- Approval applies only to the listed installation actions. Full-auto or unrestricted execution mode does not bypass this gate.
+- After implementation is approved, normal project dependency downloads governed by committed manifests and lockfiles do not require separate toolchain approval.
+
 ## Verification baseline
 
 At minimum, a completed coding task must run the relevant Rust tests, Flutter tests, static analysis and build command. If a prerequisite is unavailable, report the exact blocker instead of fabricating success.

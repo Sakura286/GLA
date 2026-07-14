@@ -12,10 +12,16 @@ Create the smallest tested Flutter Linux + Rust workspace for GLA on Ubuntu 26.0
 
 ## Before changing files
 
-1. Inspect the live toolchain; do not assume the handoff snapshot is still current.
-2. Report missing prerequisites and propose the narrowest installation command.
-3. Do not modify system packages or install Flutter/Clang until the user approves that system-level action.
-4. Inspect current Git status.
+### Gate 1: read-only prerequisite audit
+
+1. Inspect the live toolchain and Git status; do not assume the handoff snapshot is current.
+2. Report every missing prerequisite and propose the narrowest versioned installation commands.
+3. Do not install or upgrade system packages, user-local SDKs, `cargo install` tools or other global tooling.
+4. Stop and wait for explicit approval of the listed installation actions.
+
+### Gate 2: approved bootstrap
+
+Proceed with installation and implementation only after the user approves the exact Gate 1 plan. Full-auto or unrestricted execution mode does not bypass this gate. Normal project dependencies may be downloaded after approval when they are declared and locked by the repository.
 
 ## Deliverable after prerequisites are approved
 

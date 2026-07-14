@@ -488,6 +488,8 @@ galgame-language-assistant/
 
 **目标：** 在 Ubuntu 26.04 上建立可复现的 Flutter + Rust 最小工程，不实现产品功能。
 
+开始前先执行只读 prerequisite audit，报告精确安装方案并停止。未经用户明确批准，不安装 system package、user-local SDK、`cargo install` tool 或其他 global tooling。
+
 1. 在现有仓库根目录创建 Flutter Linux 工程和 Cargo workspace；不得重复初始化 Git。
 2. 只创建 `app/` 与 `crates/gla-ffi/`。其他 crate 在对应阶段按需创建，不生成未来空壳。
 3. 锁定 Flutter、Rust 和 flutter_rust_bridge 版本。
