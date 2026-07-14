@@ -22,7 +22,7 @@ Immediate task: `todo/NEXT_TASK.md`
 
 ## Current observed development environment
 
-Observed on 2026-07-14:
+Observed and refreshed on 2026-07-14 to 2026-07-15:
 
 - OS: Ubuntu 26.04 LTS.
 - Desktop: GNOME Shell 50.1.
@@ -35,7 +35,7 @@ Observed on 2026-07-14:
 - CMake: 4.2.3.
 - Ninja: 1.13.2.
 - pkg-config: 2.5.1.
-- Flutter/Dart and Clang were not installed at the time of inspection.
+- Flutter/Dart, Clang and `just` were not installed at the time of inspection.
 - Steam executable: `/usr/games/steam`.
 - User reported purchasing the sample game and starting its download; installation completion and library location must be rechecked before capturing fixtures.
 

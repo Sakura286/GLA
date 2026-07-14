@@ -2,7 +2,7 @@
 
 ## Start here
 
-Before changing code, read in this order:
+Before doing repository work, read in this order:
 
 1. `todo/HANDOFF.md`
 2. `todo/initial-design.md`

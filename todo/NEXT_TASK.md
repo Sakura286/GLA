@@ -48,7 +48,7 @@ Use these working identifiers consistently:
 - Exactly matching pinned versions for the `flutter_rust_bridge` runtime and code generator; pre-release versions require separate user approval with rationale.
 - Commit deterministic generated Dart/Rust bridge source, mark it as generated and expose `just generate` as the only regeneration entry point. Do not hand-edit generated files.
 - Committed `Cargo.lock` and `pubspec.lock`. System tools such as Clang, CMake, Ninja and pkg-config use documented compatibility minimums plus observed versions rather than exact Ubuntu package pins.
-- `justfile` with narrowly scoped `doctor`, `test`, `analyze` and `run` commands.
+- `justfile` with narrowly scoped `doctor`, `generate`, `test`, `analyze` and `run` commands.
 - `scripts/doctor.sh` that reports required versions and checks Portal interface availability without changing the system.
 - `.gitignore` that excludes build outputs, local secrets, downloaded models/dictionaries and the entire `fixtures/ocr-local/` tree used for copyrighted screenshots, crops, truth text, per-sentence output and dialogue-bearing manifests.
 - Minimal README with real bootstrap/test commands.

@@ -438,11 +438,10 @@ DictionaryEntry
 这是完整产品的渐进式目标结构，不是 Phase 0 的一次性脚手架清单。仅在对应阶段创建所需目录和 crate。
 
 ```text
-galgame-language-assistant/
+GLA/
 ├── .github/workflows/
 │   ├── rust.yml
 │   └── flutter.yml
-├── .hermes/plans/
 ├── app/                         # Flutter UI
 │   ├── lib/
 │   │   ├── app/
