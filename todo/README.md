@@ -19,4 +19,4 @@ Read `AGENTS.md` first. If `NEXT_TASK.md` conflicts with `initial-design.md`, st
 - Sample game: purchased and was downloading during planning; installation must be rechecked.
 - Project-owned code and documentation: MIT; external models, datasets and copied materials keep separate license requirements.
 
-When a phase is completed, update this status and create a new narrowly scoped `NEXT_TASK.md`; do not erase the original design history.
+When a phase is completed, mark the current task completed and update factual status. The agent may propose a narrowly scoped follow-up, but only explicit user approval can make it the next authorized task. Do not erase design history.

@@ -1,5 +1,7 @@
 # Next Task: Phase 0 Bootstrap Only
 
+Status: **authorized**
+
 ## Objective
 
 Create the smallest tested Flutter Linux + Rust workspace for GLA on Ubuntu 26.04. Do **not** implement OCR, Portal capture, dictionaries, FSRS, AI, application screens or later phases yet.
@@ -68,7 +70,7 @@ If a command cannot run, leave the workspace coherent and report the exact block
 
 ## Stop condition
 
-Stop after Phase 0 is verified. Summarize changed files, dependency/license additions, actual commands/results and unresolved issues. Ask before proceeding to the OCR Spike.
+Stop after Phase 0 is verified. Mark this task `completed`, update factual status/handoff material, and summarize changed files, dependency/license additions, actual commands/results and unresolved issues. Do not replace this file with an authorized Phase 1 task. Until the user explicitly approves a new task, the repository has no authorized implementation scope.
 
 ## Suggested agent prompt
 

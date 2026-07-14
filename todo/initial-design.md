@@ -706,4 +706,4 @@ galgame-language-assistant/
 
 ## 16. 下一步建议
 
-不要立即实现完整 Flutter 应用。下一步应先执行 **Phase 0 最小桥接 + Phase 1 OCR 风险 Spike**。只有在真实《Fate/stay night REMASTERED》截图上证明准确率、延迟和许可证路径可接受后，才进入数据库、捕获和 UI 的完整开发。
+不要立即实现完整 Flutter 应用。当前唯一获授权的实施范围是 **Phase 0 最小桥接**；完成后进入“无已授权实施任务”状态。后续风险 Spike 必须由用户另行明确批准，任何 agent 不得自行升级任务范围。只有早期 Go/No-Go gates 通过后，才进入数据库、捕获和 UI 的完整开发。

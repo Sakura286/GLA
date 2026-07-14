@@ -57,6 +57,12 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Approval applies only to the listed installation actions. Full-auto or unrestricted execution mode does not bypass this gate.
 - After implementation is approved, normal project dependency downloads governed by committed manifests and lockfiles do not require separate toolchain approval.
 
+## Task authorization
+
+- `todo/NEXT_TASK.md` is the only currently authorized implementation scope.
+- Completing a task does not authorize the next phase. Mark the current task completed, update factual handoff/status material and report a proposed next task, but do not replace it with a newly authorized scope without explicit user approval.
+- When no implementation task is approved, record that state explicitly and stop after reporting recommendations.
+
 ## Verification baseline
 
 At minimum, a completed coding task must run the relevant Rust tests, Flutter tests, static analysis and build command. If a prerequisite is unavailable, report the exact blocker instead of fabricating success.
