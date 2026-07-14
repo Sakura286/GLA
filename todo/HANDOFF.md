@@ -18,7 +18,7 @@ Immediate task: `todo/NEXT_TASK.md`
 - Phase 0 has not started.
 - No Git remote is configured, so CI cannot yet be run or verified.
 - OCR and dictionary feasibility benchmarks have not started; no result may be claimed.
-- The main project license decision and third-party resource audits are pending.
+- Project-owned code and documentation use MIT; third-party resource audits are pending.
 
 ## Current observed development environment
 

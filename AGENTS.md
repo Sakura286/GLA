@@ -43,6 +43,7 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Follow risk-first order: minimal bridge, then real-game OCR Spike, then full application layers.
 - Use TDD for production behavior. Run real tests/builds and report actual output.
 - Do not add a dependency, OCR model or dictionary dataset without recording its version, upstream URL, license and purpose.
+- Project-owned code and documentation use the root MIT license. Third-party skills, dependencies, models, datasets and fixtures retain their own licenses and attribution requirements.
 - Do not commit proprietary game assets or real game screenshots. Local benchmark fixtures containing copyrighted screenshots must remain gitignored.
 - Never write API keys into source, SQLite, logs, backups or fixtures.
 - Do not commit unless the user explicitly asks the agent to commit.
