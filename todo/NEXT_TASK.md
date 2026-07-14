@@ -4,6 +4,8 @@
 
 Create the smallest tested Flutter Linux + Rust workspace for GLA on Ubuntu 26.04. Do **not** implement OCR, Portal capture, dictionaries, FSRS, AI, application screens or later phases yet.
 
+CI workflow creation is outside this task because the repository has no configured remote. Add CI later as an independently verified task.
+
 ## Required reading
 
 - `AGENTS.md`

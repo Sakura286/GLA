@@ -16,6 +16,7 @@ Immediate task: `todo/NEXT_TASK.md`
 
 - Product design and initial implementation plan exist; no product code has been created.
 - Phase 0 has not started.
+- No Git remote is configured, so CI cannot yet be run or verified.
 - OCR and dictionary feasibility benchmarks have not started; no result may be claimed.
 - The main project license decision and third-party resource audits are pending.
 

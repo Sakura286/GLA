@@ -495,7 +495,7 @@ galgame-language-assistant/
 3. 锁定 Flutter、Rust 和 flutter_rust_bridge 版本。
 4. 添加 `just doctor`：检查 Flutter、Dart、Clang、CMake、Ninja、pkg-config、Portal、PipeWire 和 Secret Service。
 5. 写 Dart→Rust `health_check()` 失败测试，再实现最小桥接。
-6. CI 只保证 Ubuntu 26.04 设计目标；若 GitHub runner 无 26.04，使用明确记录的容器或 self-hosted 策略，不偷偷声称其他版本受支持。
+6. 当前仓库未配置 remote，Phase 0 不创建无法真实运行的 CI workflow。配置 remote 后用独立任务建立并验证 Ubuntu 26.04 CI；preview runner 状态必须明确记录。
 7. 验证：源码构建、启动窗口、Rust 单测、Flutter 测试全部真实通过。
 
 ### Phase 1：风险优先 OCR Spike
