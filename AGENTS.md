@@ -14,9 +14,23 @@ The design document is the product source of truth. If a task conflicts with it,
 
 Use English for technical work and internal working notes. Respond to the user in Chinese, retaining English technical terms where appropriate. The user can read English, but Chinese is faster for them to understand and easier for them to use. Follow existing repository conventions for code, comments and documentation.
 
-## Optional skills
+## Shared skills
 
-- Activate the `grill-me` skill only when the user explicitly asks to use it or asks to be grilled. Do not trigger it implicitly.
+Repository skills live under `.agents/skills` as the canonical, agent-neutral source. Agents without native discovery for this directory must read the matching `SKILL.md` directly before applying a skill. Do not maintain agent-specific copies.
+
+- Activate `.agents/skills/grill-me/SKILL.md` only when the user explicitly asks to use `grill-me` or asks to be grilled. Do not trigger it implicitly.
+- Read and follow `.agents/skills/commit-work/SKILL.md` when preparing or creating commits. It does not override the requirement for explicit user authorization to commit or push.
+
+## Commit conventions
+
+- Follow Conventional Commits 1.0.0: `<type>[optional scope][!]: <description>`.
+- Write commit messages in English. Use `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `chore` or `revert`.
+- Use a scope only when it identifies a stable area such as `app`, `ffi`, `capture`, `ocr`, `docs` or `build`.
+- Write the description in imperative mood, lowercase, without a trailing period, and keep it at most 72 characters.
+- Keep each commit to one logical, independently revertible change. Use the body to explain what and why, not an implementation diary.
+- Mark breaking changes with `!` and/or a `BREAKING CHANGE:` footer.
+- Before committing, review the staged diff for unintended files, secrets, debug output and unrelated churn, then run the relevant verification.
+- Do not push unless the user explicitly asks.
 
 ## Working rules
 
