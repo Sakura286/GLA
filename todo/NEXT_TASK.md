@@ -27,6 +27,14 @@ Proceed with installation and implementation only after the user approves the ex
 
 ## Deliverable after prerequisites are approved
 
+Use these working identifiers consistently:
+
+- Product display name: `GLA`
+- Dart package: `gla_app`
+- Linux executable: `gla`
+- Linux application ID: `dev.gla.GLA`
+- Rust FFI crate: `gla-ffi`
+
 - Flutter Linux shell under `app/`.
 - Cargo workspace at repository root.
 - Only `crates/gla-ffi/` for the first bridge; do not create empty crates or implementation code for later phases.

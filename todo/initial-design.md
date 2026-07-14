@@ -20,6 +20,7 @@
 - Android 最终功能范围以后决定；MVP 不实现 MediaProjection、悬浮窗或跨应用 OCR。
 - 游戏首版要求窗口化或无边框窗口模式。
 - 首版只提供源码构建。
+- Phase 0 使用工作标识：产品显示名 `GLA`、Dart package `gla_app`、Linux executable `gla`、Linux application ID `dev.gla.GLA`、Rust FFI crate `gla-ffi`。正式发布前如需改名，使用独立 migration 处理。
 
 ### 1.2 文本捕获
 
