@@ -77,9 +77,10 @@
 - API Key 存系统密钥环，不进入 SQLite、日志、备份或诊断包。
 - 默认不自动调用 AI；用户可用按钮或全局热键调用。
 - 设置中可开启自动模式。
-- 自动模式受到金额硬上限控制；用户为模型填写输入/输出单价。
-- 请求前按最大输出 token 预留预算，请求完成后按 API 返回的实际 usage 对账；端点不返回 usage 时使用本地 tokenizer/估算器并标记为估算值。
-- 达到硬上限时自动调用停止；手动调用也不能静默越限。
+- 用户可设置每个学习会话的 token cap，防止自动模式失控；达到 cap 后停止自动调用，手动调用也必须先显式提高 cap。
+- 每次请求记录 input/output token、当前会话累计和全部历史累计。Provider 返回 usage 时标记为 `reported`；否则使用统一近似算法并标记为 `estimated`。
+- Token 记录必须包含 Provider、模型和 estimator/version；不同 Provider 的 token 口径只作近似观察，不伪装成精确可比。
+- 金额、currency、模型单价、账单对账和 monetary hard cap 全部留待 post-MVP。
 - AI 请求默认包含当前修正文、最近少量上下文、游戏名、说话人和可选术语表，不包含整段历史或截图。
 - 默认输出中文，目标语言可切换并分别缓存。
 - 返回值使用版本化 JSON Schema：整句翻译、分段对应、语法点、歧义/不确定性、专有名词备注。
@@ -160,7 +161,7 @@
 - 词典导入、索引和查询。
 - SQLite schema、迁移、事务和备份。
 - 词汇去重、例句关联、FSRS 调度和复习日志。
-- AI 请求构建、Schema 校验、缓存、重试、费用预留与对账。
+- AI 请求构建、Schema 校验、缓存、重试、token 估算、会话 cap 与累计统计。
 - 日志脱敏、诊断包 manifest。
 
 ### 3.3 并发模型
@@ -363,7 +364,6 @@ DictionaryEntry
 - `review_states`
 - `review_logs`
 - `ai_providers`（不含密钥）
-- `ai_model_pricing`
 - `ai_requests`
 - `ai_usage_ledger`
 - `ai_cache`
@@ -378,7 +378,7 @@ DictionaryEntry
 - `examples` 是词汇笔记与台词的多对多关系。
 - `cards` 与 `lexeme_notes` 分离，未来一个笔记可生成多卡型。
 - `review_logs` 只追加不修改；`review_states` 保存当前调度快照。
-- AI 费用用整数最小货币单位或高精度 decimal 表示，禁止 `f32/f64` 直接累计金额。
+- AI usage 区分 Provider-reported 与 locally-estimated token，并记录 Provider、模型和 estimator/version；维护 request、session 与 lifetime totals。
 - 截图以内容哈希命名并由 `media_assets` 引用；无引用时可安全回收。
 
 ## 9. AI JSON Schema 草案
@@ -459,7 +459,7 @@ galgame-language-assistant/
 │   ├── gla-japanese/            # tokenizer、读音与振假名
 │   ├── gla-dictionary/          # 导入、索引、查询
 │   ├── gla-srs/                 # FSRS 适配层
-│   ├── gla-ai/                  # provider、Schema、预算、缓存
+│   ├── gla-ai/                  # provider、Schema、token cap、缓存
 │   ├── gla-backup/              # 备份、归档与恢复
 │   └── gla-ffi/                 # 唯一 Dart/Rust 边界
 ├── resources/
@@ -578,7 +578,7 @@ galgame-language-assistant/
 6. 验证时区与跨午夜行为；数据库存 UTC，展示使用本地时区。
 7. 实现轮换备份与版本化归档恢复。
 
-### Phase 7：AI Provider、结构化输出与预算
+### Phase 7：AI Provider、结构化输出与 token accounting
 
 **目标：** 在不破坏离线能力的前提下加入可控 AI 增强。
 
@@ -588,10 +588,10 @@ galgame-language-assistant/
 4. 实现请求预览和上下文构建。
 5. 实现 JSON Schema 校验、有限重试和原始失败响应查看。
 6. 实现缓存键和提示词版本化。
-7. 实现金额定价、预算预留、实际 usage 对账和估算标记。
+7. 实现 request/session/lifetime token accounting；优先使用 reported usage，否则使用带版本的 estimator。实现用户可配置的 per-session token cap。
 8. 自动模式只接收稳定、高于置信度阈值、未命中缓存的新句子。
 9. 实现手动热键和设置中的自动模式。
-10. 用本地 mock server 测试成功、429、超时、无 usage、非法 JSON、超预算和中途取消。
+10. 用本地 mock server 测试成功、429、超时、无 usage、非法 JSON、token cap 耗尽和中途取消。
 
 ### Phase 8：隐私、诊断与 MVP 验收
 
@@ -614,7 +614,7 @@ galgame-language-assistant/
 - 振假名对齐。
 - 词汇身份与例句合并。
 - FSRS 评分映射。
-- 金额 decimal、预算预留和对账。
+- Reported/estimated token 标记、会话累计、历史累计和 cap enforcement。
 - AI 缓存键稳定性。
 - 游戏配置 schema 与相对坐标。
 - 日志脱敏。
@@ -635,7 +635,7 @@ galgame-language-assistant/
 - 原文编辑与重新分析。
 - 三语词典标签和来源。
 - 复习四按钮与键盘导航。
-- AI 预算耗尽、失败 JSON 和缓存状态。
+- AI session token cap 耗尽、失败 JSON 和缓存状态。
 - 简中 l10n，不允许业务页面出现散落硬编码字符串。
 
 ### 性能与真实验收
@@ -660,8 +660,8 @@ galgame-language-assistant/
 4. **词典/模型版权污染**  
    缓解：资源 manifest、独立许可文件、SBOM、采用前审计、用户导入与随程序分发严格区分。
 
-5. **AI 费用上限无法绝对精确**  
-   缓解：请求前按最大输出预留；完成后对账；无 usage 时标记估算；硬上限默认保守拒绝。
+5. **不同 Provider 的 token 口径不一致**
+   缓解：优先保存 Provider-reported usage；否则使用版本化 estimator 并明确标记近似值。Per-session cap 用于限制本地请求行为，不声称对应实际账单；金额计费留待 post-MVP。
 
 6. **OCR 语言模型幻觉**  
    缓解：保留图片与原始结果、显示置信度、AI 不静默覆盖、允许逐句修正和引擎对比。
