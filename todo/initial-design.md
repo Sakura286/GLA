@@ -463,7 +463,8 @@ galgame-language-assistant/
 │   ├── schemas/
 │   └── manifests/
 ├── fixtures/
-│   ├── ocr/                     # 默认只提交可合法分发的合成/授权样本
+│   ├── ocr/                     # 只提交 synthetic、明确授权或可合法再分发的样本
+│   ├── ocr-local/               # 整体 gitignore：真实截图、裁剪、真值和逐句结果
 │   └── dictionaries/
 ├── scripts/
 │   ├── doctor.sh
@@ -481,7 +482,7 @@ galgame-language-assistant/
 └── THIRD_PARTY_LICENSES.md
 ```
 
-游戏真实截图可能受版权保护。默认公开仓库只提交合成、最小引用或取得授权的样本；本地完整评测集放入 gitignored 目录，并通过 manifest 记录采集版本。
+游戏真实截图和相应台词真值可能受版权保护。公开仓库只提交 synthetic、明确授权或可合法再分发的样本。真实截图、裁剪图、人工真值、逐句 OCR 输出和包含完整台词的 manifest 全部放入 gitignored `fixtures/ocr-local/`。只可提交不能还原台词的 aggregate report，并记录本地 fixture-set hash、样本量、机器配置和计分规则。
 
 ## 11. 分阶段实施计划
 

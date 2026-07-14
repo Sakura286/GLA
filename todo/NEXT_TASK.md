@@ -50,7 +50,7 @@ Use these working identifiers consistently:
 - Committed `Cargo.lock` and `pubspec.lock`. System tools such as Clang, CMake, Ninja and pkg-config use documented compatibility minimums plus observed versions rather than exact Ubuntu package pins.
 - `justfile` with narrowly scoped `doctor`, `test`, `analyze` and `run` commands.
 - `scripts/doctor.sh` that reports required versions and checks Portal interface availability without changing the system.
-- `.gitignore` that excludes build outputs, local secrets, downloaded models/dictionaries and all local copyrighted OCR fixture directories.
+- `.gitignore` that excludes build outputs, local secrets, downloaded models/dictionaries and the entire `fixtures/ocr-local/` tree used for copyrighted screenshots, crops, truth text, per-sentence output and dialogue-bearing manifests.
 - Minimal README with real bootstrap/test commands.
 - `THIRD_PARTY_LICENSES.md` updated for every adopted direct dependency, SDK and build/codegen tool; transitive versions remain in lockfiles and model/dataset packages remain in resource manifests.
 

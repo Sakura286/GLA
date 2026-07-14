@@ -45,7 +45,8 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Do not add a direct dependency, SDK, code generator, build tool or shared skill without recording its exact version/commit, upstream URL, license, purpose, distribution status, rationale and material alternatives in `THIRD_PARTY_LICENSES.md`.
 - Keep transitive dependency versions in committed lockfiles and audit them with automated license/SBOM tooling. OCR models and dictionary datasets use separate resource manifests rather than the code dependency ledger.
 - Project-owned code and documentation use the root MIT license. Third-party skills, dependencies, models, datasets and fixtures retain their own licenses and attribution requirements.
-- Do not commit proprietary game assets or real game screenshots. Local benchmark fixtures containing copyrighted screenshots must remain gitignored.
+- `fixtures/ocr/` may contain only synthetic, explicitly authorized or otherwise redistributable material. Keep all real-game screenshots, crops, ground-truth transcriptions, per-sentence outputs and dialogue-bearing manifests under gitignored `fixtures/ocr-local/`.
+- Commit only sanitized aggregate benchmark reports that cannot reconstruct copyrighted dialogue; record the local fixture-set hash, sample count, machine configuration and scoring rules.
 - Never write API keys into source, SQLite, logs, backups or fixtures.
 - Do not commit unless the user explicitly asks the agent to commit.
 - Keep changes narrowly scoped to the current task; do not implement later phases opportunistically.
