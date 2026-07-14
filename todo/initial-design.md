@@ -20,6 +20,7 @@
 - Android 最终功能范围以后决定；MVP 不实现 MediaProjection、悬浮窗或跨应用 OCR。
 - 游戏首版要求窗口化或无边框窗口模式。
 - 首版只提供源码构建。
+- 阅读 UI 使用独立、可调整大小的 floating side-panel window；MVP 不保证 always-on-top。用户可自行使用 GNOME window management，程序控制置顶、XWayland 专用路径和 GNOME Shell extension 留待 post-MVP。
 - Phase 0 使用工作标识：产品显示名 `GLA`、Dart package `gla_app`、Linux executable `gla`、Linux application ID `dev.gla.GLA`、Rust FFI crate `gla-ffi`。正式发布前如需改名，使用独立 migration 处理。
 
 ### 1.2 文本捕获
@@ -110,6 +111,7 @@
 - 第三方动态库、脚本或独立进程插件系统。
 - Flatpak、AppImage、deb/rpm 安装包。
 - 对 Ubuntu 26.04 + GNOME Wayland 以外环境作首版支持承诺。
+- 程序保证 always-on-top、为置顶强制 XWayland 或安装 GNOME Shell extension。
 
 ## 3. 推荐技术架构
 
@@ -544,7 +546,7 @@ galgame-language-assistant/
 **目标：** 完成从真实游戏到可编辑文本的最小闭环。
 
 1. Flutter 实现会话开始、窗口选择状态、区域选择向导。
-2. 实现置顶侧边栏和捕获状态指示，不做透明 Overlay。
+2. 实现独立、可调整大小的 floating side-panel window 和捕获状态指示，不做透明 Overlay，也不把 always-on-top 作为验收条件。
 3. 展示 OCR 文本、置信度、耗时和模型名。
 4. 允许编辑并保存 revision；重新分析时显示 loading/error 而不冻结 UI。
 5. 实现文本阅读历史和当前/前后句导航。
