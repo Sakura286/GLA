@@ -42,7 +42,8 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Keep platform-specific code behind narrow adapters; do not prematurely implement other platforms.
 - Follow risk-first order: minimal bridge, then real-game OCR Spike, then full application layers.
 - Use TDD for production behavior. Run real tests/builds and report actual output.
-- Do not add a dependency, OCR model or dictionary dataset without recording its version, upstream URL, license and purpose.
+- Do not add a direct dependency, SDK, code generator, build tool or shared skill without recording its exact version/commit, upstream URL, license, purpose, distribution status, rationale and material alternatives in `THIRD_PARTY_LICENSES.md`.
+- Keep transitive dependency versions in committed lockfiles and audit them with automated license/SBOM tooling. OCR models and dictionary datasets use separate resource manifests rather than the code dependency ledger.
 - Project-owned code and documentation use the root MIT license. Third-party skills, dependencies, models, datasets and fixtures retain their own licenses and attribution requirements.
 - Do not commit proprietary game assets or real game screenshots. Local benchmark fixtures containing copyrighted screenshots must remain gitignored.
 - Never write API keys into source, SQLite, logs, backups or fixtures.

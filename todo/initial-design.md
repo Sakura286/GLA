@@ -677,7 +677,7 @@ galgame-language-assistant/
 - OCR 变化检测的最终指标与阈值。
 - Fate benchmark 的截图数量和候选指标是否需要根据真实样本调整。
 
-任何候选库进入 `Cargo.toml` 或 `pubspec.yaml` 前，都要记录版本、上游 URL、SPDX、用途和替代方案。
+任何 direct dependency、SDK、code generator、build tool 或 shared skill 采用前，都要在 `THIRD_PARTY_LICENSES.md` 记录精确版本/commit、上游 URL、SPDX、用途、分发状态、选择理由和主要替代方案。Transitive dependency 由 lockfile 与自动 license/SBOM audit 管理；OCR model 和 dictionary dataset 使用独立 resource manifest。
 
 ## 15. 参考来源（初筛）
 

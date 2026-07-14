@@ -38,7 +38,7 @@ Proceed with installation and implementation only after the user approves the ex
 - `scripts/doctor.sh` that reports required versions and checks Portal interface availability without changing the system.
 - `.gitignore` that excludes build outputs, local secrets, downloaded models/dictionaries and all local copyrighted OCR fixture directories.
 - Minimal README with real bootstrap/test commands.
-- Third-party dependency ledger started before dependencies proliferate.
+- `THIRD_PARTY_LICENSES.md` updated for every adopted direct dependency, SDK and build/codegen tool; transitive versions remain in lockfiles and model/dataset packages remain in resource manifests.
 
 ## Verification
 
