@@ -10,6 +10,14 @@ Before changing code, read in this order:
 
 The design document is the product source of truth. If a task conflicts with it, stop and surface the conflict rather than silently changing scope.
 
+## Language and communication
+
+Use English for technical work and internal working notes. Respond to the user in Chinese, retaining English technical terms where appropriate. The user can read English, but Chinese is faster for them to understand and easier for them to use. Follow existing repository conventions for code, comments and documentation.
+
+## Optional skills
+
+- Activate the `grill-me` skill only when the user explicitly asks to use it or asks to be grilled. Do not trigger it implicitly.
+
 ## Working rules
 
 - MVP target is Ubuntu 26.04 LTS + GNOME Wayland only.
