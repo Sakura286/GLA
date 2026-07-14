@@ -506,13 +506,14 @@ galgame-language-assistant/
 **目标：** 在搭完整 UI 前证明“真实游戏截图 → 可接受 OCR”成立。
 
 1. 等游戏下载完成并通过 Proton 正常运行。
-2. 手工采集至少包含普通台词、不同背景、人物名、标点、字体描边和过渡动画的本地截图。
-3. 人工录入真值，定义不计入/计入 CER 的空白和标点规则。
-4. 建立离线 benchmark CLI，输入图片目录和 manifest，输出 CER、整句准确率、P50/P95 延迟、模型版本和 CPU 信息。
-5. 比较至少一个 PaddleOCR 日文 ONNX 候选和一个特殊字体候选；确认每个权重的许可证。
-6. 比较预处理组合，禁止只挑成功截图汇报。
-7. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
-8. Go/No-Go：Fate 候选达到门槛或形成明确可修正差距；否则暂停 Flutter 功能开发，先解决 OCR。
+2. 下载候选模型或调参前，先提交 benchmark protocol 并取得用户批准。Protocol 必须定义样本量、场景分层、空白/标点/说话人计分规则、warm-up、重复次数、CPU/线程配置和 latency 统计方法。
+3. 手工采集至少包含普通台词、不同背景、人物名、标点、字体描边和过渡动画的本地截图，并划分 tuning set 与冻结的 holdout set。
+4. 人工录入真值；最终 Go/No-Go 只看未参与调参的 holdout。
+5. 建立离线 benchmark CLI，输入图片目录和 manifest，输出 CER、整句准确率、P50/P95 延迟、模型版本和 CPU 信息。
+6. 比较至少一个 PaddleOCR 日文 ONNX 候选和一个特殊字体候选；确认每个权重的许可证。
+7. 比较预处理组合，禁止只挑成功截图汇报。
+8. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
+9. Go/No-Go：Fate holdout 达到门槛或形成明确可修正差距；否则暂停完整功能开发，先解决 OCR。冻结后若修改 protocol、计分规则或门槛，必须保留原结果、说明理由并再次取得用户确认。
 
 ### Phase 2：领域模型与 SQLite
 
@@ -678,7 +679,7 @@ galgame-language-assistant/
 - 外部模型、词典与数据的许可证兼容性、署名和再分发方式。
 - Flutter 状态管理、窗口管理和 secure storage 插件的具体包及许可证。
 - OCR 变化检测的最终指标与阈值。
-- Fate benchmark 的截图数量和候选指标是否需要根据真实样本调整。
+- Fate benchmark 的具体样本量和分层；必须在下载候选模型或调参前通过用户批准的 protocol 固定。
 
 任何 direct dependency、SDK、code generator、build tool 或 shared skill 采用前，都要在 `THIRD_PARTY_LICENSES.md` 记录精确版本/commit、上游 URL、SPDX、用途、分发状态、选择理由和主要替代方案。Transitive dependency 由 lockfile 与自动 license/SBOM audit 管理；OCR model 和 dictionary dataset 使用独立 resource manifest。
 
