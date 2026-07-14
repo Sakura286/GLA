@@ -58,6 +58,8 @@
 
 - 支持多个词典同时启用、排序和按语言筛选。
 - 目标释义语言包括中文、英文、日文。
+- MVP release gate 是至少一个经过完整 license/quality audit 的日中 production dictionary dataset，必须可由项目合法 bundled 或按需下载，并真实通过安装、索引、查询、升级和 attribution 测试。用户自行导入或仅用自制 fixture 不得替代该 gate。
+- 英文、日文释义保留 schema、导入、查询与 UI capability，但 production datasets 延后，不阻塞首版。
 - 内置或下载的数据必须允许合法再分发；来源、版本和许可证独立记录。
 - 支持导入 Yomitan 风格词典，但导入器只兼容数据格式，不复制 Yomitan GPL 代码。
 - AI 解释必须与词典原文分开标记。
@@ -119,6 +121,7 @@
 - 程序保证 always-on-top、为置顶强制 XWayland 或安装 GNOME Shell extension。
 - Cloud visual OCR review、截图上传和多模态 Provider capability。
 - Password-encrypted backup/export；在完成独立格式与密码恢复设计前不得自创加密方案。
+- 项目提供的英文、日文 production dictionary datasets；MVP 先解决中文，仍保留相应导入与显示 capability。
 
 ## 3. 推荐技术架构
 
@@ -568,7 +571,7 @@ galgame-language-assistant/
 4. 实现用户读音覆盖。
 5. 定义内部词典 schema 和索引。
 6. 用最小自制 fixture 实现 Yomitan 格式导入；测试恶意 zip、路径穿越、超大文件和未知 schema。
-7. 接入经过批准的英/中/日候选词典；若中文或日文数据未通过审计，功能保留导入能力但不随程序分发数据。
+7. 接入经过批准的日中 production dataset，并对完整包运行下载、checksum、安装、索引、查询、升级和 attribution integration tests。找不到合法、质量可接受的候选时，Phase 5 与 MVP No-Go；不得用用户导入替代。英文、日文 production datasets 延后。
 8. Flutter 实现按 token 点击、三语分栏和词典来源/许可证展示。
 
 ### Phase 6：收藏与 FSRS
@@ -628,6 +631,7 @@ galgame-language-assistant/
 
 - SQLite migrations、WAL、并发和 backup/restore。
 - 词典 zip 导入安全。
+- 完整日中 production dataset 的下载、checksum、安装、索引、查询、升级和 attribution。
 - ONNX 模型加载失败与取消。
 - Mock OpenAI-compatible server。
 - Portal/PipeWire 用接口替身测试状态机；真实 Portal 另做手工/环境测试。
@@ -684,7 +688,7 @@ galgame-language-assistant/
 - OCR 主模型与特殊字体备用模型。
 - PipeWire 使用原生 Rust crate 还是 GStreamer。
 - Vibrato 与 Lindera 的最终选择及其日语词典包。
-- 可合法再分发的中文、英文、日文词典组合。
+- 可合法 bundled/下载且质量可接受的日中 production dictionary dataset；这是 MVP release gate。英文、日文 production datasets 后置。
 - 外部模型、词典与数据的许可证兼容性、署名和再分发方式。
 - Flutter 状态管理、窗口管理和 secure storage 插件的具体包及许可证。
 - OCR 变化检测的最终指标与阈值。
