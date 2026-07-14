@@ -421,7 +421,9 @@ DictionaryEntry
 - 模型返回内容永远视为不可信数据：验证、截断、转义后再渲染。
 - 不允许 AI 返回内容触发工具调用、文件访问或任意 HTML。
 
-## 10. 推荐仓库结构
+## 10. 目标仓库结构
+
+这是完整产品的渐进式目标结构，不是 Phase 0 的一次性脚手架清单。仅在对应阶段创建所需目录和 crate。
 
 ```text
 galgame-language-assistant/
@@ -486,8 +488,8 @@ galgame-language-assistant/
 
 **目标：** 在 Ubuntu 26.04 上建立可复现的 Flutter + Rust 最小工程，不实现产品功能。
 
-1. 在 `~/Project/galgame-language-assistant` 初始化 Git、Flutter Linux 工程和 Cargo workspace。
-2. 创建上述 crate 空壳，只保留依赖方向，不提前实现插件系统。
+1. 在现有仓库根目录创建 Flutter Linux 工程和 Cargo workspace；不得重复初始化 Git。
+2. 只创建 `app/` 与 `crates/gla-ffi/`。其他 crate 在对应阶段按需创建，不生成未来空壳。
 3. 锁定 Flutter、Rust 和 flutter_rust_bridge 版本。
 4. 添加 `just doctor`：检查 Flutter、Dart、Clang、CMake、Ninja、pkg-config、Portal、PipeWire 和 Secret Service。
 5. 写 Dart→Rust `health_check()` 失败测试，再实现最小桥接。

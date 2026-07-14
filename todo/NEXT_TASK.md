@@ -21,7 +21,7 @@ Create the smallest tested Flutter Linux + Rust workspace for GLA on Ubuntu 26.0
 
 - Flutter Linux shell under `app/`.
 - Cargo workspace at repository root.
-- Minimal crates required for the first bridge only; avoid generating all future implementation code.
+- Only `crates/gla-ffi/` for the first bridge; do not create empty crates or implementation code for later phases.
 - `gla-ffi` exposing a typed `health_check()` through `flutter_rust_bridge`.
 - A Flutter screen that invokes and visibly renders the real Rust health result.
 - Rust unit test and Flutter test for the bridge behavior.
