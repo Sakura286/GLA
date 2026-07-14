@@ -44,6 +44,7 @@ Use these working identifiers consistently:
 - `rust-toolchain.toml` pinned to Rust `1.93.1`.
 - A repository version file and documentation pinning one exact Flutter stable patch selected during Gate 1; `scripts/doctor.sh` must check it.
 - Exactly matching pinned versions for the `flutter_rust_bridge` runtime and code generator; pre-release versions require separate user approval with rationale.
+- Commit deterministic generated Dart/Rust bridge source, mark it as generated and expose `just generate` as the only regeneration entry point. Do not hand-edit generated files.
 - Committed `Cargo.lock` and `pubspec.lock`. System tools such as Clang, CMake, Ninja and pkg-config use documented compatibility minimums plus observed versions rather than exact Ubuntu package pins.
 - `justfile` with narrowly scoped `doctor`, `test`, `analyze` and `run` commands.
 - `scripts/doctor.sh` that reports required versions and checks Portal interface availability without changing the system.
@@ -60,6 +61,7 @@ Run and report actual results for:
 - Flutter format/analyze/tests
 - Linux debug build
 - Manual startup proving Dart calls the real Rust library
+- Run `just generate` twice after bridge changes; the second run must leave no generated-file diff.
 
 If a command cannot run, leave the workspace coherent and report the exact blocker. Do not claim Phase 0 complete until the bridge is exercised.
 

@@ -496,6 +496,7 @@ galgame-language-assistant/
 3. Rust 在 `rust-toolchain.toml` 固定为已观测的 `1.93.1`；Flutter 在 Gate 1 选择并提议一个精确 stable patch，经批准安装后写入仓库版本文件并由 doctor 校验；`flutter_rust_bridge` runtime 与 codegen 使用完全相同的精确版本。Pre-release dependency 必须单独说明理由并获批。提交 `Cargo.lock` 与 `pubspec.lock`；system tool 记录 compatibility minimum 和 observed version，不锁死 Ubuntu package patch。
 4. 添加 `just doctor`：检查 Flutter、Dart、Clang、CMake、Ninja、pkg-config、Portal、PipeWire 和 Secret Service。
 5. 写 Dart→Rust `health_check()` 失败测试，再实现最小桥接。
+   提交 deterministic generated Dart/Rust bridge source，明确禁止手改，并以 `just generate` 作为唯一 regeneration 入口；连续生成两次时第二次不得产生 diff。
 6. 当前仓库未配置 remote，Phase 0 不创建无法真实运行的 CI workflow。配置 remote 后用独立任务建立并验证 Ubuntu 26.04 CI；preview runner 状态必须明确记录。
 7. 验证：源码构建、启动窗口、Rust 单测、Flutter 测试全部真实通过。
 
