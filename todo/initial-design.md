@@ -512,7 +512,17 @@ galgame-language-assistant/
 6. 当前仓库未配置 remote，Phase 0 不创建无法真实运行的 CI workflow。配置 remote 后用独立任务建立并验证 Ubuntu 26.04 CI；preview runner 状态必须明确记录。
 7. 验证：源码构建、启动窗口、Rust 单测、Flutter 测试全部真实通过。
 
-### Phase 1：风险优先 OCR Spike
+### Phase 1A：中文词典 feasibility/license/quality Spike
+
+**目标：** 在投入完整 application layers 前证明至少一个日中 production dictionary dataset 可以合法分发且质量可接受。
+
+1. 盘点有明确原始权利人和 license text 的候选；公开下载、Yomitan-compatible 或社区打包本身不构成再分发授权。
+2. 对每个候选记录精确版本、原始 upstream、内容来源链、license、attribution、share-alike/redistribution 条件、更新机制、大小与 checksum 方案。
+3. 定义并在调研前冻结 quality protocol：词条覆盖抽样、常见 Galgame 词汇、读音/义项映射、简体中文质量、缺失与错误分类。
+4. 对候选完整包执行可复现的获取、完整性检查和只读内容审计；Spike 工具与数据不得冒充正式 importer 或进入产品路径。
+5. Go/No-Go：至少一个候选同时通过 legal provenance、redistribution 与 quality gate。否则停止完整功能开发，报告购买授权、自建数据或调整范围等选项，不得用用户导入替代。
+
+### Phase 1B：风险优先 OCR Spike
 
 **目标：** 在搭完整 UI 前证明“真实游戏截图 → 可接受 OCR”成立。
 
@@ -521,11 +531,13 @@ galgame-language-assistant/
 3. 手工采集至少包含普通台词、不同背景、人物名、标点、字体描边和过渡动画的本地截图，并划分 tuning set 与冻结的 holdout set。
 4. 人工录入真值；最终 Go/No-Go 只看未参与调参的 holdout。
 5. 建立离线 benchmark CLI，输入图片目录和 manifest，输出 CER、整句准确率、P50/P95 延迟、模型版本和 CPU 信息。
-   强制 CPU-only，记录 CPU、线程数、runtime、power mode 与模型版本，并分别报告 cold start 和 warmed runs。Phase 1 只报告 preprocessing + OCR P50/P95，不宣称已达到完整 pipeline latency。
+   强制 CPU-only，记录 CPU、线程数、runtime、power mode 与模型版本，并分别报告 cold start 和 warmed runs。Phase 1B 只报告 preprocessing + OCR P50/P95，不宣称已达到完整 pipeline latency。
 6. 比较至少一个 PaddleOCR 日文 ONNX 候选和一个特殊字体候选；确认每个权重的许可证。
 7. 比较预处理组合，禁止只挑成功截图汇报。
 8. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
 9. Go/No-Go：Fate holdout 达到门槛或形成明确可修正差距；否则暂停完整功能开发，先解决 OCR。冻结后若修改 protocol、计分规则或门槛，必须保留原结果、说明理由并再次取得用户确认。
+
+Phase 1A 与 1B 均通过后，才可进入完整 application layers。
 
 ### Phase 2：领域模型与 SQLite
 

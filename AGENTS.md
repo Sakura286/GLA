@@ -40,7 +40,7 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Use XDG Desktop Portal + PipeWire for Linux capture. Do not implement X11-only capture as the primary path.
 - OCR is local-first and CPU-capable. Text Hook, Overlay, cloud sync, Windows, Android runtime, audio and executable third-party plugins are outside MVP.
 - Keep platform-specific code behind narrow adapters; do not prematurely implement other platforms.
-- Follow risk-first order: minimal bridge, then real-game OCR Spike, then full application layers.
+- Follow risk-first order: minimal bridge, then Chinese dictionary and real-game OCR Go/No-Go Spikes, then full application layers.
 - Use TDD for production behavior. Run real tests/builds and report actual output.
 - Do not add a direct dependency, SDK, code generator, build tool or shared skill without recording its exact version/commit, upstream URL, license, purpose, distribution status, rationale and material alternatives in `THIRD_PARTY_LICENSES.md`.
 - Keep transitive dependency versions in committed lockfiles and audit them with automated license/SBOM tooling. OCR models and dictionary datasets use separate resource manifests rather than the code dependency ledger.
