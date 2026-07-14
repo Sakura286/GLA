@@ -94,6 +94,8 @@
 - SQLite 使用 WAL；通过 SQLite Backup API 生成轮换备份，不直接复制活动数据库。
 - 提供版本化归档的手动导入/导出，包含数据库、收藏截图、个人词典、游戏配置和 manifest。
 - 自动轮换备份保存在 user-private XDG 目录，目录权限 `0700`、文件权限 `0600`。手动 export 在 MVP 中不加密，导出前必须提示可能包含台词、截图和学习记录；使用安全临时文件、原子写入和完整性 checksum。API Key 与 keyring secret 永不进入任何备份。
+- 存储遵循 XDG Base Directory：`$XDG_CONFIG_HOME/gla/` 放非敏感设置与 game profiles；`$XDG_DATA_HOME/gla/` 放 SQLite、收藏截图、个人词典和下载的 models/dictionaries/manifests；`$XDG_STATE_HOME/gla/` 放日志、诊断状态和自动备份；`$XDG_CACHE_HOME/gla/` 放可删除重建的缓存与临时 OCR 数据；`$XDG_RUNTIME_DIR/gla/` 放当前 session 的临时 IPC/runtime files。手动 export 由用户选路径，API Key 只在 keyring。
+- 所有 XDG 路径和标准 fallback 由单一 Rust path service 解析；Dart 不自行拼接持久化路径。
 - 默认零遥测。
 - 用户主动导出诊断包；默认剔除 API Key、台词、截图和词典正文。
 - 项目自有代码与文档采用 MIT。第三方依赖、模型、数据、fixture 和 skill 保留各自许可证与署名要求，不因主项目许可证而改变。
