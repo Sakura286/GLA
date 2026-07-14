@@ -4,7 +4,7 @@
 
 Before changing code, read in this order:
 
-1. `todo/CODEX_HANDOFF.md`
+1. `todo/HANDOFF.md`
 2. `todo/initial-design.md`
 3. `todo/NEXT_TASK.md`
 
@@ -44,7 +44,7 @@ Repository skills live under `.agents/skills` as the canonical, agent-neutral so
 - Do not add a dependency, OCR model or dictionary dataset without recording its version, upstream URL, license and purpose.
 - Do not commit proprietary game assets or real game screenshots. Local benchmark fixtures containing copyrighted screenshots must remain gitignored.
 - Never write API keys into source, SQLite, logs, backups or fixtures.
-- Do not commit unless the user explicitly asks Codex to commit.
+- Do not commit unless the user explicitly asks the agent to commit.
 - Keep changes narrowly scoped to the current task; do not implement later phases opportunistically.
 
 ## Verification baseline

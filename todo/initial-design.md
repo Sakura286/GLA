@@ -1,6 +1,6 @@
 # Galgame Language Assistant 初期设计与实施计划
 
-> **For Hermes:** 实施前加载 `test-driven-development`；按阶段执行，每个阶段结束后用真实工具输出验证。未经用户确认，不跨越 Spike 直接开发完整产品。
+> **For implementation agents:** 实施前加载仓库共享的 `test-driven-development` skill；按阶段执行，每个阶段结束后用真实工具输出验证。未经用户确认，不跨越 Spike 直接开发完整产品。
 
 **Goal:** 构建一个 Linux 优先、核心可移植的 Galgame 日语学习助手：自动从游戏窗口获取日文文本，本地拆词、查词与振假名，收藏生词并用 FSRS 复习，同时可选调用 OpenAI-compatible API 做结构化翻译与语法解释。
 

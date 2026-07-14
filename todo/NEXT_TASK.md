@@ -7,7 +7,7 @@ Create the smallest tested Flutter Linux + Rust workspace for GLA on Ubuntu 26.0
 ## Required reading
 
 - `AGENTS.md`
-- `todo/CODEX_HANDOFF.md`
+- `todo/HANDOFF.md`
 - `todo/initial-design.md`, especially sections 3, 10, 11 Phase 0, and 14
 
 ## Before changing files
@@ -48,10 +48,8 @@ If a command cannot run, leave the workspace coherent and report the exact block
 
 Stop after Phase 0 is verified. Summarize changed files, dependency/license additions, actual commands/results and unresolved issues. Ask before proceeding to the OCR Spike.
 
-## Suggested Codex invocation
+## Suggested agent prompt
 
-From `/home/infinity/Project/GLA`:
-
-```bash
-codex exec --full-auto "Read AGENTS.md and todo/NEXT_TASK.md. Perform only the prerequisite inspection first. Do not install system packages without approval. Report what is missing and stop if approval is required."
+```text
+Read AGENTS.md and todo/NEXT_TASK.md. Perform only the prerequisite inspection first. Do not install tools or modify system packages without approval. Report what is missing and stop if approval is required.
 ```

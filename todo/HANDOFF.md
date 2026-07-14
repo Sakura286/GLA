@@ -1,4 +1,4 @@
-# Codex Handoff
+# Project Handoff
 
 ## Project
 
@@ -72,9 +72,6 @@ Observed on 2026-07-14:
 - Flutter/Dart and Clang were not installed at the time of inspection.
 - Steam executable: `/usr/games/steam`.
 - User reported purchasing the sample game and starting its download; installation completion and library location must be rechecked before capturing fixtures.
-- Codex CLI: 0.144.1 at `/home/infinity/.local/bin/codex`.
-- Standalone Codex OAuth file exists at `~/.codex/auth.json`; never print or inspect its secret content.
-
 Environment observations may become stale. Re-run a doctor script rather than assuming them indefinitely.
 
 ## Risk-first execution order

@@ -5,7 +5,7 @@ This directory is the persistent planning and handoff context for coding agents.
 ## Files
 
 - `initial-design.md` — complete product decisions, architecture, data model, risks, test matrix and Phase 0–8 plan. This is the source of truth.
-- `CODEX_HANDOFF.md` — concise Codex context: scope, environment snapshot, architecture invariants, license status and risk-first order.
+- `HANDOFF.md` — current environment snapshot, verified status, recent results and blockers.
 - `NEXT_TASK.md` — the only currently authorized implementation task: Phase 0 bootstrap and real Flutter↔Rust bridge verification.
 
 ## Current status
