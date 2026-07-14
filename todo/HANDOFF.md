@@ -30,6 +30,7 @@ Observed on 2026-07-14:
 - Portal interfaces observed: ScreenCast, Screenshot, GlobalShortcuts.
 - Portal services observed: GNOME, GTK and core xdg-desktop-portal services running.
 - GPU: AMD Radeon RX 9060 XT; this is optional acceleration, never a requirement.
+- CPU: Intel Core i7-12700F, 12 cores / 20 threads; this is the first benchmark reference machine, not a general support baseline.
 - Rust/Cargo: 1.93.1.
 - CMake: 4.2.3.
 - Ninja: 1.13.2.

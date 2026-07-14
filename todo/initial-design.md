@@ -40,7 +40,7 @@
 - 用户可编辑 OCR 结果；原始文本与修正文同时保留，后续分词、AI 和卡片基于修正文重新计算。
 - 云端视觉复核只在用户主动调用时启用，默认不上传截图。
 - 样板游戏建立人工真值数据集；候选门槛为 CER ≤ 1%、整句完全正确率 ≥ 90%。未知游戏不承诺统一准确率，只透明报告置信度和兼容情况。
-- 从台词稳定到 OCR、分词和振假名显示，普通 CPU 目标延迟 ≤ 1.5 秒；AI 延迟单独计算。
+- 从稳定帧到 OCR、分词和振假名显示的长期 CPU-only 目标为 warmed P95 ≤ 1.5 秒；AI 延迟单独计算。首个可复核 reference machine 是 Intel Core i7-12700F（12 cores / 20 threads），结果不得泛化为所有“普通 CPU”。
 
 ### 1.4 日语学习能力
 
@@ -510,6 +510,7 @@ galgame-language-assistant/
 3. 手工采集至少包含普通台词、不同背景、人物名、标点、字体描边和过渡动画的本地截图，并划分 tuning set 与冻结的 holdout set。
 4. 人工录入真值；最终 Go/No-Go 只看未参与调参的 holdout。
 5. 建立离线 benchmark CLI，输入图片目录和 manifest，输出 CER、整句准确率、P50/P95 延迟、模型版本和 CPU 信息。
+   强制 CPU-only，记录 CPU、线程数、runtime、power mode 与模型版本，并分别报告 cold start 和 warmed runs。Phase 1 只报告 preprocessing + OCR P50/P95，不宣称已达到完整 pipeline latency。
 6. 比较至少一个 PaddleOCR 日文 ONNX 候选和一个特殊字体候选；确认每个权重的许可证。
 7. 比较预处理组合，禁止只挑成功截图汇报。
 8. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
@@ -637,7 +638,7 @@ galgame-language-assistant/
 ### 性能与真实验收
 
 - OCR benchmark：CER、整句准确率、P50/P95 延迟。
-- 普通 CPU 从稳定帧到本地结果 ≤ 1.5 秒。
+- Phase 8 在 i7-12700F reference machine 上以 CPU-only warmed P95 测量“稳定帧 → OCR → tokenization → furigana”，目标 ≤ 1.5 秒；同时报告 cold start。该结果不构成其他 CPU 的性能保证。
 - 快速翻页不会形成无界 OCR/AI 队列。
 - 30 分钟捕获会话无持续内存增长和句子重复爆炸。
 - Portal 取消授权、游戏关闭、分辨率变化后可恢复或明确结束。
