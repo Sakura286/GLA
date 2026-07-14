@@ -93,6 +93,7 @@
 - 本地优先；首版无账号、服务端或云同步。
 - SQLite 使用 WAL；通过 SQLite Backup API 生成轮换备份，不直接复制活动数据库。
 - 提供版本化归档的手动导入/导出，包含数据库、收藏截图、个人词典、游戏配置和 manifest。
+- 自动轮换备份保存在 user-private XDG 目录，目录权限 `0700`、文件权限 `0600`。手动 export 在 MVP 中不加密，导出前必须提示可能包含台词、截图和学习记录；使用安全临时文件、原子写入和完整性 checksum。API Key 与 keyring secret 永不进入任何备份。
 - 默认零遥测。
 - 用户主动导出诊断包；默认剔除 API Key、台词、截图和词典正文。
 - 项目自有代码与文档采用 MIT。第三方依赖、模型、数据、fixture 和 skill 保留各自许可证与署名要求，不因主项目许可证而改变。
@@ -115,6 +116,7 @@
 - 对 Ubuntu 26.04 + GNOME Wayland 以外环境作首版支持承诺。
 - 程序保证 always-on-top、为置顶强制 XWayland 或安装 GNOME Shell extension。
 - Cloud visual OCR review、截图上传和多模态 Provider capability。
+- Password-encrypted backup/export；在完成独立格式与密码恢复设计前不得自创加密方案。
 
 ## 3. 推荐技术架构
 
@@ -577,7 +579,7 @@ galgame-language-assistant/
 4. 实现 Again/Hard/Good/Easy 和预计复习时间。
 5. 实现新卡/复习上限。
 6. 验证时区与跨午夜行为；数据库存 UTC，展示使用本地时区。
-7. 实现轮换备份与版本化归档恢复。
+7. 实现轮换备份与版本化归档恢复：private permissions、安全临时文件、原子写入、checksum、敏感内容提示，并验证 secret 不进入归档。MVP export 不加密。
 
 ### Phase 7：AI Provider、结构化输出与 token accounting
 
