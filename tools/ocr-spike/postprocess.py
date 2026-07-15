@@ -110,39 +110,36 @@ def filter_ruby_lines(
 
 # ── 3. Dakuten/small-kana deterministic correction ──
 
-# High-confidence, deterministic corrections for common OCR confusions.
-# Only applied when the correction is unambiguous.
-# Format: (wrong_char, correct_char, context_hint)
-# context_hint is a substring that must be absent for the correction to apply
-# (to avoid over-correction in valid contexts).
-_DAKUTEN_CORRECTIONS: dict[str, str] = {
-    # Common dakuten confusions (hiragana)
-    "か": "が",  # か→が (voiced)
-    "き": "ぎ",
-    "く": "ぐ",
-    "け": "げ",
-    "こ": "ご",
-    "さ": "ざ",
-    "し": "じ",
-    "す": "ず",
-    "せ": "ぜ",
-    "そ": "ぞ",
-    "た": "だ",
-    "つ": "づ",
-    "て": "で",
-    "と": "ど",
-    "は": "ば",
-    "ひ": "び",
-    "ふ": "ぶ",
-    "へ": "べ",
-    "ほ": "ぼ",
-    # Common small-kana confusions
-    "つ": "っ",
-    "う": "ぅ",
-}
-
-# Reverse: voiced → unvoiced (for cases where OCR adds dakuten)
-_DAKUTEN_REVERSE: dict[str, str] = {v: k for k, v in _DAKUTEN_CORRECTIONS.items()}
+# Reference list of common OCR confusion pairs (base_form, confusable_form),
+# for the future confidence-aware correction. NOT applied automatically —
+# correction direction is ambiguous without per-character engine confidence.
+# A pair list, not a dict: つ pairs with both づ (dakuten) and っ (small kana),
+# and a dict keyed by base form silently drops one of them.
+KANA_CONFUSION_PAIRS: tuple[tuple[str, str], ...] = (
+    # Dakuten confusions (hiragana)
+    ("か", "が"),
+    ("き", "ぎ"),
+    ("く", "ぐ"),
+    ("け", "げ"),
+    ("こ", "ご"),
+    ("さ", "ざ"),
+    ("し", "じ"),
+    ("す", "ず"),
+    ("せ", "ぜ"),
+    ("そ", "ぞ"),
+    ("た", "だ"),
+    ("つ", "づ"),
+    ("て", "で"),
+    ("と", "ど"),
+    ("は", "ば"),
+    ("ひ", "び"),
+    ("ふ", "ぶ"),
+    ("へ", "べ"),
+    ("ほ", "ぼ"),
+    # Small-kana confusions
+    ("つ", "っ"),
+    ("う", "ぅ"),
+)
 
 
 def correct_dakuten(text: str, confidence_threshold: float = 0.8) -> tuple[str, list[str]]:
@@ -157,7 +154,7 @@ def correct_dakuten(text: str, confidence_threshold: float = 0.8) -> tuple[str, 
     #
     # When integrated with the benchmark CLI, this will receive per-character
     # confidence from the OCR engine and only correct low-confidence characters
-    # that match known confusion patterns.
+    # that match KANA_CONFUSION_PAIRS.
     corrections = []
     return text, corrections
 

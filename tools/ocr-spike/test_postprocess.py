@@ -129,3 +129,19 @@ class TestApplyPipeline:
         ]
         raw, processed = apply_pipeline("本文\nルビ", lines=lines)
         assert "ルビ" not in processed or "本文" in processed
+
+
+# ── Kana confusion reference pairs ──
+
+
+class TestKanaConfusionPairs:
+    def test_tsu_has_both_confusion_pairs(self):
+        """つ pairs with both づ (dakuten) and っ (small) — a dict keyed by
+        base kana silently drops one of them."""
+        from postprocess import KANA_CONFUSION_PAIRS
+        assert ("つ", "づ") in KANA_CONFUSION_PAIRS
+        assert ("つ", "っ") in KANA_CONFUSION_PAIRS
+
+    def test_pairs_are_unique(self):
+        from postprocess import KANA_CONFUSION_PAIRS
+        assert len(KANA_CONFUSION_PAIRS) == len(set(KANA_CONFUSION_PAIRS))
