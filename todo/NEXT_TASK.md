@@ -1,6 +1,14 @@
 # Next Task: Phase 0 Bootstrap Only
 
-Status: **authorized**
+Status: **completed** (2026-07-15)
+
+Phase 0 delivered and verified on the reference machine: Flutter Linux shell
+(`app/`, exe `gla`, id `dev.gla.GLA`) wired to `crates/gla-ffi` through
+`flutter_rust_bridge` 2.12.0, with a typed `health_check()`, Rust unit test,
+Flutter widget tests (loading/result/error), and a Linux integration test that
+loads the real `libgla_ffi.so`. See `todo/HANDOFF.md` for the factual state and
+verification results. No Phase 1 scope is authorized yet; the repository is back
+in the "no authorized implementation task" state until the user approves one.
 
 ## Objective
 
