@@ -163,3 +163,31 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - License: LGPL-2.1-or-later
 - Purpose: Flutter Linux desktop windowing/toolkit
 - Distribution: system package; the app links the system GTK 3 runtime, not vendored
+
+## Resource datasets
+
+Dictionary and model datasets are recorded in resource manifests under
+`resources/manifests/`, each carrying its own license, attribution and SHA-256;
+those facts are not duplicated here.
+
+### Japanese→Chinese dictionary: Chinese Wiktionary (Phase 1A audited candidate)
+
+- Manifest: `resources/manifests/dict-ja-zh-wiktionary.json`
+- Source: Chinese Wiktionary (`zh.wiktionary.org`), machine-readable extraction via
+  `wiktextract` (MIT) distributed by kaikki.org; Wiktionary dump `2026-07-06`
+- License: `CC-BY-SA-4.0 OR GFDL-1.3-or-later` (Wikimedia dual license; reuse under
+  either). Derivatives must be CC BY-SA 4.0-or-later with modifications marked
+- Attribution: link/URL to the contributed Wiktionary page (its history lists
+  authors); cite kaikki.org / Ylonen 2022 for the extraction. License texts are
+  bundled with the dataset, not stored in this ledger
+- Status: passed the Phase 1A license/quality Go/No-Go as a conditional GO
+  (`docs/dictionary-spike.md`); productization (importer/index) is Phase 5
+
+## Anticipated (not yet adopted)
+
+Record the exact version, upstream, license, purpose and alternatives here when
+each is actually added as a dependency.
+
+- **OpenCC** (Apache-2.0): Simplified/Traditional Chinese normalization of the
+  Wiktionary glosses (they are Traditional-heavy and script-mixed). To be adopted
+  as a direct dependency when the Phase 5 dictionary importer is built.

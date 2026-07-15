@@ -1,0 +1,2293 @@
+{
+ "protocol": "GLA Phase 1A dictionary quality audit — frozen eval list",
+ "tier1_source": "hingston/japanese 44998-japanese-words.txt (freq-ordered)",
+ "tier1_filter": "exclude ASCII alnum; require >=1 kanji; top 300 unique",
+ "counts": {
+  "tier1": 300,
+  "tier2": 45,
+  "tier3": 35,
+  "total": 380
+ },
+ "entries": [
+  {
+   "surface": "人",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "的",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "年",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "日",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "私",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "者",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "月",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "中",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "日本",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "一",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "何",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "思い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "自分",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "方",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "時",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "問題",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "見",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "今",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "考え",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "思う",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "前",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "第",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "性",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "思っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "時間",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "会",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "円",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "二",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "場合",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "必要",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "情報",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "化",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "上",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "事",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "出",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "話",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "本",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "分",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "十",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "目",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "感じ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "今日",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "関係",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "委員",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "後",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "家",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "世界",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "気",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "点",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "万",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "社会",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言う",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "仕事",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "同じ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "数",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "記事",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "行っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "彼",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "大",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "国",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "等",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "回",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "三",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "君",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "法",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "意味",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "力",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "以上",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "会社",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "持っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "人間",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "多く",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "来",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "現在",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "企業",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "氏",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "間",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "可能",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "研究",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "投稿",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "他",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "今回",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "次",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言葉",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "書い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "僕",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "多い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "経済",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "手",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "最近",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "結果",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "度",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "映画",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "先生",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "生活",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "金",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言わ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "時代",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "政府",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "非常",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "御",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "店",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "良い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "内容",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "一つ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "心",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "見る",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "説明",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "写真",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "教育",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "女性",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "子供",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "方法",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "に対して",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "名",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "利用",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "少し",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "紹介",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "技術",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "名前",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "参加",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "入っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "大きな",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "受け",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "好き",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "活動",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "東京",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "状況",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "五",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "に対する",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "管理",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "特に",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "環境",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "地域",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "本当に",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "使っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "実際",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "中国",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "市",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "先",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "聞い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "誰",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "個人",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "意見",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "状態",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "歳",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "大学",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "物",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "存在",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "最後",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "笑",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "彼女",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "理解",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "学校",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "部分",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "得",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "電話",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "考える",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "用",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "行く",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "部",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "県",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "日記",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "制度",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "使用",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "事業",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "四",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "固定",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "調査",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "基本",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "関連",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "一般",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "新しい",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "開発",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "音楽",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "一番",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "内",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "作品",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "側",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "重要",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "出来",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "高い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "最初",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "様",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "達",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "国民",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "に関する",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "出し",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "長",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "水",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "新",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "事件",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "英語",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "所",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "質問",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "形",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "男",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "約",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "主義",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "下",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "場",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "読ん",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "理由",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "知ら",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "書",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "入れ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "始め",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "社",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "場所",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "機能",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "米",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "お願い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "労働",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "車",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "食べ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "相手",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "国際",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "自身",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "声",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "計画",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "政治",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "別",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "系",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "感",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "思わ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "億",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "頃",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "号",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "日本人",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "今後",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言え",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "文化",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "体",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "違う",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "大変",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "彼ら",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "評価",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "百",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "対応",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "権",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "頭",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "子",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "自由",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "知っ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "昨日",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "行わ",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "歴史",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "全体",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "気持ち",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "報告",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "程度",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "元",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "人々",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "言い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "予定",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "代表",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "その後",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "経験",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "型",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "員",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "以外",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "今年",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "価格",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "投資",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "経営",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "見え",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "自然",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "商品",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "発表",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "目的",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "影響",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "地方",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "一緒",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "面",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "顔",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "選手",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "無い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "道",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "子ども",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "実は",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "確か",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "違い",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "千",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "確認",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "下さい",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "夜",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "例えば",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "中心",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "市場",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "音",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "提供",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "事実",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "地",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "簡単",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "朝",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "版",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "学",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "当然",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "以下",
+   "reading": null,
+   "meaning": null,
+   "tier": 1
+  },
+  {
+   "surface": "お前",
+   "reading": "おまえ",
+   "meaning": "你（粗俗/亲昵）",
+   "tier": 2
+  },
+  {
+   "surface": "貴様",
+   "reading": "きさま",
+   "meaning": "你（蔑称）",
+   "tier": 2
+  },
+  {
+   "surface": "先輩",
+   "reading": "せんぱい",
+   "meaning": "前辈",
+   "tier": 2
+  },
+  {
+   "surface": "幼馴染",
+   "reading": "おさななじみ",
+   "meaning": "青梅竹马",
+   "tier": 2
+  },
+  {
+   "surface": "告白",
+   "reading": "こくはく",
+   "meaning": "告白",
+   "tier": 2
+  },
+  {
+   "surface": "運命",
+   "reading": "うんめい",
+   "meaning": "命运",
+   "tier": 2
+  },
+  {
+   "surface": "約束",
+   "reading": "やくそく",
+   "meaning": "约定",
+   "tier": 2
+  },
+  {
+   "surface": "気持ち",
+   "reading": "きもち",
+   "meaning": "心情/感觉",
+   "tier": 2
+  },
+  {
+   "surface": "大丈夫",
+   "reading": "だいじょうぶ",
+   "meaning": "没问题/不要紧",
+   "tier": 2
+  },
+  {
+   "surface": "仕方ない",
+   "reading": "しかたない",
+   "meaning": "没办法",
+   "tier": 2
+  },
+  {
+   "surface": "可愛い",
+   "reading": "かわいい",
+   "meaning": "可爱",
+   "tier": 2
+  },
+  {
+   "surface": "恥ずかしい",
+   "reading": "はずかしい",
+   "meaning": "害羞/丢脸",
+   "tier": 2
+  },
+  {
+   "surface": "嬉しい",
+   "reading": "うれしい",
+   "meaning": "高兴",
+   "tier": 2
+  },
+  {
+   "surface": "寂しい",
+   "reading": "さびしい",
+   "meaning": "寂寞",
+   "tier": 2
+  },
+  {
+   "surface": "素直",
+   "reading": "すなお",
+   "meaning": "坦率",
+   "tier": 2
+  },
+  {
+   "surface": "我慢",
+   "reading": "がまん",
+   "meaning": "忍耐",
+   "tier": 2
+  },
+  {
+   "surface": "覚悟",
+   "reading": "かくご",
+   "meaning": "觉悟/心理准备",
+   "tier": 2
+  },
+  {
+   "surface": "勘違い",
+   "reading": "かんちがい",
+   "meaning": "误会",
+   "tier": 2
+  },
+  {
+   "surface": "照れる",
+   "reading": "てれる",
+   "meaning": "害羞",
+   "tier": 2
+  },
+  {
+   "surface": "甘える",
+   "reading": "あまえる",
+   "meaning": "撒娇",
+   "tier": 2
+  },
+  {
+   "surface": "お嬢様",
+   "reading": "おじょうさま",
+   "meaning": "大小姐",
+   "tier": 2
+  },
+  {
+   "surface": "気のせい",
+   "reading": "きのせい",
+   "meaning": "错觉",
+   "tier": 2
+  },
+  {
+   "surface": "一緒",
+   "reading": "いっしょ",
+   "meaning": "一起",
+   "tier": 2
+  },
+  {
+   "surface": "二人きり",
+   "reading": "ふたりきり",
+   "meaning": "只有两人",
+   "tier": 2
+  },
+  {
+   "surface": "内緒",
+   "reading": "ないしょ",
+   "meaning": "秘密",
+   "tier": 2
+  },
+  {
+   "surface": "ため息",
+   "reading": "ためいき",
+   "meaning": "叹气",
+   "tier": 2
+  },
+  {
+   "surface": "照れ隠し",
+   "reading": "てれかくし",
+   "meaning": "掩饰害羞",
+   "tier": 2
+  },
+  {
+   "surface": "意地悪",
+   "reading": "いじわる",
+   "meaning": "使坏/刁难",
+   "tier": 2
+  },
+  {
+   "surface": "本音",
+   "reading": "ほんね",
+   "meaning": "真心话",
+   "tier": 2
+  },
+  {
+   "surface": "建前",
+   "reading": "たてまえ",
+   "meaning": "场面话",
+   "tier": 2
+  },
+  {
+   "surface": "惚れる",
+   "reading": "ほれる",
+   "meaning": "倾心/爱上",
+   "tier": 2
+  },
+  {
+   "surface": "微笑む",
+   "reading": "ほほえむ",
+   "meaning": "微笑",
+   "tier": 2
+  },
+  {
+   "surface": "頷く",
+   "reading": "うなずく",
+   "meaning": "点头",
+   "tier": 2
+  },
+  {
+   "surface": "呟く",
+   "reading": "つぶやく",
+   "meaning": "嘀咕/低语",
+   "tier": 2
+  },
+  {
+   "surface": "睨む",
+   "reading": "にらむ",
+   "meaning": "瞪",
+   "tier": 2
+  },
+  {
+   "surface": "羨ましい",
+   "reading": "うらやましい",
+   "meaning": "羡慕",
+   "tier": 2
+  },
+  {
+   "surface": "切ない",
+   "reading": "せつない",
+   "meaning": "难受/心酸",
+   "tier": 2
+  },
+  {
+   "surface": "懐かしい",
+   "reading": "なつかしい",
+   "meaning": "怀念",
+   "tier": 2
+  },
+  {
+   "surface": "生意気",
+   "reading": "なまいき",
+   "meaning": "傲慢/自大",
+   "tier": 2
+  },
+  {
+   "surface": "面倒くさい",
+   "reading": "めんどうくさい",
+   "meaning": "麻烦",
+   "tier": 2
+  },
+  {
+   "surface": "気まずい",
+   "reading": "きまずい",
+   "meaning": "尴尬",
+   "tier": 2
+  },
+  {
+   "surface": "照れくさい",
+   "reading": "てれくさい",
+   "meaning": "难为情",
+   "tier": 2
+  },
+  {
+   "surface": "邪魔",
+   "reading": "じゃま",
+   "meaning": "打扰/碍事",
+   "tier": 2
+  },
+  {
+   "surface": "好き",
+   "reading": "すき",
+   "meaning": "喜欢",
+   "tier": 2
+  },
+  {
+   "surface": "嫌い",
+   "reading": "きらい",
+   "meaning": "讨厌",
+   "tier": 2
+  },
+  {
+   "surface": "食べた",
+   "reading": "たべた",
+   "meaning": "吃了（过去形）",
+   "tier": 3
+  },
+  {
+   "surface": "行かない",
+   "reading": "いかない",
+   "meaning": "不去",
+   "tier": 3
+  },
+  {
+   "surface": "来ない",
+   "reading": "こない",
+   "meaning": "不来",
+   "tier": 3
+  },
+  {
+   "surface": "させて",
+   "reading": "させて",
+   "meaning": "让…（使役て形）",
+   "tier": 3
+  },
+  {
+   "surface": "見せて",
+   "reading": "みせて",
+   "meaning": "给…看",
+   "tier": 3
+  },
+  {
+   "surface": "分かった",
+   "reading": "わかった",
+   "meaning": "明白了",
+   "tier": 3
+  },
+  {
+   "surface": "デート",
+   "reading": "デート",
+   "meaning": "约会",
+   "tier": 3
+  },
+  {
+   "surface": "キス",
+   "reading": "キス",
+   "meaning": "吻",
+   "tier": 3
+  },
+  {
+   "surface": "プレゼント",
+   "reading": "プレゼント",
+   "meaning": "礼物",
+   "tier": 3
+  },
+  {
+   "surface": "イベント",
+   "reading": "イベント",
+   "meaning": "活动/事件",
+   "tier": 3
+  },
+  {
+   "surface": "セリフ",
+   "reading": "セリフ",
+   "meaning": "台词",
+   "tier": 3
+  },
+  {
+   "surface": "ヒロイン",
+   "reading": "ヒロイン",
+   "meaning": "女主角",
+   "tier": 3
+  },
+  {
+   "surface": "フラグ",
+   "reading": "フラグ",
+   "meaning": "剧情旗标(flag)",
+   "tier": 3
+  },
+  {
+   "surface": "ツンデレ",
+   "reading": "ツンデレ",
+   "meaning": "傲娇",
+   "tier": 3
+  },
+  {
+   "surface": "どきどき",
+   "reading": "どきどき",
+   "meaning": "心跳(拟态)",
+   "tier": 3
+  },
+  {
+   "surface": "きらきら",
+   "reading": "きらきら",
+   "meaning": "闪闪发光",
+   "tier": 3
+  },
+  {
+   "surface": "ぺこぺこ",
+   "reading": "ぺこぺこ",
+   "meaning": "肚子饿/点头哈腰",
+   "tier": 3
+  },
+  {
+   "surface": "もじもじ",
+   "reading": "もじもじ",
+   "meaning": "扭捏",
+   "tier": 3
+  },
+  {
+   "surface": "にやにや",
+   "reading": "にやにや",
+   "meaning": "奸笑",
+   "tier": 3
+  },
+  {
+   "surface": "じゃない",
+   "reading": "じゃない",
+   "meaning": "不是",
+   "tier": 3
+  },
+  {
+   "surface": "なんて",
+   "reading": "なんて",
+   "meaning": "之类的/什么的",
+   "tier": 3
+  },
+  {
+   "surface": "っていうか",
+   "reading": "っていうか",
+   "meaning": "应该说/或者说",
+   "tier": 3
+  },
+  {
+   "surface": "とか",
+   "reading": "とか",
+   "meaning": "之类",
+   "tier": 3
+  },
+  {
+   "surface": "でしょ",
+   "reading": "でしょ",
+   "meaning": "…吧",
+   "tier": 3
+  },
+  {
+   "surface": "かも",
+   "reading": "かも",
+   "meaning": "也许",
+   "tier": 3
+  },
+  {
+   "surface": "わけ",
+   "reading": "わけ",
+   "meaning": "缘由/道理",
+   "tier": 3
+  },
+  {
+   "surface": "大好き",
+   "reading": "だいすき",
+   "meaning": "最喜欢",
+   "tier": 3
+  },
+  {
+   "surface": "気になる",
+   "reading": "きになる",
+   "meaning": "在意",
+   "tier": 3
+  },
+  {
+   "surface": "付き合う",
+   "reading": "つきあう",
+   "meaning": "交往",
+   "tier": 3
+  },
+  {
+   "surface": "振られる",
+   "reading": "ふられる",
+   "meaning": "被甩",
+   "tier": 3
+  },
+  {
+   "surface": "照れ屋",
+   "reading": "てれや",
+   "meaning": "害羞的人",
+   "tier": 3
+  },
+  {
+   "surface": "意識する",
+   "reading": "いしきする",
+   "meaning": "意识到/在意",
+   "tier": 3
+  },
+  {
+   "surface": "神様",
+   "reading": "かみさま",
+   "meaning": "神明",
+   "tier": 3
+  },
+  {
+   "surface": "王様",
+   "reading": "おうさま",
+   "meaning": "国王",
+   "tier": 3
+  },
+  {
+   "surface": "魔法",
+   "reading": "まほう",
+   "meaning": "魔法",
+   "tier": 3
+  }
+ ]
+}

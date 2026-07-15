@@ -6,7 +6,9 @@ Working codename: **Galgame Language Assistant (GLA)**
 
 Repository root: `/home/infinity/Project/GLA`
 
-The repository currently contains design/handoff material only. No Flutter or Rust product code has been created yet.
+The repository contains the Phase 0 Flutter+Rust bridge plus design/handoff and
+Spike-audit material. Phase 1A (Chinese dictionary Spike) added research artifacts
+only — no further product code.
 
 Primary design: `todo/initial-design.md`
 
@@ -15,10 +17,11 @@ Immediate task: `todo/NEXT_TASK.md`
 ## Current status
 
 - **Phase 0 (minimal bridge) is complete and verified** on the reference machine (2026-07-15). The repository now has a Flutter Linux shell (`app/`, Dart package `gla_app`, executable `gla`, application id `dev.gla.GLA`) wired to a Rust core (`crates/gla-ffi`) through `flutter_rust_bridge` 2.12.0.
-- No implementation task is currently authorized. Completing Phase 0 did not authorize Phase 1; the next Spike (Chinese dictionary or OCR) requires explicit user approval.
+- **Phase 1A (Chinese dictionary Spike) is complete (2026-07-15): conditional GO** for Chinese Wiktionary as the MVP JA→ZH production dictionary. See `docs/dictionary-spike.md`.
+- No implementation task is currently authorized. Completing Phase 1A did not authorize Phase 1B or the full application layers; the next Spike (OCR) requires explicit user approval.
 - No Git remote is configured, so CI cannot yet be run or verified. Phase 0 intentionally created no CI workflow.
-- OCR and dictionary feasibility benchmarks have not started; no result may be claimed.
-- Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Third-party model/dataset resource audits are still pending.
+- OCR feasibility benchmark (Phase 1B) has not started; no OCR result may be claimed. Dictionary feasibility (Phase 1A) is done — see verdict above.
+- Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. The JA→ZH dictionary dataset audit is complete (`resources/manifests/dict-ja-zh-wiktionary.json`); OCR model and other resource audits remain pending.
 
 ### Phase 0 verification (all passed, 2026-07-15)
 
@@ -35,6 +38,15 @@ Immediate task: `todo/NEXT_TASK.md`
 
 - Flutter `3.44.6` (stable, Dart `3.12.2`) — `.flutter-version`; Rust `1.93.1` — `rust-toolchain.toml`; `flutter_rust_bridge` runtime + codegen `2.12.0`. Details and rationale in `docs/toolchain.md`.
 - Generated bridge sources (`app/lib/src/rust/**`, `crates/gla-ffi/src/frb_generated.rs`) are committed and regenerated only via `just generate`. cargokit was replaced by a direct system-`cargo` build (no rustup) in `app/rust_builder/linux/CMakeLists.txt`.
+
+### Phase 1A results (Chinese dictionary Spike, 2026-07-15)
+
+- Read-only audit; no product code, no importer. Report: `docs/dictionary-spike.md`.
+- Every high-quality Yomitan JA→ZH dictionary is derived from a copyrighted commercial dictionary and is not redistributable. **Chinese Wiktionary (JA entries) is the only legally-clean candidate** — `CC-BY-SA-4.0 OR GFDL`.
+- Source: kaikki.org `zhwiktionary`, Wiktionary dump `2026-07-06`; two disjoint language-header buckets (`日语` / `日語`) merged to **126,967** unique JA headwords. Checksums in `resources/manifests/dict-ja-zh-wiktionary.json`.
+- Coverage vs the frozen 380-word eval set (`fixtures/dictionaries/phase1a-eval-list.json`, `sha256 ca50e79f…`): multi-char content words ~89%, single-char ~76%, Galgame/spoken 82%, hard cases 86%; ~100% of covered headwords carry a Chinese gloss.
+- **Verdict: conditional GO** — adequate for MVP, conditional on a Phase 5 normalization pipeline: OpenCC Simplified conversion (glosses are Traditional-heavy/mixed), gloss cleanup, bucket merge/dedupe, variant/lemma/reading-aware lookup. Known limits: weak single-kanji coverage; occasional missing ACG senses (e.g. セリフ lacks 台詞).
+- The MVP dictionary release gate (§1.5) is **not** met yet: it needs the Phase 5 importer passing download/checksum/install/index/query/upgrade/attribution tests.
 
 ## Current observed development environment
 
@@ -62,4 +74,5 @@ Environment observations may become stale. Re-run the repository doctor rather t
 - Phase 0 toolchain is fully installed; no build-tool blockers remain.
 - Regenerating the bridge (`just generate`) requires the project-scoped tools from `just install-tools` (`flutter_rust_bridge_codegen` 2.12.0 and `cargo-expand` 1.0.123 under git-ignored `.tooling/`). Building and running do not need them.
 - The sample game installation and Steam library location have not been rechecked (Phase 1B).
-- No OCR model or Chinese-definition dictionary dataset has passed license and quality review (Phase 1A/1B).
+- No OCR model has passed license and quality review (Phase 1B).
+- The JA→ZH dictionary dataset passed Phase 1A review (Chinese Wiktionary, conditional GO), but the MVP dictionary release gate stays open until the Phase 5 importer/normalization pipeline is built and its integration tests pass.
