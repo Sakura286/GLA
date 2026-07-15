@@ -13,6 +13,7 @@ Usage:
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -102,18 +103,24 @@ def capture_frames(wid, output_dir, target_frames, mad_threshold,
 
     def do_capture(img, reason):
         nonlocal captured, pending, in_change
-        cropped = img.crop(CROP)
-        fname = f"f{captured:03d}.png"
-        fpath = os.path.join(output_dir, fname)
-        cropped.save(fpath)
-        sha = hashlib.sha256(open(fpath, "rb").read()).hexdigest()
-        if existing_hashes and sha in existing_hashes:
-            os.remove(fpath)
-            return False
-        frames.append({"id": fname, "file": fname, "sha256": sha})
-        captured += 1
+        # The advance's owed capture is produced either way — clearing these
+        # before the dedup check stops a duplicate frame from re-triggering
+        # a save/hash cycle on every following frame until the scene changes.
         pending = False
         in_change = False
+        cropped = img.crop(CROP)
+        buf = io.BytesIO()
+        cropped.save(buf, format="PNG")
+        data = buf.getvalue()
+        sha = hashlib.sha256(data).hexdigest()
+        if existing_hashes and sha in existing_hashes:
+            return False
+        fname = f"f{captured:03d}.png"
+        fpath = os.path.join(output_dir, fname)
+        with open(fpath, "wb") as fh:
+            fh.write(data)
+        frames.append({"id": fname, "file": fname, "sha256": sha})
+        captured += 1
         elapsed = time.time() - start_time
         print(f"  {fname} ({captured}/{target_frames}) "
               f"[{elapsed:.0f}s {reason}]",
