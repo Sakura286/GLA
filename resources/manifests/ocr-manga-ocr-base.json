@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "ocr-manga-ocr-base",
+  "kind": "ocr-model",
+  "title": "manga-ocr-base — Japanese special-font/stylized text recognition (VisionEncoderDecoder)",
+  "status": "phase-1b-spike-candidate",
+  "source_language": "ja",
+  "version": "kha-white/manga-ocr-base (Hugging Face; refs/main = aa6573bd10b0d446cbf622e29c3e084914df9741, fetched 2026-07-15)",
+  "source_url": "https://huggingface.co/kha-white/manga-ocr-base",
+  "upstream": "https://github.com/kha-white/manga-ocr",
+  "license": "Apache-2.0",
+  "license_note": "Model card and code repository are Apache-2.0. Trained on the Manga109-s dataset; recognition-only (no text detection), tuned for stylized/overlaid Japanese text including furigana handling.",
+  "runtime": {
+    "engine": "manga-ocr (Apache-2.0) on torch CPU (BSD-3-Clause) + transformers (Apache-2.0)",
+    "install_location": ".tooling/ocr-spike-py311 (git-ignored spike venv; not an adopted product dependency)",
+    "weights_cache": "~/.cache/huggingface/hub/models--kha-white--manga-ocr-base"
+  },
+  "files": [
+    {
+      "name": "pytorch_model.bin",
+      "role": "weights (revision aa6573bd10b0d446cbf622e29c3e084914df9741, refs/main)",
+      "url": "https://huggingface.co/kha-white/manga-ocr-base/resolve/aa6573bd10b0d446cbf622e29c3e084914df9741/pytorch_model.bin",
+      "sha256": "c63e0bb5b3ff798c5991de18a8e0956c7ee6d1563aca6729029815eda6f5c2eb",
+      "bytes": 444135475
+    },
+    {
+      "name": "model.safetensors",
+      "role": "weights (safetensors variant fetched by transformers, revision 82c77fb84369e0fce0d6e8f0ad96fa82646d0346)",
+      "url": "https://huggingface.co/kha-white/manga-ocr-base/resolve/82c77fb84369e0fce0d6e8f0ad96fa82646d0346/model.safetensors",
+      "sha256": "218bc3b6f1bce855a8d6eb86150de1f0407115627e68729ab36a6e4f33480ad9",
+      "bytes": 444059876
+    }
+  ],
+  "phase_1b": {
+    "role": "special-font candidate (protocol requirement)",
+    "gate_reference": "todo/initial-design.md §11 Phase 1B; frozen eval manifest fixtures/ocr-local/eval/manifest.json",
+    "notes": [
+      "Recognition-only model: benchmark feeds it the frozen fixed-box crops; any detection assistance may only be tuned on the tuning split."
+    ]
+  }
+}

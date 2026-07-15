@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "ocr-ppocrv4-japan-onnx",
+  "kind": "ocr-model",
+  "title": "PP-OCRv4 mobile — Japanese recognition + text detection (ONNX)",
+  "status": "phase-1b-spike-candidate",
+  "source_language": "ja",
+  "version": "PP-OCRv4 mobile (RapidOCR ONNX conversion, ModelScope RapidAI/RapidOCR master, fetched 2026-07-15)",
+  "source_url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/files",
+  "upstream": "https://github.com/PaddlePaddle/PaddleOCR",
+  "license": "Apache-2.0",
+  "license_note": "PaddleOCR code and released models are Apache-2.0; model copyright held by Baidu. RapidOCR (Apache-2.0) provides the ONNX conversion and runtime. Attribution to PaddleOCR/Baidu and RapidAI recorded here and in the spike report.",
+  "runtime": {
+    "engine": "rapidocr_onnxruntime (Apache-2.0) on onnxruntime CPU (MIT)",
+    "install_location": ".tooling/ocr-spike-py311 (git-ignored spike venv; not an adopted product dependency)"
+  },
+  "files": [
+    {
+      "name": "japan_PP-OCRv4_rec_mobile.onnx",
+      "role": "recognition",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/rec/japan_PP-OCRv4_rec_mobile.onnx",
+      "sha256": "e1075a67dba758ecfc7ebc78a10ae61c95ac8fb66a9c86fab5541e33f085cb7a",
+      "bytes": 9753335,
+      "local_path": ".tooling/ocr-models/japan_PP-OCRv4_rec_mobile.onnx"
+    },
+    {
+      "name": "ch_PP-OCRv4_det_mobile.onnx",
+      "role": "detection",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx",
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "bytes": 4745517,
+      "local_path": ".tooling/ocr-models/ch_PP-OCRv4_det_mobile.onnx"
+    },
+    {
+      "name": "japan_dict.txt",
+      "role": "recognition-charset (fallback if not embedded in ONNX metadata)",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/paddle/PP-OCRv4/rec/japan_PP-OCRv4_rec_mobile/japan_dict.txt",
+      "sha256": "1dcfcb41eec90576a945b3084f22ade11ced506e24f14879245b071698f308e8",
+      "bytes": 17332,
+      "local_path": ".tooling/ocr-models/japan_dict.txt"
+    }
+  ],
+  "phase_1b": {
+    "role": "PaddleOCR Japanese ONNX candidate (protocol requirement)",
+    "gate_reference": "todo/initial-design.md §11 Phase 1B; frozen eval manifest fixtures/ocr-local/eval/manifest.json"
+  }
+}
