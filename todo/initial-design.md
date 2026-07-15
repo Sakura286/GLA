@@ -40,7 +40,7 @@
 - 低置信度结果明确标记；不得静默“纠正”为看似合理的句子。
 - 用户可编辑 OCR 结果；原始文本与修正文同时保留，后续分词、AI 和卡片基于修正文重新计算。
 - MVP 不实现 cloud visual OCR review；AI 只接收文本，截图永不上传。多模态复核留待 post-MVP 独立评估。
-- 样板游戏建立人工真值数据集；候选门槛为 CER ≤ 1%、整句完全正确率 ≥ 90%。未知游戏不承诺统一准确率，只透明报告置信度和兼容情况。
+- 样板游戏建立人工真值数据集；候选硬门槛为 content CER ≤ 1%、content-exact 整句准确率 ≥ 90%。Content CER 使用 holdout 语料级 micro CER；整句准确率使用人工冻结的 sentence boundaries，并在整帧 content sequence alignment 后按句统计。标点不进入这两个 content gate，但按 versioned punctuation classes 独立计算 micro F1，放宽后的辅助门槛为 ≥ 80%；`ー` 是内容字符，不得按标点豁免。完整冻结规则见 `docs/ocr-spike-phase1b-r-protocol.md`。未知游戏不承诺统一准确率，只透明报告置信度和兼容情况。
 - 从稳定帧到 OCR、分词和振假名显示的长期 CPU-only 目标为 warmed P95 ≤ 1.5 秒；AI 延迟单独计算。首个可复核 reference machine 是 Intel Core i7-12700F（12 cores / 20 threads），结果不得泛化为所有“普通 CPU”。
 
 ### 1.4 日语学习能力
@@ -536,7 +536,19 @@ GLA/
 8. 用《命运石之门 Elite》或可合法取得的特殊字体样本做第二组压力测试，但不把它设为 MVP 支持承诺。
 9. Go/No-Go：Fate holdout 达到门槛或形成明确可修正差距；否则暂停完整功能开发，先解决 OCR。冻结后若修改 protocol、计分规则或门槛，必须保留原结果、说明理由并再次取得用户确认。
 
-Phase 1A 与 1B 均通过后，才可进入完整 application layers。
+#### Phase 1B-R：原始候选门槛复验（2026-07-15 获批）
+
+原 Phase 1B conditional GO 已由用户重新打开，不再作为进入 Phase 2 的
+充分条件。复验使用 `docs/ocr-spike-phase1b-r-protocol.md` 中已获批并冻结的
+规则：旧 60 帧全部降级为 development/regression data；另建至少 60 个稳定帧、
+至少 150 个非空 content sentence units 的全新 blind holdout。最终 hard gates
+为语料级 content micro CER ≤ 1% 与 content-exact sentence accuracy ≥ 90%，
+另有 class-normalized punctuation micro F1 ≥ 80% 的放宽辅助门槛。三个 gate
+必须在单次最终 holdout run 中同时通过；本复验不设 conditional-GO 例外。
+通过并由用户签字前，Phase 2 及后续完整 application layers 均未获授权。
+
+Phase 1A 与 Phase 1B-R 均通过并由用户签字后，才可提议进入完整
+application layers；仍须由用户另行授权具体下一阶段。
 
 ### Phase 2：领域模型与 SQLite
 
@@ -732,4 +744,8 @@ Phase 1A 与 1B 均通过后，才可进入完整 application layers。
 
 ## 16. 下一步建议
 
-不要立即实现完整 Flutter 应用。当前唯一获授权的实施范围是 **Phase 0 最小桥接**；完成后进入“无已授权实施任务”状态。后续风险 Spike 必须由用户另行明确批准，任何 agent 不得自行升级任务范围。只有早期 Go/No-Go gates 通过后，才进入数据库、捕获和 UI 的完整开发。
+不要立即实现完整 Flutter 应用。当前唯一获授权的实施范围是按
+`docs/ocr-spike-phase1b-r-protocol.md` 执行 **Phase 1B-R OCR 候选门槛复验**。
+原 Phase 1B conditional GO 仅保留为历史 baseline，不能再解锁 Phase 2。
+只有 Phase 1B-R 三项 gate 全部通过并由用户签字后，才可提议进入数据库、
+捕获和 UI 的完整开发；完成复验本身不会自动授权 Phase 2。

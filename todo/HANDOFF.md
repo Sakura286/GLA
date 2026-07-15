@@ -18,8 +18,8 @@ Immediate task: `todo/NEXT_TASK.md`
 
 - **Phase 0 (minimal bridge) is complete and verified** on the reference machine (2026-07-15). The repository now has a Flutter Linux shell (`app/`, Dart package `gla_app`, executable `gla`, application id `dev.gla.GLA`) wired to a Rust core (`crates/gla-ffi`) through `flutter_rust_bridge` 2.12.0.
 - **Phase 1A (Chinese dictionary Spike) is complete (2026-07-15): conditional GO** for Chinese Wiktionary as the MVP JA→ZH production dictionary. See `docs/dictionary-spike.md`.
-- **Phase 1B (OCR Spike) is complete (2026-07-15): conditional GO, signed off by the user.** Report: `docs/ocr-spike.md`. Best candidate rapidocr (PP-OCRv4 japan ONNX, CPU-only): normal-dialogue median CER 0.069 ✓, overall mean CER 0.1505 (missed ≤0.15 by 0.0005, punctuation-glyph-class attributable), whole-frame relaxed accuracy 25% ✗ (unit-mismatch analysis + per-sentence diagnostic in the report), warmed P50 0.32s/frame. manga-ocr not viable for this game class. The frozen eval set (60 frames, user-proofread gold, tuning 20/holdout 40) lives in git-ignored `fixtures/ocr-local/eval/` (`manifest.json`, fixture-set hash `b257ff6c…`); benchmark CLI: `tools/ocr-spike/bench.py`.
-- No implementation task is currently authorized. Both Spikes have passed conditionally, so the design-ordering precondition for Phase 2+ is met, but starting it still requires explicit user authorization.
+- **The original Phase 1B run is now historical baseline evidence.** Its conditional GO was signed off and then reopened by the user on 2026-07-15. Preserve `docs/ocr-spike.md`, its frozen 60-frame data and all raw results unchanged. Best historical candidate rapidocr (PP-OCRv4 japan ONNX, CPU-only): normal-dialogue median CER 0.069, overall mean CER 0.1505, no-punctuation macro mean CER 0.0438, post-hoc per-sentence relaxed accuracy 42.8%, warmed P50 0.32s/frame. Because the old holdout and its errors have been inspected, all 60 frames are development/regression data and cannot serve as final Phase 1B-R evidence.
+- **Phase 1B-R is active and is the only authorized implementation scope.** The user approved and froze `docs/ocr-spike-phase1b-r-protocol.md` on 2026-07-15. It requires a new disjoint blind holdout and simultaneous passage of content micro CER ≤ 1%, content-exact sentence accuracy ≥ 90%, and class-normalized punctuation micro F1 ≥ 80%. There is no conditional-GO escape clause. Phase 2 remains unauthorized until the numerical gates pass, the user signs off, and the user separately authorizes Phase 2.
 - No Git remote is configured, so CI cannot yet be run or verified. Phase 0 intentionally created no CI workflow.
 - Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Dataset/model audits: JA→ZH dictionary (`resources/manifests/dict-ja-zh-wiktionary.json`), OCR models (`resources/manifests/ocr-ppocrv4-japan-onnx.json`, `resources/manifests/ocr-manga-ocr-base.json`, both Apache-2.0). The 1B spike venv/tooling (`.tooling/ocr-spike-py311`, `.tooling/ocr-models`, capture scripts) is dev-only and git-ignored; adopting any of it in the product requires the normal license process (see report §Dev-only spike tooling).
 
@@ -73,6 +73,9 @@ Environment observations may become stale. Re-run the repository doctor rather t
 
 - Phase 0 toolchain is fully installed; no build-tool blockers remain.
 - Regenerating the bridge (`just generate`) requires the project-scoped tools from `just install-tools` (`flutter_rust_bridge_codegen` 2.12.0 and `cargo-expand` 1.0.123 under git-ignored `.tooling/`). Building and running do not need them.
-- The sample game installation and Steam library location have not been rechecked (Phase 1B).
-- No OCR model has passed license and quality review (Phase 1B).
+- Phase 1B-R has not yet produced or frozen its new blind holdout (at least 60
+  stable frames and 150 user-proofread content sentence units).
+- No OCR candidate has passed the Phase 1B-R hard gates. The historical
+  conditional GO no longer satisfies the design-ordering precondition for
+  Phase 2.
 - The JA→ZH dictionary dataset passed Phase 1A review (Chinese Wiktionary, conditional GO), but the MVP dictionary release gate stays open until the Phase 5 importer/normalization pipeline is built and its integration tests pass.

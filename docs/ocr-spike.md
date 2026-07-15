@@ -1,7 +1,10 @@
 # Phase 1B — OCR feasibility Spike (Fate/stay night REMASTERED)
 
-Status: **complete (2026-07-15)** — verdict: **conditional GO**, signed off by
-the user on 2026-07-15 with the four named follow-ups below carried forward.
+Status: **historical Phase 1B baseline (2026-07-15)** — the original verdict
+was **conditional GO**, signed off by the user on 2026-07-15. On the same date,
+the user reopened Phase 1B and approved the stricter Phase 1B-R protocol in
+`docs/ocr-spike-phase1b-r-protocol.md`. This report and its original verdict
+remain unchanged as historical evidence but no longer unblock Phase 2.
 
 This report contains only sanitized aggregates. Raw frames, gold transcriptions
 and per-frame OCR outputs contain copyrighted dialogue and live exclusively in

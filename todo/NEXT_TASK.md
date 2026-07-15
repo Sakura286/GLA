@@ -1,53 +1,69 @@
 # Next Task
 
-Status: **Phase 1B complete — conditional GO signed off by the user
-(2026-07-15); no further implementation task authorized yet**
+Status: **Phase 1B reopened; Phase 1B-R protocol frozen and approved by the
+user on 2026-07-15; Phase 1B-R execution is the only authorized scope**
 
-Completing a phase does not authorize the next one. The repository is in the
-"no authorized implementation scope" state until the user explicitly approves a
-new task (AGENTS.md → Task authorization).
+Protocol: `docs/ocr-spike-phase1b-r-protocol.md`
+
+The original Phase 1B conditional GO is retained only as historical baseline
+evidence in `docs/ocr-spike.md`. It no longer authorizes Phase 2. Completing
+Phase 1B-R will not automatically authorize Phase 2; the user must sign off the
+passing result and separately authorize the next implementation phase.
 
 ## Completed
 
 - **Phase 0 — toolchain & minimal bridge (2026-07-15).** Flutter Linux shell
   (`app/`, exe `gla`, id `dev.gla.GLA`) wired to `crates/gla-ffi` through
-  `flutter_rust_bridge` 2.12.0 with a tested `health_check()`. See `todo/HANDOFF.md`.
-- **Phase 1A — Chinese dictionary feasibility/license/quality Spike (2026-07-15).**
-  Verdict: **conditional GO** for Chinese Wiktionary as the MVP JA→ZH production
-  dictionary. Full report: `docs/dictionary-spike.md`; provenance/checksums:
-  `resources/manifests/dict-ja-zh-wiktionary.json`; frozen eval set:
-  `fixtures/dictionaries/phase1a-eval-list.json`. No product code was added.
-- **Phase 1B — risk-first OCR Spike benchmark (2026-07-15).** Frozen 60-frame
-  eval (user-proofread gold, git-ignored `fixtures/ocr-local/`), tuning/holdout
-  discipline honored. Best candidate rapidocr (PP-OCRv4 japan ONNX, CPU):
-  normal-dialogue median CER 0.069 (gate ≤0.10 ✓), overall mean CER 0.1505
-  (gate ≤0.15, missed by 0.0005 — fully punctuation-glyph-class attributable),
-  whole-frame relaxed accuracy 25% (gate ≥60% ✗), warmed P50 0.32s/frame.
-  Report + **conditional-GO recommendation**: `docs/ocr-spike.md`; model
-  provenance: `resources/manifests/ocr-ppocrv4-japan-onnx.json`,
-  `resources/manifests/ocr-manga-ocr-base.json`. **Verdict: conditional GO,
-  signed off by the user 2026-07-15.** Named follow-ups (mandatory in product
-  phases): punctuation-class normalization, ruby filtering by det-box
-  geometry, dictionary-assisted post-correction, transient-frame suppression.
+  `flutter_rust_bridge` 2.12.0 with a tested `health_check()`.
+- **Phase 1A — Chinese dictionary Spike (2026-07-15).** Conditional GO for
+  Chinese Wiktionary. See `docs/dictionary-spike.md`.
+- **Original Phase 1B run (2026-07-15).** Conditional GO was accepted, then
+  reopened by the user. Preserve its frozen 60-frame data, raw results and
+  report unchanged as historical baseline. Because its holdout errors have
+  been inspected, all 60 frames are development/regression data for Phase
+  1B-R and cannot contribute to the new final gates.
 
-## Proposed next tasks (NOT yet authorized)
+## Authorized task — Phase 1B-R
 
-Both risk Spikes (1A, 1B) have now passed conditionally; the design-ordering
-precondition for Phase 2+ is met. Starting any of these still requires
-explicit user authorization:
+Execute the approved protocol exactly. In summary:
 
-- **Phase 2+ (full application layers)** per `todo/initial-design.md` §16,
-  carrying the 1A and 1B follow-up obligations.
-- **Phase 5 groundwork (dictionary importer)** — Chinese Wiktionary importer/
-  index plus the Phase-1A normalization pipeline (OpenCC, gloss cleanup,
-  bucket merge, variant/lemma/reading lookup) and the full
-  download/checksum/install/index/query/upgrade/attribution integration tests
-  that constitute the MVP dictionary release gate (§1.5).
+1. Version and test the new scoring implementation. It must distinguish
+   content from punctuation, treat `ー` as content, retain raw and final
+   pipeline outputs, compute corpus-level content micro CER, and implement the
+   frozen sentence-alignment and punctuation-event metrics.
+2. Use only the historical 60 frames for candidate selection and tuning.
+3. Develop the CPU-capable deterministic pipeline, carrying forward
+   punctuation-class normalization, detection-geometry ruby filtering,
+   confidence-aware deterministic correction where justified, and a separate
+   transient-frame-suppression diagnostic.
+4. Capture and freeze a disjoint blind holdout with at least 60 stable frames
+   and at least 150 user-proofread non-empty content sentence units. Follow
+   the exact strata, leakage, hashing and local-fixture rules in the protocol.
+5. Freeze the candidate/run manifest, then run the new holdout once.
+6. Publish only sanitized aggregates and update factual handoff/status docs.
+
+The final run passes only when all gates pass together:
+
+- content micro CER **<= 1.00%**;
+- content-exact sentence accuracy **>= 90.00%**;
+- class-normalized punctuation micro F1 **>= 80.00%**.
+
+There is no conditional-GO escape clause. On any failure, preserve the result,
+leave Phase 1B open/NO-GO and stop before Phase 2.
+
+## Not authorized
+
+- Phase 2 or any later application layer;
+- cloud OCR, multimodal review or screenshot upload;
+- product adoption of spike tooling without the normal dependency/license
+  process;
+- changing the frozen protocol, holdout or gates without recording the old
+  result and obtaining renewed user approval;
+- committing or pushing unless the user explicitly asks.
 
 ## Gate reminders
 
-- Prerequisite audits are read-only; no installs without explicit approval
-  (AGENTS.md → Toolchain approval gate). Full-auto does not bypass this.
-- Do not commit or push unless the user explicitly asks.
-- Keep changes narrowly scoped to the authorized task; do not implement later
-  phases opportunistically.
+- Prerequisite audits are read-only; no installs without explicit approval.
+- Real-game frames, crops, gold, sentence units and per-frame OCR output remain
+  under gitignored `fixtures/ocr-local/`.
+- Commit only sanitized aggregates that cannot reconstruct dialogue.
