@@ -29,3 +29,6 @@ secrets.*
 # IDE
 .idea/
 *.iml
+
+# Python bytecode (spike tooling)
+__pycache__/
