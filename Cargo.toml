@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["crates/gla-ffi"]
+
+# Phase 0 intentionally contains only the FFI bridge crate. Later phases add
+# further crates (see todo/initial-design.md section 10) when their phase starts.

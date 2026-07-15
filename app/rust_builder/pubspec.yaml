@@ -1,0 +1,28 @@
+name: gla_ffi
+description: "Builds the GLA Rust FFI crate (crates/gla-ffi) and bundles it with the app."
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.0.2
+
+dev_dependencies:
+  ffi: ^2.0.2
+  ffigen: ^11.0.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+# MVP targets Linux only. Other platforms are intentionally not declared; the
+# core data model and UI stay platform-neutral, but no other runtime is built.
+flutter:
+  plugin:
+    platforms:
+      linux:
+        ffiPlugin: true

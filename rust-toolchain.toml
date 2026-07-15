@@ -1,0 +1,11 @@
+# Pinned Rust toolchain for GLA. Matches the version observed on the MVP
+# reference machine (Ubuntu 26.04). scripts/doctor.sh verifies the active
+# rustc reports this exact version.
+#
+# NOTE: the development environment uses the distribution's system Rust rather
+# than rustup, so this file is advisory there (cargo does not auto-switch).
+# doctor.sh enforces the version; rustfmt/clippy are provided as system
+# packages matching this release.
+[toolchain]
+channel = "1.93.1"
+components = ["rustfmt", "clippy"]

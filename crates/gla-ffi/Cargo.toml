@@ -1,0 +1,17 @@
+[package]
+name = "gla-ffi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+# `cdylib` is loaded by the Flutter app at runtime; `lib` keeps the crate
+# testable and usable from Rust unit tests.
+name = "gla_ffi"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.12.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

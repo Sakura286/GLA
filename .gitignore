@@ -1,2 +1,31 @@
+# Agent/editor scratch
 .codex
 .claude
+
+# Rust / Cargo build output (workspace target at repo root)
+/target/
+
+# Project-scoped dev tools installed by `just install-tools`
+# (flutter_rust_bridge_codegen, cargo-expand). Generated sources are committed,
+# so these are only needed to run `just generate`.
+/.tooling/
+
+# Local secrets and environment overrides (never commit API keys)
+*.env
+.env
+.env.*
+secrets.*
+*.secret
+
+# Downloaded, redistributable-but-not-vendored resources. These arrive via
+# resource manifests with their own checksums/licenses, not the code tree.
+/resources/models/
+/resources/dictionaries/downloads/
+
+# Copyrighted OCR fixtures: real game screenshots, crops, ground-truth text,
+# per-sentence output and dialogue-bearing manifests. Never commit these.
+/fixtures/ocr-local/
+
+# IDE
+.idea/
+*.iml

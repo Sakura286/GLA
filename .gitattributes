@@ -1,0 +1,5 @@
+# Generated flutter_rust_bridge sources. Do not hand-edit; regenerate with
+# `just generate`. Marked generated so reviews and GitHub linguist treat them
+# as such.
+app/lib/src/rust/** linguist-generated=true
+crates/gla-ffi/src/frb_generated.rs linguist-generated=true
