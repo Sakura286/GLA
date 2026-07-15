@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 1B offline OCR benchmark CLI.
+"""Phase 1B-R offline OCR benchmark CLI.
 
 Runs ONE engine over ONE split of the frozen eval set and writes a raw
 results JSON (per-frame CER, latency, output text) into the git-ignored
@@ -7,21 +7,25 @@ fixtures/ocr-local/results/ directory. Sanitized aggregates for docs/ are
 produced separately from these files — raw outputs contain copyrighted
 dialogue and must never leave fixtures/.
 
-Protocol (frozen, todo/initial-design.md §11 + fixtures/ocr-local/eval/manifest.json):
+Protocol (frozen, docs/ocr-spike-phase1b-r-protocol.md):
 - preprocessing variants may only be compared on the tuning split;
   each candidate gets a single holdout run with its frozen preproc.
 - CPU only. Latency = preproc + OCR inference (image already in memory).
 - cold = first inference in a fresh process; warmed = --reps repetitions.
+- Phase 1B-R scoring: content micro CER, sentence accuracy, punct F1.
 
 Usage:
   bench.py --engine rapidocr|manga_ocr [--split tuning|holdout|all]
            [--preproc none|down2|binv|binv_down2] [--reps 5] [--tag NAME]
+           [--manifest-out FILE]
 """
 import argparse
+import hashlib
 import json
 import os
 import platform
 import statistics
+import sys
 import time
 import unicodedata
 
@@ -29,6 +33,17 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")  # CPU-only, enforced
 os.environ.setdefault("OMP_NUM_THREADS", str(os.cpu_count() or 1))
 
 from PIL import Image  # noqa: E402
+
+# Add parent dir for scoring/postprocess imports
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scoring import (  # noqa: E402
+    PUNCT_TABLE_VERSION,
+    content_micro_cer,
+    content_normalize,
+    levenshtein,
+    punct_micro_f1,
+)
+from postprocess import POSTPROCESS_VERSION, apply_pipeline, normalize_punctuation  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EVAL = os.path.join(REPO, "fixtures", "ocr-local", "eval")
@@ -212,7 +227,25 @@ class MangaDetEngine:
         return "\n".join(lines)
 
 
-ENGINES = {"rapidocr": RapidEngine, "manga_ocr": MangaEngine, "manga_ocr_det": MangaDetEngine}
+class MeikiEngine:
+    """meikiocr — custom model trained on Japanese visual novels."""
+    name = "meikiocr"
+
+    def __init__(self):
+        from meikiocr import MeikiOCR
+        import meikiocr
+        self.version = getattr(meikiocr, "__version__", "unknown")
+        self.ocr = MeikiOCR()
+        self.models = "rtr46/meiki.text.rec.v0 + rtr46/meiki.text.detect.v0"
+
+    def infer(self, img):
+        import numpy as np
+        arr = np.array(img.convert("RGB"))
+        result = self.ocr.run_ocr(arr)
+        return "\n".join(r["text"] for r in result)
+
+
+ENGINES = {"rapidocr": RapidEngine, "manga_ocr": MangaEngine, "manga_ocr_det": MangaDetEngine, "meikiocr": MeikiEngine}
 
 
 def cpu_info():
@@ -235,12 +268,21 @@ def main():
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--tag", default="")
     ap.add_argument("--limit", type=int, default=0, help="first N frames only (smoke test; tuning only)")
+    ap.add_argument("--manifest-out", default="", help="write run manifest to this file")
+    ap.add_argument("--manifest", default="", help="path to manifest.json (default: fixtures/ocr-local/eval/manifest.json)")
     args = ap.parse_args()
 
-    if args.limit and args.split != "tuning":
+    if args.limit and args.split != "tuning" and not args.manifest:
         ap.error("--limit is a smoke-test option and only allowed with --split tuning")
 
-    manifest = json.load(open(os.path.join(EVAL, "manifest.json"), encoding="utf-8"))
+    if args.manifest:
+        manifest_path = args.manifest
+        eval_dir = os.path.dirname(manifest_path)
+    else:
+        manifest_path = os.path.join(EVAL, "manifest.json")
+        eval_dir = EVAL
+
+    manifest = json.load(open(manifest_path, encoding="utf-8"))
     frames = [f for f in manifest["frames"] if args.split in ("all", f["split"])]
     if args.limit:
         frames = frames[:args.limit]
@@ -253,34 +295,73 @@ def main():
     per_frame = []
     cold_s = None
     for i, fr in enumerate(frames):
-        img = Image.open(os.path.join(EVAL, fr["crop"]))
+        img = Image.open(os.path.join(eval_dir, fr["crop"]))
         img.load()
         times = []
-        out = ""
+        raw_out = ""
         for r in range(max(1, args.reps)):
             t = time.perf_counter()
-            out = engine.infer(pre(img))
+            raw_out = engine.infer(pre(img))
             dt = time.perf_counter() - t
             if i == 0 and r == 0:
                 cold_s = dt
             times.append(dt)
+        # Apply deterministic postprocessing
+        _, processed_out = apply_pipeline(raw_out)
+        # Phase 1B-R per-frame metrics
+        g_content = content_normalize(fr["gold"])
+        o_content = content_normalize(processed_out)
+        frame_p, frame_r, frame_f1 = punct_micro_f1(fr["gold"], processed_out)
         per_frame.append({
             "id": fr["id"],
             "stratum": fr["stratum"],
             "split": fr["split"],
-            "cer": round(cer(fr["gold"], out), 4),
-            "cer_nopunct": round(cer_nopunct(fr["gold"], out), 4),
-            "strict_ok": norm_primary(fr["gold"]) == norm_primary(out),
-            "relaxed_ok": norm_nopunct(fr["gold"]) == norm_nopunct(out),
+            # Legacy metrics (backward compat)
+            "cer": round(cer(fr["gold"], processed_out), 4),
+            "cer_nopunct": round(cer_nopunct(fr["gold"], processed_out), 4),
+            "strict_ok": norm_primary(fr["gold"]) == norm_primary(processed_out),
+            "relaxed_ok": norm_nopunct(fr["gold"]) == norm_nopunct(processed_out),
+            # Phase 1B-R metrics
+            "content_cer": round(levenshtein(g_content, o_content) / max(1, len(g_content)), 4),
+            "content_len": len(g_content),
+            "punct_precision": round(frame_p, 4),
+            "punct_recall": round(frame_r, 4),
+            "punct_f1": round(frame_f1, 4),
+            # Dual output
+            "raw_output": raw_out,
+            "output": processed_out,
+            # Latency
             "latency_s": [round(t, 4) for t in times],
             "latency_median_s": round(statistics.median(times), 4),
-            "output": out,
         })
-        print("%-4s stratum%d CER=%.3f med=%.2fs" % (fr["id"], fr["stratum"], per_frame[-1]["cer"], per_frame[-1]["latency_median_s"]), flush=True)
+        print("%-4s stratum%d content_CER=%.3f punct_F1=%.3f med=%.2fs" % (
+            fr["id"], fr["stratum"], per_frame[-1]["content_cer"],
+            per_frame[-1]["punct_f1"], per_frame[-1]["latency_median_s"]), flush=True)
 
     meds = sorted(f["latency_median_s"] for f in per_frame)
     cers = [f["cer"] for f in per_frame]
     normal = [f["cer"] for f in per_frame if f["stratum"] == 1]
+
+    # Phase 1B-R corpus-level metrics
+    gold_dict = {fr["id"]: fr["gold"] for fr in frames}
+    cand_dict = {pf["id"]: pf["output"] for pf in per_frame}
+    content_cer_val, content_chars_total = content_micro_cer(gold_dict, cand_dict)
+
+    # Corpus-level punctuation F1
+    all_gold_text = "\n".join(fr["gold"] for fr in frames)
+    all_cand_text = "\n".join(f["output"] for f in per_frame)
+    corp_p, corp_r, corp_f1 = punct_micro_f1(all_gold_text, all_cand_text)
+
+    # Sentence accuracy (if spans available in manifest)
+    sent_passed = sent_total = 0
+    for fr, pf in zip(frames, per_frame):
+        spans = fr.get("sentence_spans")
+        if spans:
+            from scoring import sentence_accuracy
+            p, t = sentence_accuracy(fr["gold"], pf["output"], spans)
+            sent_passed += p
+            sent_total += t
+
     summary = {
         "engine": engine.name,
         "engine_version": engine.version,
@@ -294,6 +375,7 @@ def main():
         "cold_first_inference_s": round(cold_s, 3) if cold_s else None,
         "latency_p50_s": round(meds[len(meds) // 2], 3) if meds else None,
         "latency_p95_s": round(meds[min(len(meds) - 1, int(len(meds) * 0.95))], 3) if meds else None,
+        # Legacy metrics
         "mean_cer": round(sum(cers) / max(1, len(cers)), 4),
         "median_cer_normal": round(statistics.median(normal), 4) if normal else None,
         "mean_cer_nopunct": round(sum(f["cer_nopunct"] for f in per_frame) / max(1, len(per_frame)), 4),
@@ -302,6 +384,17 @@ def main():
         "relaxed_sentence_acc_normal": round(
             sum(f["relaxed_ok"] for f in per_frame if f["stratum"] == 1)
             / max(1, sum(1 for f in per_frame if f["stratum"] == 1)), 4),
+        # Phase 1B-R metrics
+        "scoring_version": PUNCT_TABLE_VERSION,
+        "postprocess_version": POSTPROCESS_VERSION,
+        "content_micro_cer": round(content_cer_val, 6),
+        "content_chars_total": content_chars_total,
+        "punct_micro_precision": round(corp_p, 4),
+        "punct_micro_recall": round(corp_r, 4),
+        "punct_micro_f1": round(corp_f1, 4),
+        "sentence_accuracy": round(sent_passed / max(1, sent_total), 4) if sent_total > 0 else None,
+        "sentence_passed": sent_passed if sent_total > 0 else None,
+        "sentence_total": sent_total if sent_total > 0 else None,
     }
 
     os.makedirs(RESULTS, exist_ok=True)
@@ -311,6 +404,36 @@ def main():
         json.dump({"summary": summary, "frames": per_frame}, f, ensure_ascii=False, indent=1)
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     print("written:", out_path)
+
+    # Write run manifest if requested
+    if args.manifest_out:
+        # Compute fixture-set hash (sha256 over sorted per-crop sha256)
+        crop_hashes = []
+        for fr in frames:
+            crop_path = os.path.join(eval_dir, fr["crop"])
+            with open(crop_path, "rb") as cf:
+                crop_hashes.append(hashlib.sha256(cf.read()).hexdigest())
+        crop_hashes.sort()
+        fixture_hash = hashlib.sha256("\n".join(crop_hashes).encode()).hexdigest()
+
+        run_manifest = {
+            "fixture_set_hash": fixture_hash,
+            "n_frames": len(frames),
+            "scoring_version": PUNCT_TABLE_VERSION,
+            "postprocess_version": POSTPROCESS_VERSION,
+            "engine": engine.name,
+            "engine_version": engine.version,
+            "models": engine.models,
+            "preproc": args.preproc,
+            "reps": args.reps,
+            "split": args.split,
+            "cpu": cpu_info(),
+            "results_file": os.path.basename(out_path),
+            "command_line": " ".join(sys.argv),
+        }
+        with open(args.manifest_out, "w", encoding="utf-8") as mf:
+            json.dump(run_manifest, mf, ensure_ascii=False, indent=2)
+        print("run manifest written:", args.manifest_out)
 
 
 if __name__ == "__main__":
