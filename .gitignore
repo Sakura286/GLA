@@ -1,6 +1,7 @@
 # Agent/editor scratch
 .codex
 .claude
+.mimocode
 
 # Rust / Cargo build output (workspace target at repo root)
 /target/
