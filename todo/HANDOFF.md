@@ -18,10 +18,10 @@ Immediate task: `todo/NEXT_TASK.md`
 
 - **Phase 0 (minimal bridge) is complete and verified** on the reference machine (2026-07-15). The repository now has a Flutter Linux shell (`app/`, Dart package `gla_app`, executable `gla`, application id `dev.gla.GLA`) wired to a Rust core (`crates/gla-ffi`) through `flutter_rust_bridge` 2.12.0.
 - **Phase 1A (Chinese dictionary Spike) is complete (2026-07-15): conditional GO** for Chinese Wiktionary as the MVP JA→ZH production dictionary. See `docs/dictionary-spike.md`.
-- No implementation task is currently authorized. Completing Phase 1A did not authorize Phase 1B or the full application layers; the next Spike (OCR) requires explicit user approval.
+- **Phase 1B (OCR Spike) is complete (2026-07-15): conditional GO, signed off by the user.** Report: `docs/ocr-spike.md`. Best candidate rapidocr (PP-OCRv4 japan ONNX, CPU-only): normal-dialogue median CER 0.069 ✓, overall mean CER 0.1505 (missed ≤0.15 by 0.0005, punctuation-glyph-class attributable), whole-frame relaxed accuracy 25% ✗ (unit-mismatch analysis + per-sentence diagnostic in the report), warmed P50 0.32s/frame. manga-ocr not viable for this game class. The frozen eval set (60 frames, user-proofread gold, tuning 20/holdout 40) lives in git-ignored `fixtures/ocr-local/eval/` (`manifest.json`, fixture-set hash `b257ff6c…`); benchmark CLI: `tools/ocr-spike/bench.py`.
+- No implementation task is currently authorized. Both Spikes have passed conditionally, so the design-ordering precondition for Phase 2+ is met, but starting it still requires explicit user authorization.
 - No Git remote is configured, so CI cannot yet be run or verified. Phase 0 intentionally created no CI workflow.
-- OCR feasibility benchmark (Phase 1B) has not started; no OCR result may be claimed. Dictionary feasibility (Phase 1A) is done — see verdict above.
-- Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. The JA→ZH dictionary dataset audit is complete (`resources/manifests/dict-ja-zh-wiktionary.json`); OCR model and other resource audits remain pending.
+- Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Dataset/model audits: JA→ZH dictionary (`resources/manifests/dict-ja-zh-wiktionary.json`), OCR models (`resources/manifests/ocr-ppocrv4-japan-onnx.json`, `resources/manifests/ocr-manga-ocr-base.json`, both Apache-2.0). The 1B spike venv/tooling (`.tooling/ocr-spike-py311`, `.tooling/ocr-models`, capture scripts) is dev-only and git-ignored; adopting any of it in the product requires the normal license process (see report §Dev-only spike tooling).
 
 ### Phase 0 verification (all passed, 2026-07-15)
 

@@ -1,6 +1,7 @@
 # Next Task
 
-Status: **no authorized implementation task**
+Status: **Phase 1B complete — conditional GO signed off by the user
+(2026-07-15); no further implementation task authorized yet**
 
 Completing a phase does not authorize the next one. The repository is in the
 "no authorized implementation scope" state until the user explicitly approves a
@@ -16,25 +17,32 @@ new task (AGENTS.md → Task authorization).
   dictionary. Full report: `docs/dictionary-spike.md`; provenance/checksums:
   `resources/manifests/dict-ja-zh-wiktionary.json`; frozen eval set:
   `fixtures/dictionaries/phase1a-eval-list.json`. No product code was added.
+- **Phase 1B — risk-first OCR Spike benchmark (2026-07-15).** Frozen 60-frame
+  eval (user-proofread gold, git-ignored `fixtures/ocr-local/`), tuning/holdout
+  discipline honored. Best candidate rapidocr (PP-OCRv4 japan ONNX, CPU):
+  normal-dialogue median CER 0.069 (gate ≤0.10 ✓), overall mean CER 0.1505
+  (gate ≤0.15, missed by 0.0005 — fully punctuation-glyph-class attributable),
+  whole-frame relaxed accuracy 25% (gate ≥60% ✗), warmed P50 0.32s/frame.
+  Report + **conditional-GO recommendation**: `docs/ocr-spike.md`; model
+  provenance: `resources/manifests/ocr-ppocrv4-japan-onnx.json`,
+  `resources/manifests/ocr-manga-ocr-base.json`. **Verdict: conditional GO,
+  signed off by the user 2026-07-15.** Named follow-ups (mandatory in product
+  phases): punctuation-class normalization, ruby filtering by det-box
+  geometry, dictionary-assisted post-correction, transient-frame suppression.
 
 ## Proposed next tasks (NOT yet authorized)
 
-Design ordering (§11, §16): both risk Spikes (1A and 1B) must pass before the full
-application layers (Phase 2+). Phase 1A passed; **Phase 1B has not started.**
+Both risk Spikes (1A, 1B) have now passed conditionally; the design-ordering
+precondition for Phase 2+ is met. Starting any of these still requires
+explicit user authorization:
 
-- **Phase 1B — risk-first OCR Spike.** Prove "real game screenshot → acceptable
-  OCR". Blocked: the sample game (Fate/stay night REMASTERED) must be installed and
-  running under Proton, and the Steam library location rechecked, before fixtures
-  can be captured. A user-approved benchmark protocol must be frozen before any
-  model download or tuning (§11 Phase 1B.2).
-- **Phase 5 groundwork (dictionary importer)** could begin only after both Spikes
-  pass; it will build the Chinese Wiktionary importer/index plus the Phase-1A-noted
-  normalization pipeline (OpenCC, gloss cleanup, bucket merge, variant/lemma/reading
-  lookup) and run the full download/checksum/install/index/query/upgrade/attribution
-  integration tests that constitute the MVP dictionary release gate (§1.5).
-
-Recommended immediate next step: **Phase 1B** once the sample game is confirmed
-runnable — it is the remaining risk gate before full development.
+- **Phase 2+ (full application layers)** per `todo/initial-design.md` §16,
+  carrying the 1A and 1B follow-up obligations.
+- **Phase 5 groundwork (dictionary importer)** — Chinese Wiktionary importer/
+  index plus the Phase-1A normalization pipeline (OpenCC, gloss cleanup,
+  bucket merge, variant/lemma/reading lookup) and the full
+  download/checksum/install/index/query/upgrade/attribution integration tests
+  that constitute the MVP dictionary release gate (§1.5).
 
 ## Gate reminders
 
