@@ -42,6 +42,7 @@ from scoring import (  # noqa: E402
     content_normalize,
     levenshtein,
     punct_micro_f1,
+    punct_micro_f1_corpus,
 )
 from postprocess import POSTPROCESS_VERSION, apply_pipeline, normalize_punctuation  # noqa: E402
 
@@ -236,7 +237,7 @@ class MeikiEngine:
         import meikiocr
         self.version = getattr(meikiocr, "__version__", "unknown")
         self.ocr = MeikiOCR()
-        self.models = "rtr46/meiki.text.rec.v0 + rtr46/meiki.text.detect.v0"
+        self.models = "rtr46/meiki.txt.recognition.v0 + rtr46/meiki.text.detect.v0"
 
     def infer(self, img):
         import numpy as np
@@ -272,7 +273,9 @@ def main():
     ap.add_argument("--manifest", default="", help="path to manifest.json (default: fixtures/ocr-local/eval/manifest.json)")
     args = ap.parse_args()
 
-    if args.limit and args.split != "tuning" and not args.manifest:
+    if args.limit and args.split != "tuning":
+        # No custom-manifest exception: eval-v2 is the blind holdout and is
+        # only reachable via --manifest, so it needs this guard the most.
         ap.error("--limit is a smoke-test option and only allowed with --split tuning")
 
     if args.manifest:
@@ -347,10 +350,8 @@ def main():
     cand_dict = {pf["id"]: pf["output"] for pf in per_frame}
     content_cer_val, content_chars_total = content_micro_cer(gold_dict, cand_dict)
 
-    # Corpus-level punctuation F1
-    all_gold_text = "\n".join(fr["gold"] for fr in frames)
-    all_cand_text = "\n".join(f["output"] for f in per_frame)
-    corp_p, corp_r, corp_f1 = punct_micro_f1(all_gold_text, all_cand_text)
+    # Corpus-level punctuation F1 (per-frame micro sums, no cross-frame matches)
+    corp_p, corp_r, corp_f1 = punct_micro_f1_corpus(gold_dict, cand_dict)
 
     # Sentence accuracy (if spans available in manifest)
     sent_passed = sent_total = 0
