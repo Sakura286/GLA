@@ -5,33 +5,43 @@ as MVP baseline; Phase 2 pending user authorization**
 
 Protocol: `docs/ocr-spike-phase1b-r-protocol.md`
 
-## Phase 1B-R Final Result (2026-07-15)
+## Phase 1B-R Final Result
 
-Eval set: eval-v2 (102 frames, 273 sentences, user-proofread gold)
+Full sanitized report (fixture hash, machine config, all candidates):
+`docs/ocr-spike-phase1b-r-results.md`.
 
-### meikiocr (best candidate)
+Eval set: eval-v2 (102 frames, 273 sentences, user-proofread gold).
 
-| Metric | Result | Gate | Status |
-|--------|--------|------|--------|
-| Content CER | 2.56% | ≤ 1.00% | FAIL |
-| Sentence Accuracy | 79.85% | ≥ 90.00% | FAIL |
-| Punct F1 | 37.21% | ≥ 80.00% | FAIL |
+The 2026-07-15 decision used scoring v1. A 2026-07-16 review found two
+scoring defects (greedy punct matcher, curly quotes/wave dash scored as
+content); all runs were rescored as scoring v2 from the preserved raw
+outputs. Scoring v2 is the operative baseline.
 
-Per the protocol, Phase 1B-R is NO-GO. Phase 2 remains unauthorized.
+### meikiocr (best candidate, MVP baseline)
 
-### rapidocr (PP-OCRv4) baseline
+| Metric | v1 (decision) | v2 (corrected) | Gate | Status (v2) |
+|--------|---------------|----------------|------|-------------|
+| Content CER | 2.56% | 2.21% | ≤ 1.00% | FAIL |
+| Sentence Accuracy | 79.85% | 82.78% (226/273) | ≥ 90.00% | FAIL |
+| Punct F1 | 37.21% | 90.57% | ≥ 80.00% | PASS |
+
+Per the protocol (all gates together), Phase 1B-R stays NO-GO. Phase 2
+remains unauthorized.
+
+### rapidocr (PP-OCRv4) baseline (scoring v2)
 
 | Metric | Result | Gate |
 |--------|--------|------|
-| Content CER | 8.51% (5.66% with down2) | ≤ 1.00% |
-| Sentence Accuracy | 53.11% | ≥ 90.00% |
-| Punct F1 | 5.25% | ≥ 80.00% |
+| Content CER | 8.25% (5.51% with down2) | ≤ 1.00% |
+| Sentence Accuracy | 53.48% | ≥ 90.00% |
+| Punct F1 | 70.65% | ≥ 80.00% |
 
 ### User decision (2026-07-15)
 
 The user accepted the current meikiocr result as the MVP baseline and
-deferred gate improvements to post-MVP work. The three gaps (CER, sentence
-accuracy, punctuation F1) are recorded as post-MVP improvement items.
+deferred gate improvements to post-MVP work. The remaining gaps (CER,
+sentence accuracy) are recorded as post-MVP improvement items; the v1
+punctuation-F1 gap turned out to be a scoring artifact.
 
 ## Completed
 
@@ -53,12 +63,15 @@ accuracy, punctuation F1) are recorded as post-MVP improvement items.
 
 ## Post-MVP improvement items
 
-1. **Content CER 2.56% → ≤ 1%** — need better OCR model or postprocessing
-2. **Sentence Accuracy 79.85% → ≥ 90%** — NVL accumulation errors
-3. **Punct F1 37.21% → ≥ 80%** — punctuation recognition weak
-4. **Quotation mark encoding** — meikiocr outputs replacement characters
-5. **Latin spell text** — not recognized by local OCR engines
-6. **Ruby/kana annotation** — read into OCR output
+1. **Content CER 2.21% → ≤ 1%** — need better OCR model or postprocessing
+2. **Sentence Accuracy 82.78% → ≥ 90%** — NVL accumulation errors
+3. **Quotation mark encoding** — meikiocr outputs U+FFFD for curly quotes;
+   recovery maps all of them to `”`, so opening quotes still score as
+   punctuation errors (punct F1 90.57% already passes its gate)
+4. **Latin spell text** — not recognized by local OCR engines
+5. **Ruby/kana annotation** — read into OCR output; the detection-geometry
+   ruby filter exists but is not wired into the benchmark (engines return
+   plain text without boxes)
 
 ## Not authorized
 
