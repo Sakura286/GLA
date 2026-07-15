@@ -18,6 +18,7 @@ from scoring import (
     punct_class_name,
     punct_event_stream,
     punct_micro_f1,
+    punct_micro_f1_corpus,
     sentence_accuracy,
 )
 
@@ -317,3 +318,76 @@ class TestPunctMicroF1:
         cand = "あ…い"
         p, r, f1 = punct_micro_f1(gold, cand)
         assert f1 == 1.0
+
+
+# ── Regression: greedy matcher bugs (fixed by LCS matching) ──
+
+
+class TestPunctF1Alignment:
+    def test_leading_insertion_keeps_partial_credit(self):
+        """One spurious event at the start must not zero out the frame."""
+        gold = "「こんにちは。」"
+        cand = "・「こんにちは。」"
+        p, r, f1 = punct_micro_f1(gold, cand)
+        assert r == 1.0
+        assert p == pytest.approx(3 / 4)
+
+    def test_mid_insertion_keeps_following_matches(self):
+        gold = "あ、い。"
+        cand = "あ、・い。"
+        p, r, f1 = punct_micro_f1(gold, cand)
+        assert r == 1.0
+        assert p == pytest.approx(2 / 3)
+
+    def test_out_of_order_matches_use_lcs(self):
+        # Swapped events: only one can match while preserving order.
+        gold = "あ。い、う"
+        cand = "あ、い。う"
+        p, r, f1 = punct_micro_f1(gold, cand)
+        assert p == pytest.approx(1 / 2)
+        assert r == pytest.approx(1 / 2)
+
+
+# ── Punct table v2: postprocess canonical forms are punctuation ──
+
+
+class TestPunctTableV2:
+    def test_wave_dash_is_punctuation(self):
+        assert punct_class_name("〜") == "wave"
+
+    def test_curly_double_quotes_are_punctuation(self):
+        assert punct_class_name("“") == "quote_open_dq"
+        assert punct_class_name("”") == "quote_close_dq"
+
+    def test_curly_single_quotes_are_punctuation(self):
+        assert punct_class_name("‘") == "quote_open_sq"
+        assert punct_class_name("’") == "quote_close_sq"
+
+    def test_content_normalize_strips_v2_punctuation(self):
+        assert content_normalize("あ“い”う〜") == "あいう"
+
+    def test_curly_quotes_produce_events(self):
+        assert punct_event_stream("“あ”") == ["quote_open_dq", "quote_close_dq"]
+
+
+# ── Corpus punctuation F1: per-frame micro sums, no cross-frame matches ──
+
+
+class TestPunctMicroF1Corpus:
+    def test_no_cross_frame_matching(self):
+        # Concatenating frames would let 。 in frame a match 。 in frame b.
+        gold = {"a": "あ。", "b": "い、"}
+        cand = {"a": "あ、", "b": "い。"}
+        p, r, f1 = punct_micro_f1_corpus(gold, cand)
+        assert f1 == 0.0
+
+    def test_missing_candidate_frame_counts_as_misses(self):
+        gold = {"a": "あ。", "b": "い、"}
+        cand = {"a": "あ。"}
+        p, r, f1 = punct_micro_f1_corpus(gold, cand)
+        assert r == pytest.approx(1 / 2)
+        assert p == 1.0
+
+    def test_empty_corpus_is_perfect(self):
+        p, r, f1 = punct_micro_f1_corpus({"a": "あいう"}, {"a": "あいう"})
+        assert (p, r, f1) == (1.0, 1.0, 1.0)

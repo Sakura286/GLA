@@ -14,7 +14,10 @@ import unicodedata
 
 # ── Versioned punctuation class table ──
 
-PUNCT_TABLE_VERSION = 1
+PUNCT_TABLE_VERSION = 2
+# v2 (2026-07-16): curly quotes (“ ” ‘ ’) and wave dash 〜 (U+301C) added.
+# NFKC leaves all five unchanged, and postprocess emits 〜 (from ~) and ”
+# (replacement-character recovery), so v1 silently scored them as content.
 
 # Character → class name. Applied AFTER NFKC normalization, so only include
 # characters that survive NFKC. Fullwidth ASCII (！→!, ？→?, ，→,, ：→:, ；→;,
@@ -39,6 +42,7 @@ _PUNCT_MAP: dict[str, str] = {
     "‐": "dash",
     "−": "dash",
     "~": "wave",
+    "〜": "wave",
     # Japanese quotes (NFKC does NOT convert these)
     "「": "quote_open_ja",
     "」": "quote_close_ja",
@@ -47,6 +51,11 @@ _PUNCT_MAP: dict[str, str] = {
     # ASCII quotes / brackets
     '"': "quote_ascii_dq",
     "'": "quote_ascii_sq",
+    # Curly quotes (gold uses “ ”; postprocess recovers meikiocr U+FFFD as ”)
+    "“": "quote_open_dq",
+    "”": "quote_close_dq",
+    "‘": "quote_open_sq",
+    "’": "quote_close_sq",
     "(": "bracket_open_ascii",
     ")": "bracket_close_ascii",
     "[": "bracket_open_square",
@@ -303,40 +312,34 @@ def sentence_accuracy(
 # ── Punctuation micro F1 ──
 
 
-def punct_micro_f1(
-    gold_text: str, cand_text: str
-) -> tuple[float, float, float]:
-    """Class-normalized punctuation micro F1.
+def _lcs_length(a: list[str], b: list[str]) -> int:
+    """Length of the longest common subsequence of two event lists."""
+    if len(a) < len(b):
+        a, b = b, a
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0]
+        for j, y in enumerate(b, 1):
+            cur.append(prev[j - 1] + 1 if x == y else max(prev[j], cur[j - 1]))
+        prev = cur
+    return prev[-1]
 
-    Returns (precision, recall, F1).
-    If both streams are empty, returns (1.0, 1.0, 1.0).
+
+def _punct_counts(gold_text: str, cand_text: str) -> tuple[int, int, int]:
+    """Return (tp, fp, fn) for one text pair.
+
+    tp = order-preserving maximum matching (LCS) of the two event streams;
+    an insertion or swap costs only itself, never the following matches.
     """
     g_events = punct_event_stream(gold_text)
     c_events = punct_event_stream(cand_text)
+    tp = _lcs_length(g_events, c_events)
+    return tp, len(c_events) - tp, len(g_events) - tp
 
-    if not g_events and not c_events:
+
+def _prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
+    if tp + fp + fn == 0:
         return 1.0, 1.0, 1.0
-
-    # Align event streams using Levenshtein-based matching
-    # Use simple greedy matching for micro counts
-    g_matched = [False] * len(g_events)
-    c_matched = [False] * len(c_events)
-
-    # First pass: exact matches in order
-    gi = 0
-    for ci in range(len(c_events)):
-        while gi < len(g_events):
-            if not g_matched[gi] and g_events[gi] == c_events[ci]:
-                g_matched[gi] = True
-                c_matched[ci] = True
-                gi += 1
-                break
-            gi += 1
-
-    tp = sum(c_matched)
-    fp = sum(1 for m in c_matched if not m)
-    fn = sum(1 for m in g_matched if not m)
-
     precision = tp / max(1, tp + fp)
     recall = tp / max(1, tp + fn)
     f1 = (
@@ -345,3 +348,31 @@ def punct_micro_f1(
         else 0.0
     )
     return precision, recall, f1
+
+
+def punct_micro_f1(
+    gold_text: str, cand_text: str
+) -> tuple[float, float, float]:
+    """Class-normalized punctuation micro F1 for one text pair.
+
+    Returns (precision, recall, F1).
+    If both streams are empty, returns (1.0, 1.0, 1.0).
+    """
+    return _prf(*_punct_counts(gold_text, cand_text))
+
+
+def punct_micro_f1_corpus(
+    gold: dict[str, str], cand: dict[str, str]
+) -> tuple[float, float, float]:
+    """Corpus-level punctuation micro F1: per-frame counts summed.
+
+    Matching within each frame only — concatenating the corpus into one
+    stream would let events from different frames match each other.
+    """
+    tp = fp = fn = 0
+    for fid in gold:
+        t, p, n = _punct_counts(gold[fid], cand.get(fid, ""))
+        tp += t
+        fp += p
+        fn += n
+    return _prf(tp, fp, fn)
