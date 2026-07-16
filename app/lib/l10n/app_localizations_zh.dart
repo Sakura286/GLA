@@ -157,4 +157,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stableDurationLabel => '稳定等待（ms）';
+
+  @override
+  String get resourceTitle => '安装语言资源';
+
+  @override
+  String get resourceChecking => '正在检查语言资源';
+
+  @override
+  String get resourceDownload => '自动下载并安装';
+
+  @override
+  String get resourceOffline => '离线导入';
+
+  @override
+  String get resourceCancel => '取消安装';
+
+  @override
+  String get resourceAttribution =>
+      'Chinese Wiktionary · CC BY-SA 4.0 · 已修改；OpenCC 本地转换';
+
+  @override
+  String get resourceAnalyzerPath => 'Analyzer archive 路径';
+
+  @override
+  String get resourceSimplifiedPath => '日语 bucket JSONL 路径';
+
+  @override
+  String get resourceTraditionalPath => '日語 bucket JSONL 路径';
+
+  @override
+  String get resourceValidateInstall => '校验并安装';
+
+  @override
+  String get languageAnalysisTitle => '日语分析';
+
+  @override
+  String get furiganaToggle => '显示振假名';
+
+  @override
+  String uncertainFurigana(String surface) {
+    return '$surface，假名对齐可能不准确';
+  }
+
+  @override
+  String get editReading => '修正读音';
+
+  @override
+  String get removeReadingOverride => '移除修正';
+
+  @override
+  String get readingHiragana => '平假名读音';
+
+  @override
+  String get saveReadingOverride => '保存读音';
+
+  @override
+  String get chineseDictionary => '中文';
+
+  @override
+  String get englishDictionary => '英文';
+
+  @override
+  String get japaneseDictionary => '日文';
+
+  @override
+  String get dictionaryNotInstalled => '尚未安装这个语种的词典';
+
+  @override
+  String get noDictionaryMatch => '没有找到匹配词条';
+
+  @override
+  String get modified => '已修改';
 }

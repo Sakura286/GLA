@@ -17,6 +17,7 @@ gla-application = { path = "../gla-application", version = "=0.1.0" }
 gla-capture = { path = "../gla-capture", version = "=0.1.0" }
 gla-capture-linux = { path = "../gla-capture-linux", version = "=0.1.0" }
 gla-domain = { path = "../gla-domain", version = "=0.1.0" }
+gla-dictionary = { path = "../gla-dictionary", version = "=0.1.0" }
 gla-ocr = { path = "../gla-ocr", version = "=0.1.0" }
 gla-storage-sqlite = { path = "../gla-storage-sqlite", version = "=0.1.0" }
 rusqlite = { version = "=0.39.0", default-features = false, features = ["bundled"] }

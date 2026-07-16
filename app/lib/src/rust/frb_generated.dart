@@ -4,7 +4,9 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/health.dart';
+import 'api/language.dart';
 import 'api/reader.dart';
+import 'api/resources.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -67,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => 1004055866;
+  int get rustContentHash => -1122742839;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -79,6 +81,12 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<JapaneseAnalysisDto> crateApiLanguageAnalyzeUtterance({
+    required String utteranceId,
+  });
+
+  Future<bool> crateApiResourcesCancelPhase5ResourceInstall();
+
   Future<void> crateApiReaderConfigureReaderRegion({
     required double regionX,
     required double regionY,
@@ -98,17 +106,44 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<ReaderHistoryDto>> crateApiReaderListReaderHistory();
 
+  Future<DictionaryLookupDto> crateApiLanguageLookupJapaneseToken({
+    required String tokenId,
+    required String targetLanguage,
+    required int limit,
+  });
+
+  Future<ResourceStatusDto> crateApiResourcesPhase5ResourceStatus();
+
   Future<ReaderEventDto?> crateApiReaderPollReaderEvent();
 
   Future<FramePreviewDto?> crateApiReaderReaderPreview();
 
   Future<ReaderStatusDto> crateApiReaderReaderStatus();
 
+  Future<bool> crateApiLanguageRemoveReadingOverride({
+    required String surface,
+    String? lemma,
+  });
+
+  Future<void> crateApiLanguageReplaceReadingOverride({
+    required String surface,
+    String? lemma,
+    required String reading,
+  });
+
   Future<BigInt> crateApiReaderRequestReaderRecognition();
 
   Future<ReaderHistoryDto> crateApiReaderSaveReaderCorrection({
     required String utteranceId,
     required String correctedText,
+  });
+
+  Future<void> crateApiResourcesStartPhase5ResourceDownload();
+
+  Future<void> crateApiResourcesStartPhase5ResourceOfflineInstall({
+    required String analyzerArchivePath,
+    required String simplifiedDictionaryPath,
+    required String traditionalDictionaryPath,
   });
 
   Future<CaptureStartDto> crateApiReaderStartReaderCapture({
@@ -133,6 +168,69 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  @override
+  Future<JapaneseAnalysisDto> crateApiLanguageAnalyzeUtterance({
+    required String utteranceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(utteranceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_japanese_analysis_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiLanguageAnalyzeUtteranceConstMeta,
+        argValues: [utteranceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLanguageAnalyzeUtteranceConstMeta =>
+      const TaskConstMeta(
+        debugName: "analyze_utterance",
+        argNames: ["utteranceId"],
+      );
+
+  @override
+  Future<bool> crateApiResourcesCancelPhase5ResourceInstall() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiResourcesCancelPhase5ResourceInstallConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourcesCancelPhase5ResourceInstallConstMeta =>
+      const TaskConstMeta(
+        debugName: "cancel_phase5_resource_install",
+        argNames: [],
+      );
 
   @override
   Future<void> crateApiReaderConfigureReaderRegion({
@@ -160,7 +258,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 3,
             port: port_,
           );
         },
@@ -208,7 +306,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -238,7 +336,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 5,
             port: port_,
           );
         },
@@ -265,7 +363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 6,
             port: port_,
           );
         },
@@ -292,7 +390,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 7,
             port: port_,
           );
         },
@@ -311,6 +409,70 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "list_reader_history", argNames: []);
 
   @override
+  Future<DictionaryLookupDto> crateApiLanguageLookupJapaneseToken({
+    required String tokenId,
+    required String targetLanguage,
+    required int limit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(tokenId, serializer);
+          sse_encode_String(targetLanguage, serializer);
+          sse_encode_u_32(limit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_dictionary_lookup_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiLanguageLookupJapaneseTokenConstMeta,
+        argValues: [tokenId, targetLanguage, limit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLanguageLookupJapaneseTokenConstMeta =>
+      const TaskConstMeta(
+        debugName: "lookup_japanese_token",
+        argNames: ["tokenId", "targetLanguage", "limit"],
+      );
+
+  @override
+  Future<ResourceStatusDto> crateApiResourcesPhase5ResourceStatus() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_resource_status_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiResourcesPhase5ResourceStatusConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourcesPhase5ResourceStatusConstMeta =>
+      const TaskConstMeta(debugName: "phase5_resource_status", argNames: []);
+
+  @override
   Future<ReaderEventDto?> crateApiReaderPollReaderEvent() {
     return handler.executeNormal(
       NormalTask(
@@ -319,7 +481,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 10,
             port: port_,
           );
         },
@@ -346,7 +508,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 11,
             port: port_,
           );
         },
@@ -373,7 +535,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 12,
             port: port_,
           );
         },
@@ -392,6 +554,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "reader_status", argNames: []);
 
   @override
+  Future<bool> crateApiLanguageRemoveReadingOverride({
+    required String surface,
+    String? lemma,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(surface, serializer);
+          sse_encode_opt_String(lemma, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiLanguageRemoveReadingOverrideConstMeta,
+        argValues: [surface, lemma],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLanguageRemoveReadingOverrideConstMeta =>
+      const TaskConstMeta(
+        debugName: "remove_reading_override",
+        argNames: ["surface", "lemma"],
+      );
+
+  @override
+  Future<void> crateApiLanguageReplaceReadingOverride({
+    required String surface,
+    String? lemma,
+    required String reading,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(surface, serializer);
+          sse_encode_opt_String(lemma, serializer);
+          sse_encode_String(reading, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiLanguageReplaceReadingOverrideConstMeta,
+        argValues: [surface, lemma, reading],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLanguageReplaceReadingOverrideConstMeta =>
+      const TaskConstMeta(
+        debugName: "replace_reading_override",
+        argNames: ["surface", "lemma", "reading"],
+      );
+
+  @override
   Future<BigInt> crateApiReaderRequestReaderRecognition() {
     return handler.executeNormal(
       NormalTask(
@@ -400,7 +634,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 15,
             port: port_,
           );
         },
@@ -435,7 +669,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 16,
             port: port_,
           );
         },
@@ -457,6 +691,82 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiResourcesStartPhase5ResourceDownload() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiResourcesStartPhase5ResourceDownloadConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourcesStartPhase5ResourceDownloadConstMeta =>
+      const TaskConstMeta(
+        debugName: "start_phase5_resource_download",
+        argNames: [],
+      );
+
+  @override
+  Future<void> crateApiResourcesStartPhase5ResourceOfflineInstall({
+    required String analyzerArchivePath,
+    required String simplifiedDictionaryPath,
+    required String traditionalDictionaryPath,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(analyzerArchivePath, serializer);
+          sse_encode_String(simplifiedDictionaryPath, serializer);
+          sse_encode_String(traditionalDictionaryPath, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiResourcesStartPhase5ResourceOfflineInstallConstMeta,
+        argValues: [
+          analyzerArchivePath,
+          simplifiedDictionaryPath,
+          traditionalDictionaryPath,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiResourcesStartPhase5ResourceOfflineInstallConstMeta =>
+      const TaskConstMeta(
+        debugName: "start_phase5_resource_offline_install",
+        argNames: [
+          "analyzerArchivePath",
+          "simplifiedDictionaryPath",
+          "traditionalDictionaryPath",
+        ],
+      );
+
+  @override
   Future<CaptureStartDto> crateApiReaderStartReaderCapture({
     required String gameTitle,
     String? platformIdentifier,
@@ -472,7 +782,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 19,
             port: port_,
           );
         },
@@ -502,7 +812,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 20,
             port: port_,
           );
         },
@@ -532,7 +842,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 21,
             port: port_,
           );
         },
@@ -562,7 +872,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 22,
             port: port_,
           );
         },
@@ -640,6 +950,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DictionaryLookupDto dco_decode_dictionary_lookup_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return DictionaryLookupDto(
+      installed: dco_decode_bool(arr[0]),
+      results: dco_decode_list_dictionary_result_dto(arr[1]),
+    );
+  }
+
+  @protected
+  DictionaryResultDto dco_decode_dictionary_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return DictionaryResultDto(
+      dictionaryId: dco_decode_String(arr[0]),
+      dictionaryTitle: dco_decode_String(arr[1]),
+      activeVersion: dco_decode_String(arr[2]),
+      targetLanguage: dco_decode_String(arr[3]),
+      entryKey: dco_decode_String(arr[4]),
+      term: dco_decode_String(arr[5]),
+      reading: dco_decode_opt_String(arr[6]),
+      matchKind: dco_decode_String(arr[7]),
+      glosses: dco_decode_list_String(arr[8]),
+      originalGlosses: dco_decode_list_String(arr[9]),
+      attributionUrl: dco_decode_opt_String(arr[10]),
+    );
+  }
+
+  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -655,6 +998,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pngBytes: dco_decode_list_prim_u_8_strict(arr[0]),
       width: dco_decode_u_32(arr[1]),
       height: dco_decode_u_32(arr[2]),
+    );
+  }
+
+  @protected
+  FuriganaSegmentDto dco_decode_furigana_segment_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return FuriganaSegmentDto(
+      surface: dco_decode_String(arr[0]),
+      reading: dco_decode_opt_String(arr[1]),
     );
   }
 
@@ -690,6 +1045,65 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       message: dco_decode_String(arr[1]),
       ffiCrateVersion: dco_decode_String(arr[2]),
     );
+  }
+
+  @protected
+  JapaneseAnalysisDto dco_decode_japanese_analysis_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return JapaneseAnalysisDto(
+      revisionId: dco_decode_String(arr[0]),
+      revisionNumber: dco_decode_u_32(arr[1]),
+      tokens: dco_decode_list_japanese_token_dto(arr[2]),
+    );
+  }
+
+  @protected
+  JapaneseTokenDto dco_decode_japanese_token_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return JapaneseTokenDto(
+      id: dco_decode_String(arr[0]),
+      ordinal: dco_decode_u_32(arr[1]),
+      surface: dco_decode_String(arr[2]),
+      lemma: dco_decode_String(arr[3]),
+      readingHiragana: dco_decode_opt_String(arr[4]),
+      partOfSpeech: dco_decode_list_String(arr[5]),
+      conjugation: dco_decode_opt_String(arr[6]),
+      furiganaSegments: dco_decode_list_furigana_segment_dto(arr[7]),
+      alignmentUncertain: dco_decode_bool(arr[8]),
+      readingOverridden: dco_decode_bool(arr[9]),
+    );
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
+  List<DictionaryResultDto> dco_decode_list_dictionary_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_dictionary_result_dto)
+        .toList();
+  }
+
+  @protected
+  List<FuriganaSegmentDto> dco_decode_list_furigana_segment_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_furigana_segment_dto).toList();
+  }
+
+  @protected
+  List<JapaneseTokenDto> dco_decode_list_japanese_token_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_japanese_token_dto).toList();
   }
 
   @protected
@@ -792,6 +1206,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ResourceStatusDto dco_decode_resource_status_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ResourceStatusDto(
+      state: dco_decode_String(arr[0]),
+      stage: dco_decode_opt_String(arr[1]),
+      completed: dco_decode_u_64(arr[2]),
+      total: dco_decode_u_64(arr[3]),
+      message: dco_decode_String(arr[4]),
+    );
+  }
+
+  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -884,6 +1313,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DictionaryLookupDto sse_decode_dictionary_lookup_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_installed = sse_decode_bool(deserializer);
+    var var_results = sse_decode_list_dictionary_result_dto(deserializer);
+    return DictionaryLookupDto(installed: var_installed, results: var_results);
+  }
+
+  @protected
+  DictionaryResultDto sse_decode_dictionary_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_dictionaryId = sse_decode_String(deserializer);
+    var var_dictionaryTitle = sse_decode_String(deserializer);
+    var var_activeVersion = sse_decode_String(deserializer);
+    var var_targetLanguage = sse_decode_String(deserializer);
+    var var_entryKey = sse_decode_String(deserializer);
+    var var_term = sse_decode_String(deserializer);
+    var var_reading = sse_decode_opt_String(deserializer);
+    var var_matchKind = sse_decode_String(deserializer);
+    var var_glosses = sse_decode_list_String(deserializer);
+    var var_originalGlosses = sse_decode_list_String(deserializer);
+    var var_attributionUrl = sse_decode_opt_String(deserializer);
+    return DictionaryResultDto(
+      dictionaryId: var_dictionaryId,
+      dictionaryTitle: var_dictionaryTitle,
+      activeVersion: var_activeVersion,
+      targetLanguage: var_targetLanguage,
+      entryKey: var_entryKey,
+      term: var_term,
+      reading: var_reading,
+      matchKind: var_matchKind,
+      glosses: var_glosses,
+      originalGlosses: var_originalGlosses,
+      attributionUrl: var_attributionUrl,
+    );
+  }
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
@@ -900,6 +1370,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       width: var_width,
       height: var_height,
     );
+  }
+
+  @protected
+  FuriganaSegmentDto sse_decode_furigana_segment_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_surface = sse_decode_String(deserializer);
+    var var_reading = sse_decode_opt_String(deserializer);
+    return FuriganaSegmentDto(surface: var_surface, reading: var_reading);
   }
 
   @protected
@@ -942,6 +1422,104 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       message: var_message,
       ffiCrateVersion: var_ffiCrateVersion,
     );
+  }
+
+  @protected
+  JapaneseAnalysisDto sse_decode_japanese_analysis_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_revisionId = sse_decode_String(deserializer);
+    var var_revisionNumber = sse_decode_u_32(deserializer);
+    var var_tokens = sse_decode_list_japanese_token_dto(deserializer);
+    return JapaneseAnalysisDto(
+      revisionId: var_revisionId,
+      revisionNumber: var_revisionNumber,
+      tokens: var_tokens,
+    );
+  }
+
+  @protected
+  JapaneseTokenDto sse_decode_japanese_token_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_ordinal = sse_decode_u_32(deserializer);
+    var var_surface = sse_decode_String(deserializer);
+    var var_lemma = sse_decode_String(deserializer);
+    var var_readingHiragana = sse_decode_opt_String(deserializer);
+    var var_partOfSpeech = sse_decode_list_String(deserializer);
+    var var_conjugation = sse_decode_opt_String(deserializer);
+    var var_furiganaSegments = sse_decode_list_furigana_segment_dto(
+      deserializer,
+    );
+    var var_alignmentUncertain = sse_decode_bool(deserializer);
+    var var_readingOverridden = sse_decode_bool(deserializer);
+    return JapaneseTokenDto(
+      id: var_id,
+      ordinal: var_ordinal,
+      surface: var_surface,
+      lemma: var_lemma,
+      readingHiragana: var_readingHiragana,
+      partOfSpeech: var_partOfSpeech,
+      conjugation: var_conjugation,
+      furiganaSegments: var_furiganaSegments,
+      alignmentUncertain: var_alignmentUncertain,
+      readingOverridden: var_readingOverridden,
+    );
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DictionaryResultDto> sse_decode_list_dictionary_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DictionaryResultDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_dictionary_result_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FuriganaSegmentDto> sse_decode_list_furigana_segment_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FuriganaSegmentDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_furigana_segment_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<JapaneseTokenDto> sse_decode_list_japanese_token_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <JapaneseTokenDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_japanese_token_dto(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -1096,6 +1674,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ResourceStatusDto sse_decode_resource_status_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_state = sse_decode_String(deserializer);
+    var var_stage = sse_decode_opt_String(deserializer);
+    var var_completed = sse_decode_u_64(deserializer);
+    var var_total = sse_decode_u_64(deserializer);
+    var var_message = sse_decode_String(deserializer);
+    return ResourceStatusDto(
+      state: var_state,
+      stage: var_stage,
+      completed: var_completed,
+      total: var_total,
+      message: var_message,
+    );
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -1188,6 +1785,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_dictionary_lookup_dto(
+    DictionaryLookupDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.installed, serializer);
+    sse_encode_list_dictionary_result_dto(self.results, serializer);
+  }
+
+  @protected
+  void sse_encode_dictionary_result_dto(
+    DictionaryResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.dictionaryId, serializer);
+    sse_encode_String(self.dictionaryTitle, serializer);
+    sse_encode_String(self.activeVersion, serializer);
+    sse_encode_String(self.targetLanguage, serializer);
+    sse_encode_String(self.entryKey, serializer);
+    sse_encode_String(self.term, serializer);
+    sse_encode_opt_String(self.reading, serializer);
+    sse_encode_String(self.matchKind, serializer);
+    sse_encode_list_String(self.glosses, serializer);
+    sse_encode_list_String(self.originalGlosses, serializer);
+    sse_encode_opt_String(self.attributionUrl, serializer);
+  }
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat64(self);
@@ -1202,6 +1828,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_prim_u_8_strict(self.pngBytes, serializer);
     sse_encode_u_32(self.width, serializer);
     sse_encode_u_32(self.height, serializer);
+  }
+
+  @protected
+  void sse_encode_furigana_segment_dto(
+    FuriganaSegmentDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.surface, serializer);
+    sse_encode_opt_String(self.reading, serializer);
   }
 
   @protected
@@ -1229,6 +1865,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.healthy, serializer);
     sse_encode_String(self.message, serializer);
     sse_encode_String(self.ffiCrateVersion, serializer);
+  }
+
+  @protected
+  void sse_encode_japanese_analysis_dto(
+    JapaneseAnalysisDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.revisionId, serializer);
+    sse_encode_u_32(self.revisionNumber, serializer);
+    sse_encode_list_japanese_token_dto(self.tokens, serializer);
+  }
+
+  @protected
+  void sse_encode_japanese_token_dto(
+    JapaneseTokenDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_u_32(self.ordinal, serializer);
+    sse_encode_String(self.surface, serializer);
+    sse_encode_String(self.lemma, serializer);
+    sse_encode_opt_String(self.readingHiragana, serializer);
+    sse_encode_list_String(self.partOfSpeech, serializer);
+    sse_encode_opt_String(self.conjugation, serializer);
+    sse_encode_list_furigana_segment_dto(self.furiganaSegments, serializer);
+    sse_encode_bool(self.alignmentUncertain, serializer);
+    sse_encode_bool(self.readingOverridden, serializer);
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_dictionary_result_dto(
+    List<DictionaryResultDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_dictionary_result_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_furigana_segment_dto(
+    List<FuriganaSegmentDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_furigana_segment_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_japanese_token_dto(
+    List<JapaneseTokenDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_japanese_token_dto(item, serializer);
+    }
   }
 
   @protected
@@ -1361,6 +2071,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.state, serializer);
+    sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_resource_status_dto(
+    ResourceStatusDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.state, serializer);
+    sse_encode_opt_String(self.stage, serializer);
+    sse_encode_u_64(self.completed, serializer);
+    sse_encode_u_64(self.total, serializer);
     sse_encode_String(self.message, serializer);
   }
 

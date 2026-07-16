@@ -3,10 +3,65 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gla_app/language/language_api.dart';
 import 'package:gla_app/l10n/app_localizations.dart';
 import 'package:gla_app/reader/reader_api.dart';
 import 'package:gla_app/reader/reader_panel.dart';
+import 'package:gla_app/resources/resource_api.dart';
 import 'package:gla_app/src/rust/api/reader.dart';
+import 'package:gla_app/src/rust/api/resources.dart';
+import 'package:gla_app/src/rust/api/language.dart';
+
+class EmptyLanguageApi implements LanguageApi {
+  @override
+  Future<JapaneseAnalysisDto> analyze(String utteranceId) async =>
+      const JapaneseAnalysisDto(
+        revisionId: 'revision',
+        revisionNumber: 0,
+        tokens: [],
+      );
+
+  @override
+  Future<DictionaryLookupDto> lookup({
+    required String tokenId,
+    required String targetLanguage,
+    int limit = 20,
+  }) async => const DictionaryLookupDto(installed: true, results: []);
+
+  @override
+  Future<void> replaceOverride({
+    required String surface,
+    String? lemma,
+    required String reading,
+  }) async {}
+
+  @override
+  Future<bool> removeOverride({required String surface, String? lemma}) async =>
+      false;
+}
+
+class ReadyResourceApi implements ResourceApi {
+  @override
+  Future<ResourceStatusDto> status() async => ResourceStatusDto(
+    state: 'ready',
+    completed: BigInt.one,
+    total: BigInt.one,
+    message: '资源已就绪',
+  );
+
+  @override
+  Future<void> startDownload() async {}
+
+  @override
+  Future<void> startOfflineInstall({
+    required String analyzerArchivePath,
+    required String simplifiedDictionaryPath,
+    required String traditionalDictionaryPath,
+  }) async {}
+
+  @override
+  Future<bool> cancel() async => false;
+}
 
 class FakeReaderApi implements ReaderApi {
   NormalizedSelection? configuredRegion;
@@ -150,6 +205,8 @@ Widget testApp(FakeReaderApi api, {double width = 440}) => MaterialApp(
     data: MediaQueryData(size: Size(width, 780)),
     child: ReaderPanel(
       api: api,
+      languageApi: EmptyLanguageApi(),
+      resourceApi: ReadyResourceApi(),
       pollInterval: const Duration(milliseconds: 10),
     ),
   ),
@@ -169,6 +226,21 @@ Future<void> startAndConfigure(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('dynamic reader status is selectable', (tester) async {
+    final api = FakeReaderApi();
+    await tester.pumpWidget(testApp(api));
+    await tester.pump();
+
+    final statusSelection = find.byKey(
+      const Key('reader-status-selection-area'),
+    );
+    expect(statusSelection, findsOneWidget);
+    expect(
+      find.descendant(of: statusSelection, matching: find.text('准备开始学习会话')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('starts capture and confirms a normalized dialogue region', (
     tester,
   ) async {
@@ -209,6 +281,16 @@ void main() {
     expect(find.text('92.0%'), findsOneWidget);
     expect(find.text('120 ms'), findsOneWidget);
     expect(find.text('meikiocr · meiki-v0'), findsOneWidget);
+    final metadataSelection = find.byKey(
+      const Key('ocr-metadata-selection-area'),
+    );
+    expect(metadataSelection, findsOneWidget);
+    for (final value in ['92.0%', '120 ms', 'meikiocr · meiki-v0']) {
+      expect(
+        find.descendant(of: metadataSelection, matching: find.text(value)),
+        findsOneWidget,
+      );
+    }
 
     await tester.enterText(find.byKey(const Key('reader-editor')), '用户修正');
     await tester.tap(find.text('保存修正'));
@@ -243,6 +325,13 @@ void main() {
 
     expect(find.byKey(const Key('low-confidence')), findsOneWidget);
     expect(find.text('第 2 / 2 句'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('history-position-selection-area')),
+        matching: find.text('第 2 / 2 句'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('上一句'));
     await tester.pump();
     expect(find.text('第一句'), findsOneWidget);

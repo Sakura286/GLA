@@ -4,7 +4,9 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/health.dart';
+import 'api/language.dart';
 import 'api/reader.dart';
+import 'api/resources.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -44,16 +46,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CaptureStartDto dco_decode_capture_start_dto(dynamic raw);
 
   @protected
+  DictionaryLookupDto dco_decode_dictionary_lookup_dto(dynamic raw);
+
+  @protected
+  DictionaryResultDto dco_decode_dictionary_result_dto(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
   FramePreviewDto dco_decode_frame_preview_dto(dynamic raw);
 
   @protected
+  FuriganaSegmentDto dco_decode_furigana_segment_dto(dynamic raw);
+
+  @protected
   GameProfileDto dco_decode_game_profile_dto(dynamic raw);
 
   @protected
   HealthReport dco_decode_health_report(dynamic raw);
+
+  @protected
+  JapaneseAnalysisDto dco_decode_japanese_analysis_dto(dynamic raw);
+
+  @protected
+  JapaneseTokenDto dco_decode_japanese_token_dto(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<DictionaryResultDto> dco_decode_list_dictionary_result_dto(dynamic raw);
+
+  @protected
+  List<FuriganaSegmentDto> dco_decode_list_furigana_segment_dto(dynamic raw);
+
+  @protected
+  List<JapaneseTokenDto> dco_decode_list_japanese_token_dto(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
@@ -87,6 +116,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReaderStatusDto dco_decode_reader_status_dto(dynamic raw);
+
+  @protected
+  ResourceStatusDto dco_decode_resource_status_dto(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -129,16 +161,57 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CaptureStartDto sse_decode_capture_start_dto(SseDeserializer deserializer);
 
   @protected
+  DictionaryLookupDto sse_decode_dictionary_lookup_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DictionaryResultDto sse_decode_dictionary_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
   FramePreviewDto sse_decode_frame_preview_dto(SseDeserializer deserializer);
 
   @protected
+  FuriganaSegmentDto sse_decode_furigana_segment_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   GameProfileDto sse_decode_game_profile_dto(SseDeserializer deserializer);
 
   @protected
   HealthReport sse_decode_health_report(SseDeserializer deserializer);
+
+  @protected
+  JapaneseAnalysisDto sse_decode_japanese_analysis_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  JapaneseTokenDto sse_decode_japanese_token_dto(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<DictionaryResultDto> sse_decode_list_dictionary_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<FuriganaSegmentDto> sse_decode_list_furigana_segment_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<JapaneseTokenDto> sse_decode_list_japanese_token_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -178,6 +251,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReaderStatusDto sse_decode_reader_status_dto(SseDeserializer deserializer);
+
+  @protected
+  ResourceStatusDto sse_decode_resource_status_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -228,11 +306,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_dictionary_lookup_dto(
+    DictionaryLookupDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_dictionary_result_dto(
+    DictionaryResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_frame_preview_dto(
     FramePreviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_furigana_segment_dto(
+    FuriganaSegmentDto self,
     SseSerializer serializer,
   );
 
@@ -244,6 +340,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_health_report(HealthReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_japanese_analysis_dto(
+    JapaneseAnalysisDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_japanese_token_dto(
+    JapaneseTokenDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_dictionary_result_dto(
+    List<DictionaryResultDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_furigana_segment_dto(
+    List<FuriganaSegmentDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_japanese_token_dto(
+    List<JapaneseTokenDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_strict(
@@ -296,6 +425,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_reader_status_dto(
     ReaderStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_resource_status_dto(
+    ResourceStatusDto self,
     SseSerializer serializer,
   );
 

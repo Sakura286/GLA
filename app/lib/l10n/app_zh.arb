@@ -59,5 +59,31 @@
   "advancedSettings": "监测参数",
   "sampleStepLabel": "采样步长",
   "deltaThresholdLabel": "变化阈值",
-  "stableDurationLabel": "稳定等待（ms）"
+  "stableDurationLabel": "稳定等待（ms）",
+  "resourceTitle": "安装语言资源",
+  "resourceChecking": "正在检查语言资源",
+  "resourceDownload": "自动下载并安装",
+  "resourceOffline": "离线导入",
+  "resourceCancel": "取消安装",
+  "resourceAttribution": "Chinese Wiktionary · CC BY-SA 4.0 · 已修改；OpenCC 本地转换",
+  "resourceAnalyzerPath": "Analyzer archive 路径",
+  "resourceSimplifiedPath": "日语 bucket JSONL 路径",
+  "resourceTraditionalPath": "日語 bucket JSONL 路径",
+  "resourceValidateInstall": "校验并安装",
+  "languageAnalysisTitle": "日语分析",
+  "furiganaToggle": "显示振假名",
+  "uncertainFurigana": "{surface}，假名对齐可能不准确",
+  "@uncertainFurigana": {
+    "placeholders": {"surface": {"type": "String"}}
+  },
+  "editReading": "修正读音",
+  "removeReadingOverride": "移除修正",
+  "readingHiragana": "平假名读音",
+  "saveReadingOverride": "保存读音",
+  "chineseDictionary": "中文",
+  "englishDictionary": "英文",
+  "japaneseDictionary": "日文",
+  "dictionaryNotInstalled": "尚未安装这个语种的词典",
+  "noDictionaryMatch": "没有找到匹配词条",
+  "modified": "已修改"
 }

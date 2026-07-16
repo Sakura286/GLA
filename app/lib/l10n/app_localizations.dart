@@ -381,6 +381,144 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'稳定等待（ms）'**
   String get stableDurationLabel;
+
+  /// No description provided for @resourceTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装语言资源'**
+  String get resourceTitle;
+
+  /// No description provided for @resourceChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查语言资源'**
+  String get resourceChecking;
+
+  /// No description provided for @resourceDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动下载并安装'**
+  String get resourceDownload;
+
+  /// No description provided for @resourceOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线导入'**
+  String get resourceOffline;
+
+  /// No description provided for @resourceCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消安装'**
+  String get resourceCancel;
+
+  /// No description provided for @resourceAttribution.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chinese Wiktionary · CC BY-SA 4.0 · 已修改；OpenCC 本地转换'**
+  String get resourceAttribution;
+
+  /// No description provided for @resourceAnalyzerPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'Analyzer archive 路径'**
+  String get resourceAnalyzerPath;
+
+  /// No description provided for @resourceSimplifiedPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'日语 bucket JSONL 路径'**
+  String get resourceSimplifiedPath;
+
+  /// No description provided for @resourceTraditionalPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'日語 bucket JSONL 路径'**
+  String get resourceTraditionalPath;
+
+  /// No description provided for @resourceValidateInstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'校验并安装'**
+  String get resourceValidateInstall;
+
+  /// No description provided for @languageAnalysisTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'日语分析'**
+  String get languageAnalysisTitle;
+
+  /// No description provided for @furiganaToggle.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示振假名'**
+  String get furiganaToggle;
+
+  /// No description provided for @uncertainFurigana.
+  ///
+  /// In zh, this message translates to:
+  /// **'{surface}，假名对齐可能不准确'**
+  String uncertainFurigana(String surface);
+
+  /// No description provided for @editReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'修正读音'**
+  String get editReading;
+
+  /// No description provided for @removeReadingOverride.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除修正'**
+  String get removeReadingOverride;
+
+  /// No description provided for @readingHiragana.
+  ///
+  /// In zh, this message translates to:
+  /// **'平假名读音'**
+  String get readingHiragana;
+
+  /// No description provided for @saveReadingOverride.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存读音'**
+  String get saveReadingOverride;
+
+  /// No description provided for @chineseDictionary.
+  ///
+  /// In zh, this message translates to:
+  /// **'中文'**
+  String get chineseDictionary;
+
+  /// No description provided for @englishDictionary.
+  ///
+  /// In zh, this message translates to:
+  /// **'英文'**
+  String get englishDictionary;
+
+  /// No description provided for @japaneseDictionary.
+  ///
+  /// In zh, this message translates to:
+  /// **'日文'**
+  String get japaneseDictionary;
+
+  /// No description provided for @dictionaryNotInstalled.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未安装这个语种的词典'**
+  String get dictionaryNotInstalled;
+
+  /// No description provided for @noDictionaryMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到匹配词条'**
+  String get noDictionaryMatch;
+
+  /// No description provided for @modified.
+  ///
+  /// In zh, this message translates to:
+  /// **'已修改'**
+  String get modified;
 }
 
 class _AppLocalizationsDelegate

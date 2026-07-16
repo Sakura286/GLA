@@ -4,7 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../language/language_api.dart';
+import '../language/language_panel.dart';
 import '../l10n/app_localizations.dart';
+import '../resources/resource_api.dart';
+import '../resources/resource_card.dart';
 import '../src/rust/api/reader.dart';
 import 'reader_api.dart';
 
@@ -20,10 +24,14 @@ class ReaderPanel extends StatefulWidget {
   const ReaderPanel({
     super.key,
     this.api = const RustReaderApi(),
+    this.languageApi = const RustLanguageApi(),
+    this.resourceApi = const RustResourceApi(),
     this.pollInterval = const Duration(milliseconds: 120),
   });
 
   final ReaderApi api;
+  final LanguageApi languageApi;
+  final ResourceApi resourceApi;
   final Duration pollInterval;
 
   @override
@@ -461,7 +469,9 @@ class _ReaderPanelState extends State<ReaderPanel> {
                 const SizedBox(height: 12),
                 MaterialBanner(
                   backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                  content: Text(strings.operationFailed(_error!)),
+                  content: SelectionArea(
+                    child: Text(strings.operationFailed(_error!)),
+                  ),
                   actions: [
                     IconButton(
                       tooltip: strings.cancel,
@@ -491,6 +501,8 @@ class _ReaderPanelState extends State<ReaderPanel> {
   Widget _buildSessionForm(AppLocalizations strings) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      ResourceCard(api: widget.resourceApi),
+      const SizedBox(height: 16),
       TextField(
         controller: _gameTitle,
         decoration: InputDecoration(labelText: strings.gameTitleLabel),
@@ -635,6 +647,12 @@ class _ReaderPanelState extends State<ReaderPanel> {
             ),
           ),
           const SizedBox(height: 12),
+          LanguagePanel(
+            utteranceId: current.utteranceId,
+            revisionNumber: current.revisionNumber,
+            api: widget.languageApi,
+          ),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -646,9 +664,12 @@ class _ReaderPanelState extends State<ReaderPanel> {
                 icon: const Icon(Icons.arrow_back),
               ),
               Flexible(
-                child: Text(
-                  strings.historyPosition(_historyIndex + 1, _history.length),
-                  textAlign: TextAlign.center,
+                child: SelectionArea(
+                  key: const Key('history-position-selection-area'),
+                  child: Text(
+                    strings.historyPosition(_historyIndex + 1, _history.length),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               IconButton(
@@ -759,7 +780,12 @@ class _StatusCard extends StatelessWidget {
                 color: phase == _ReaderPhase.idle ? Colors.grey : Colors.green,
               ),
             const SizedBox(width: 10),
-            Expanded(child: Text(message.isEmpty ? fallback : message)),
+            Expanded(
+              child: SelectionArea(
+                key: const Key('reader-status-selection-area'),
+                child: Text(message.isEmpty ? fallback : message),
+              ),
+            ),
           ],
         ),
       ),
@@ -784,23 +810,26 @@ class _MetadataCard extends StatelessWidget {
           : Theme.of(context).colorScheme.surfaceContainer,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          children: [
-            if (lowConfidence)
+        child: SelectionArea(
+          key: const Key('ocr-metadata-selection-area'),
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              if (lowConfidence)
+                Text(
+                  strings.lowConfidence,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               Text(
-                strings.lowConfidence,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                confidence == null
+                    ? strings.unavailable
+                    : '${(confidence * 100).toStringAsFixed(1)}%',
               ),
-            Text(
-              confidence == null
-                  ? strings.unavailable
-                  : '${(confidence * 100).toStringAsFixed(1)}%',
-            ),
-            Text(strings.milliseconds(item.elapsedMs.toInt())),
-            Text('${item.engineName} · ${item.modelVersion}'),
-          ],
+              Text(strings.milliseconds(item.elapsedMs.toInt())),
+              Text('${item.engineName} · ${item.modelVersion}'),
+            ],
+          ),
         ),
       ),
     );
