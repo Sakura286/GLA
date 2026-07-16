@@ -745,7 +745,7 @@ application layers；仍须由用户另行授权具体下一阶段。
 
 ## 16. 下一步建议
 
-Phase 3 已于 2026-07-16 完成：GNOME Wayland ScreenCast/restore token、direct
-PipeWire 帧、相对区域与稳定监测、有界队列/generation IDs、GlobalShortcuts
-及按钮退化均已有实现和真实环境证据。下一建议阶段是 Phase 4 阅读侧边栏，
-但完成 Phase 3 不自动授权 Phase 4；开始前仍需用户单独明确授权。
+Phase 4 已于 2026-07-16 完成：真实 Fate Portal 捕获、区域选择、本地 OCR、
+可编辑 revision、阅读历史、严格 game-profile JSON、GlobalShortcuts/按钮退化
+以及 side-panel UI 均已有实现和真实环境证据。下一建议阶段是 Phase 5 本地
+日语分析与词典，但完成 Phase 4 不自动授权 Phase 5；开始前仍需用户单独明确授权。

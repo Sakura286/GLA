@@ -1,6 +1,6 @@
 # Next Task
 
-Status: **Phase 3 completed and verified (2026-07-16); no next implementation task is authorized**
+Status: **Phase 4 complete; no implementation task currently authorized (2026-07-16)**
 
 ## Completed Phase 2
 
@@ -89,14 +89,27 @@ All completed on 2026-07-16:
 - valid non-empty CycloneDX 1.5 JSON was generated and checked for all five
   workspace crates, then the generated reports were removed.
 
+## Completed Phase 4 task
+
+Phase 4 is the reader side panel and the smallest real game-to-editable-text
+loop defined in `todo/initial-design.md` section 11. The user explicitly
+authorized implementation on 2026-07-16. The reviewed execution plan and
+acceptance criteria are in `docs/phase4-plan.md`.
+
+Portable OCR/application,
+SQLite migration/history, FFI, generated Dart bindings, simplified-Chinese
+reader UI, profile import/export, GlobalShortcuts/button fallback, real-model
+smoke tests, dependency audit and Linux build are implemented. The final
+interactive Fate Portal → region → OCR → correction → history → stop loop was
+observed on 2026-07-16; the persisted session ended cleanly, retained immutable
+original OCR text plus revisions and provenance, and passed SQLite integrity
+checks without exposing dialogue content.
+
 ## Proposed next task (not authorized)
 
-Phase 4: reader side panel and the smallest real game-to-editable-text loop, as
-defined in `todo/initial-design.md` section 11. It would wire the existing
-capture adapter through `gla-ffi` to Flutter, add session/region selection UI,
-the resizable side panel and capture state, then display and edit OCR revisions.
+Phase 5 would implement local Japanese analysis and the production dictionary
+pipeline described in `todo/initial-design.md`. No Phase 5 implementation is
+authorized; stop until the user explicitly approves it.
 
-Do not start Phase 4 or any later implementation without separate explicit
-authorization.
-Do not adopt the dev-only OCR Spike tooling as product dependencies without the normal
-dependency/license review. Do not commit or push without explicit user authorization.
+Do not start Phase 5 or any later implementation without separate explicit
+authorization. Do not commit or push without explicit user authorization.
