@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/health.dart';
+import 'api/reader.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -25,10 +26,73 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  FramePreviewDto dco_decode_box_autoadd_frame_preview_dto(dynamic raw);
+
+  @protected
+  ReaderEventDto dco_decode_box_autoadd_reader_event_dto(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  BigInt dco_decode_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  CaptureStartDto dco_decode_capture_start_dto(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
+  FramePreviewDto dco_decode_frame_preview_dto(dynamic raw);
+
+  @protected
+  GameProfileDto dco_decode_game_profile_dto(dynamic raw);
+
+  @protected
   HealthReport dco_decode_health_report(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<ReaderHistoryDto> dco_decode_list_reader_history_dto(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  FramePreviewDto? dco_decode_opt_box_autoadd_frame_preview_dto(dynamic raw);
+
+  @protected
+  ReaderEventDto? dco_decode_opt_box_autoadd_reader_event_dto(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  ReaderEventDto dco_decode_reader_event_dto(dynamic raw);
+
+  @protected
+  ReaderHistoryDto dco_decode_reader_history_dto(dynamic raw);
+
+  @protected
+  ReaderStatusDto dco_decode_reader_status_dto(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
+
+  @protected
+  BigInt dco_decode_u_64(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -43,10 +107,83 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  FramePreviewDto sse_decode_box_autoadd_frame_preview_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReaderEventDto sse_decode_box_autoadd_reader_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  CaptureStartDto sse_decode_capture_start_dto(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  FramePreviewDto sse_decode_frame_preview_dto(SseDeserializer deserializer);
+
+  @protected
+  GameProfileDto sse_decode_game_profile_dto(SseDeserializer deserializer);
+
+  @protected
   HealthReport sse_decode_health_report(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<ReaderHistoryDto> sse_decode_list_reader_history_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  FramePreviewDto? sse_decode_opt_box_autoadd_frame_preview_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReaderEventDto? sse_decode_opt_box_autoadd_reader_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  ReaderEventDto sse_decode_reader_event_dto(SseDeserializer deserializer);
+
+  @protected
+  ReaderHistoryDto sse_decode_reader_history_dto(SseDeserializer deserializer);
+
+  @protected
+  ReaderStatusDto sse_decode_reader_status_dto(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_u_64(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -64,6 +201,48 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_frame_preview_dto(
+    FramePreviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_reader_event_dto(
+    ReaderEventDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_capture_start_dto(
+    CaptureStartDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_frame_preview_dto(
+    FramePreviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_game_profile_dto(
+    GameProfileDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_health_report(HealthReport self, SseSerializer serializer);
 
   @protected
@@ -71,6 +250,60 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Uint8List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_reader_history_dto(
+    List<ReaderHistoryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_frame_preview_dto(
+    FramePreviewDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_reader_event_dto(
+    ReaderEventDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_reader_event_dto(
+    ReaderEventDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reader_history_dto(
+    ReaderHistoryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reader_status_dto(
+    ReaderStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_64(BigInt self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);

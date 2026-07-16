@@ -13,6 +13,14 @@ crate-type = ["cdylib", "lib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.12.0"
+gla-application = { path = "../gla-application", version = "=0.1.0" }
+gla-capture = { path = "../gla-capture", version = "=0.1.0" }
+gla-capture-linux = { path = "../gla-capture-linux", version = "=0.1.0" }
+gla-domain = { path = "../gla-domain", version = "=0.1.0" }
+gla-ocr = { path = "../gla-ocr", version = "=0.1.0" }
+gla-storage-sqlite = { path = "../gla-storage-sqlite", version = "=0.1.0" }
+rusqlite = { version = "=0.39.0", default-features = false, features = ["bundled"] }
+uuid = { version = "=1.16.0" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

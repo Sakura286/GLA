@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/health.dart';
+import 'api/reader.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -66,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => -754060631;
+  int get rustContentHash => 1004055866;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -78,9 +79,51 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<void> crateApiReaderConfigureReaderRegion({
+    required double regionX,
+    required double regionY,
+    required double regionWidth,
+    required double regionHeight,
+    required String profileName,
+    required int sampleStep,
+    required int meanDeltaThreshold,
+    required BigInt stableForMs,
+  });
+
+  Future<String> crateApiReaderExportActiveGameProfile();
+
   Future<HealthReport> crateApiHealthHealthCheck();
 
   Future<void> crateApiHealthInitApp();
+
+  Future<List<ReaderHistoryDto>> crateApiReaderListReaderHistory();
+
+  Future<ReaderEventDto?> crateApiReaderPollReaderEvent();
+
+  Future<FramePreviewDto?> crateApiReaderReaderPreview();
+
+  Future<ReaderStatusDto> crateApiReaderReaderStatus();
+
+  Future<BigInt> crateApiReaderRequestReaderRecognition();
+
+  Future<ReaderHistoryDto> crateApiReaderSaveReaderCorrection({
+    required String utteranceId,
+    required String correctedText,
+  });
+
+  Future<CaptureStartDto> crateApiReaderStartReaderCapture({
+    required String gameTitle,
+    String? platformIdentifier,
+    String? restoreToken,
+  });
+
+  Future<void> crateApiReaderStopReaderCapture();
+
+  Future<GameProfileDto> crateApiReaderValidateGameProfileJson({
+    required String json,
+  });
+
+  Future<void> crateApiReaderWaitForReaderShortcut();
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -92,6 +135,101 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<void> crateApiReaderConfigureReaderRegion({
+    required double regionX,
+    required double regionY,
+    required double regionWidth,
+    required double regionHeight,
+    required String profileName,
+    required int sampleStep,
+    required int meanDeltaThreshold,
+    required BigInt stableForMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_f_64(regionX, serializer);
+          sse_encode_f_64(regionY, serializer);
+          sse_encode_f_64(regionWidth, serializer);
+          sse_encode_f_64(regionHeight, serializer);
+          sse_encode_String(profileName, serializer);
+          sse_encode_u_32(sampleStep, serializer);
+          sse_encode_u_8(meanDeltaThreshold, serializer);
+          sse_encode_u_64(stableForMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderConfigureReaderRegionConstMeta,
+        argValues: [
+          regionX,
+          regionY,
+          regionWidth,
+          regionHeight,
+          profileName,
+          sampleStep,
+          meanDeltaThreshold,
+          stableForMs,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderConfigureReaderRegionConstMeta =>
+      const TaskConstMeta(
+        debugName: "configure_reader_region",
+        argNames: [
+          "regionX",
+          "regionY",
+          "regionWidth",
+          "regionHeight",
+          "profileName",
+          "sampleStep",
+          "meanDeltaThreshold",
+          "stableForMs",
+        ],
+      );
+
+  @override
+  Future<String> crateApiReaderExportActiveGameProfile() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderExportActiveGameProfileConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderExportActiveGameProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "export_active_game_profile",
+        argNames: [],
+      );
+
+  @override
   Future<HealthReport> crateApiHealthHealthCheck() {
     return handler.executeNormal(
       NormalTask(
@@ -100,7 +238,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 3,
             port: port_,
           );
         },
@@ -127,7 +265,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -145,6 +283,303 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiHealthInitAppConstMeta =>
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
+  @override
+  Future<List<ReaderHistoryDto>> crateApiReaderListReaderHistory() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_reader_history_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderListReaderHistoryConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderListReaderHistoryConstMeta =>
+      const TaskConstMeta(debugName: "list_reader_history", argNames: []);
+
+  @override
+  Future<ReaderEventDto?> crateApiReaderPollReaderEvent() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_reader_event_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderPollReaderEventConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderPollReaderEventConstMeta =>
+      const TaskConstMeta(debugName: "poll_reader_event", argNames: []);
+
+  @override
+  Future<FramePreviewDto?> crateApiReaderReaderPreview() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_frame_preview_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderReaderPreviewConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderReaderPreviewConstMeta =>
+      const TaskConstMeta(debugName: "reader_preview", argNames: []);
+
+  @override
+  Future<ReaderStatusDto> crateApiReaderReaderStatus() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_reader_status_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiReaderReaderStatusConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderReaderStatusConstMeta =>
+      const TaskConstMeta(debugName: "reader_status", argNames: []);
+
+  @override
+  Future<BigInt> crateApiReaderRequestReaderRecognition() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderRequestReaderRecognitionConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderRequestReaderRecognitionConstMeta =>
+      const TaskConstMeta(
+        debugName: "request_reader_recognition",
+        argNames: [],
+      );
+
+  @override
+  Future<ReaderHistoryDto> crateApiReaderSaveReaderCorrection({
+    required String utteranceId,
+    required String correctedText,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(utteranceId, serializer);
+          sse_encode_String(correctedText, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_reader_history_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderSaveReaderCorrectionConstMeta,
+        argValues: [utteranceId, correctedText],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderSaveReaderCorrectionConstMeta =>
+      const TaskConstMeta(
+        debugName: "save_reader_correction",
+        argNames: ["utteranceId", "correctedText"],
+      );
+
+  @override
+  Future<CaptureStartDto> crateApiReaderStartReaderCapture({
+    required String gameTitle,
+    String? platformIdentifier,
+    String? restoreToken,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(gameTitle, serializer);
+          sse_encode_opt_String(platformIdentifier, serializer);
+          sse_encode_opt_String(restoreToken, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_capture_start_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderStartReaderCaptureConstMeta,
+        argValues: [gameTitle, platformIdentifier, restoreToken],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderStartReaderCaptureConstMeta =>
+      const TaskConstMeta(
+        debugName: "start_reader_capture",
+        argNames: ["gameTitle", "platformIdentifier", "restoreToken"],
+      );
+
+  @override
+  Future<void> crateApiReaderStopReaderCapture() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderStopReaderCaptureConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderStopReaderCaptureConstMeta =>
+      const TaskConstMeta(debugName: "stop_reader_capture", argNames: []);
+
+  @override
+  Future<GameProfileDto> crateApiReaderValidateGameProfileJson({
+    required String json,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(json, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_game_profile_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderValidateGameProfileJsonConstMeta,
+        argValues: [json],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderValidateGameProfileJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_game_profile_json",
+        argNames: ["json"],
+      );
+
+  @override
+  Future<void> crateApiReaderWaitForReaderShortcut() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReaderWaitForReaderShortcutConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReaderWaitForReaderShortcutConstMeta =>
+      const TaskConstMeta(debugName: "wait_for_reader_shortcut", argNames: []);
+
   @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -155,6 +590,93 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  FramePreviewDto dco_decode_box_autoadd_frame_preview_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_frame_preview_dto(raw);
+  }
+
+  @protected
+  ReaderEventDto dco_decode_box_autoadd_reader_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_reader_event_dto(raw);
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  BigInt dco_decode_box_autoadd_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_u_64(raw);
+  }
+
+  @protected
+  CaptureStartDto dco_decode_capture_start_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return CaptureStartDto(
+      windowSelection: dco_decode_bool(arr[0]),
+      restoreTokenSupported: dco_decode_bool(arr[1]),
+      globalShortcutSupported: dco_decode_bool(arr[2]),
+      manualButtonFallback: dco_decode_bool(arr[3]),
+      restoreToken: dco_decode_opt_String(arr[4]),
+      logicalWidth: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      logicalHeight: dco_decode_opt_box_autoadd_u_32(arr[6]),
+    );
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  FramePreviewDto dco_decode_frame_preview_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FramePreviewDto(
+      pngBytes: dco_decode_list_prim_u_8_strict(arr[0]),
+      width: dco_decode_u_32(arr[1]),
+      height: dco_decode_u_32(arr[2]),
+    );
+  }
+
+  @protected
+  GameProfileDto dco_decode_game_profile_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return GameProfileDto(
+      gameTitle: dco_decode_String(arr[0]),
+      platformIdentifier: dco_decode_opt_String(arr[1]),
+      profileName: dco_decode_String(arr[2]),
+      regionX: dco_decode_f_64(arr[3]),
+      regionY: dco_decode_f_64(arr[4]),
+      regionWidth: dco_decode_f_64(arr[5]),
+      regionHeight: dco_decode_f_64(arr[6]),
+      sampleStep: dco_decode_u_32(arr[7]),
+      meanDeltaThreshold: dco_decode_u_8(arr[8]),
+      stableForMs: dco_decode_u_64(arr[9]),
+      restoreToken: dco_decode_opt_String(arr[10]),
+    );
   }
 
   @protected
@@ -174,6 +696,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<ReaderHistoryDto> dco_decode_list_reader_history_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_reader_history_dto).toList();
+  }
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
+  }
+
+  @protected
+  FramePreviewDto? dco_decode_opt_box_autoadd_frame_preview_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_frame_preview_dto(raw);
+  }
+
+  @protected
+  ReaderEventDto? dco_decode_opt_box_autoadd_reader_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_reader_event_dto(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
+  }
+
+  @protected
+  BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_64(raw);
+  }
+
+  @protected
+  ReaderEventDto dco_decode_reader_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return ReaderEventDto(
+      kind: dco_decode_String(arr[0]),
+      generationId: dco_decode_u_64(arr[1]),
+      utteranceId: dco_decode_opt_String(arr[2]),
+      text: dco_decode_opt_String(arr[3]),
+      confidence: dco_decode_opt_box_autoadd_f_64(arr[4]),
+      elapsedMs: dco_decode_opt_box_autoadd_u_64(arr[5]),
+      engineName: dco_decode_opt_String(arr[6]),
+      modelVersion: dco_decode_opt_String(arr[7]),
+      message: dco_decode_opt_String(arr[8]),
+    );
+  }
+
+  @protected
+  ReaderHistoryDto dco_decode_reader_history_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return ReaderHistoryDto(
+      utteranceId: dco_decode_String(arr[0]),
+      originalText: dco_decode_String(arr[1]),
+      currentText: dco_decode_String(arr[2]),
+      revisionNumber: dco_decode_u_32(arr[3]),
+      capturedAt: dco_decode_String(arr[4]),
+      generationId: dco_decode_u_64(arr[5]),
+      confidence: dco_decode_opt_box_autoadd_f_64(arr[6]),
+      elapsedMs: dco_decode_u_64(arr[7]),
+      engineName: dco_decode_String(arr[8]),
+      modelVersion: dco_decode_String(arr[9]),
+    );
+  }
+
+  @protected
+  ReaderStatusDto dco_decode_reader_status_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReaderStatusDto(
+      state: dco_decode_String(arr[0]),
+      message: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  int dco_decode_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  BigInt dco_decode_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
   }
 
   @protected
@@ -202,6 +829,109 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_f_64(deserializer));
+  }
+
+  @protected
+  FramePreviewDto sse_decode_box_autoadd_frame_preview_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_frame_preview_dto(deserializer));
+  }
+
+  @protected
+  ReaderEventDto sse_decode_box_autoadd_reader_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_reader_event_dto(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_32(deserializer));
+  }
+
+  @protected
+  BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_64(deserializer));
+  }
+
+  @protected
+  CaptureStartDto sse_decode_capture_start_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_windowSelection = sse_decode_bool(deserializer);
+    var var_restoreTokenSupported = sse_decode_bool(deserializer);
+    var var_globalShortcutSupported = sse_decode_bool(deserializer);
+    var var_manualButtonFallback = sse_decode_bool(deserializer);
+    var var_restoreToken = sse_decode_opt_String(deserializer);
+    var var_logicalWidth = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_logicalHeight = sse_decode_opt_box_autoadd_u_32(deserializer);
+    return CaptureStartDto(
+      windowSelection: var_windowSelection,
+      restoreTokenSupported: var_restoreTokenSupported,
+      globalShortcutSupported: var_globalShortcutSupported,
+      manualButtonFallback: var_manualButtonFallback,
+      restoreToken: var_restoreToken,
+      logicalWidth: var_logicalWidth,
+      logicalHeight: var_logicalHeight,
+    );
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  FramePreviewDto sse_decode_frame_preview_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_pngBytes = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_width = sse_decode_u_32(deserializer);
+    var var_height = sse_decode_u_32(deserializer);
+    return FramePreviewDto(
+      pngBytes: var_pngBytes,
+      width: var_width,
+      height: var_height,
+    );
+  }
+
+  @protected
+  GameProfileDto sse_decode_game_profile_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_gameTitle = sse_decode_String(deserializer);
+    var var_platformIdentifier = sse_decode_opt_String(deserializer);
+    var var_profileName = sse_decode_String(deserializer);
+    var var_regionX = sse_decode_f_64(deserializer);
+    var var_regionY = sse_decode_f_64(deserializer);
+    var var_regionWidth = sse_decode_f_64(deserializer);
+    var var_regionHeight = sse_decode_f_64(deserializer);
+    var var_sampleStep = sse_decode_u_32(deserializer);
+    var var_meanDeltaThreshold = sse_decode_u_8(deserializer);
+    var var_stableForMs = sse_decode_u_64(deserializer);
+    var var_restoreToken = sse_decode_opt_String(deserializer);
+    return GameProfileDto(
+      gameTitle: var_gameTitle,
+      platformIdentifier: var_platformIdentifier,
+      profileName: var_profileName,
+      regionX: var_regionX,
+      regionY: var_regionY,
+      regionWidth: var_regionWidth,
+      regionHeight: var_regionHeight,
+      sampleStep: var_sampleStep,
+      meanDeltaThreshold: var_meanDeltaThreshold,
+      stableForMs: var_stableForMs,
+      restoreToken: var_restoreToken,
+    );
+  }
+
+  @protected
   HealthReport sse_decode_health_report(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_healthy = sse_decode_bool(deserializer);
@@ -219,6 +949,162 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<ReaderHistoryDto> sse_decode_list_reader_history_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ReaderHistoryDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_reader_history_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_f_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FramePreviewDto? sse_decode_opt_box_autoadd_frame_preview_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_frame_preview_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ReaderEventDto? sse_decode_opt_box_autoadd_reader_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_reader_event_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_32(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ReaderEventDto sse_decode_reader_event_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_String(deserializer);
+    var var_generationId = sse_decode_u_64(deserializer);
+    var var_utteranceId = sse_decode_opt_String(deserializer);
+    var var_text = sse_decode_opt_String(deserializer);
+    var var_confidence = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_elapsedMs = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_engineName = sse_decode_opt_String(deserializer);
+    var var_modelVersion = sse_decode_opt_String(deserializer);
+    var var_message = sse_decode_opt_String(deserializer);
+    return ReaderEventDto(
+      kind: var_kind,
+      generationId: var_generationId,
+      utteranceId: var_utteranceId,
+      text: var_text,
+      confidence: var_confidence,
+      elapsedMs: var_elapsedMs,
+      engineName: var_engineName,
+      modelVersion: var_modelVersion,
+      message: var_message,
+    );
+  }
+
+  @protected
+  ReaderHistoryDto sse_decode_reader_history_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_utteranceId = sse_decode_String(deserializer);
+    var var_originalText = sse_decode_String(deserializer);
+    var var_currentText = sse_decode_String(deserializer);
+    var var_revisionNumber = sse_decode_u_32(deserializer);
+    var var_capturedAt = sse_decode_String(deserializer);
+    var var_generationId = sse_decode_u_64(deserializer);
+    var var_confidence = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_elapsedMs = sse_decode_u_64(deserializer);
+    var var_engineName = sse_decode_String(deserializer);
+    var var_modelVersion = sse_decode_String(deserializer);
+    return ReaderHistoryDto(
+      utteranceId: var_utteranceId,
+      originalText: var_originalText,
+      currentText: var_currentText,
+      revisionNumber: var_revisionNumber,
+      capturedAt: var_capturedAt,
+      generationId: var_generationId,
+      confidence: var_confidence,
+      elapsedMs: var_elapsedMs,
+      engineName: var_engineName,
+      modelVersion: var_modelVersion,
+    );
+  }
+
+  @protected
+  ReaderStatusDto sse_decode_reader_status_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_state = sse_decode_String(deserializer);
+    var var_message = sse_decode_String(deserializer);
+    return ReaderStatusDto(state: var_state, message: var_message);
+  }
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint32();
+  }
+
+  @protected
+  BigInt sse_decode_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getBigUint64();
   }
 
   @protected
@@ -251,6 +1137,93 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_frame_preview_dto(
+    FramePreviewDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_frame_preview_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_reader_event_dto(
+    ReaderEventDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_reader_event_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_capture_start_dto(
+    CaptureStartDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.windowSelection, serializer);
+    sse_encode_bool(self.restoreTokenSupported, serializer);
+    sse_encode_bool(self.globalShortcutSupported, serializer);
+    sse_encode_bool(self.manualButtonFallback, serializer);
+    sse_encode_opt_String(self.restoreToken, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.logicalWidth, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.logicalHeight, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
+  }
+
+  @protected
+  void sse_encode_frame_preview_dto(
+    FramePreviewDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_prim_u_8_strict(self.pngBytes, serializer);
+    sse_encode_u_32(self.width, serializer);
+    sse_encode_u_32(self.height, serializer);
+  }
+
+  @protected
+  void sse_encode_game_profile_dto(
+    GameProfileDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.gameTitle, serializer);
+    sse_encode_opt_String(self.platformIdentifier, serializer);
+    sse_encode_String(self.profileName, serializer);
+    sse_encode_f_64(self.regionX, serializer);
+    sse_encode_f_64(self.regionY, serializer);
+    sse_encode_f_64(self.regionWidth, serializer);
+    sse_encode_f_64(self.regionHeight, serializer);
+    sse_encode_u_32(self.sampleStep, serializer);
+    sse_encode_u_8(self.meanDeltaThreshold, serializer);
+    sse_encode_u_64(self.stableForMs, serializer);
+    sse_encode_opt_String(self.restoreToken, serializer);
+  }
+
+  @protected
   void sse_encode_health_report(HealthReport self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.healthy, serializer);
@@ -266,6 +1239,141 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_reader_history_dto(
+    List<ReaderHistoryDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_reader_history_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_f_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_frame_preview_dto(
+    FramePreviewDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_frame_preview_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_reader_event_dto(
+    ReaderEventDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_reader_event_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_32(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_reader_event_dto(
+    ReaderEventDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.kind, serializer);
+    sse_encode_u_64(self.generationId, serializer);
+    sse_encode_opt_String(self.utteranceId, serializer);
+    sse_encode_opt_String(self.text, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.confidence, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.elapsedMs, serializer);
+    sse_encode_opt_String(self.engineName, serializer);
+    sse_encode_opt_String(self.modelVersion, serializer);
+    sse_encode_opt_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_reader_history_dto(
+    ReaderHistoryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.utteranceId, serializer);
+    sse_encode_String(self.originalText, serializer);
+    sse_encode_String(self.currentText, serializer);
+    sse_encode_u_32(self.revisionNumber, serializer);
+    sse_encode_String(self.capturedAt, serializer);
+    sse_encode_u_64(self.generationId, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.confidence, serializer);
+    sse_encode_u_64(self.elapsedMs, serializer);
+    sse_encode_String(self.engineName, serializer);
+    sse_encode_String(self.modelVersion, serializer);
+  }
+
+  @protected
+  void sse_encode_reader_status_dto(
+    ReaderStatusDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.state, serializer);
+    sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint32(self);
+  }
+
+  @protected
+  void sse_encode_u_64(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putBigUint64(self);
   }
 
   @protected

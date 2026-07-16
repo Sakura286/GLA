@@ -60,7 +60,7 @@ impl GlobalShortcutRegistration {
         Err(ashpd::Error::NoResponse)
     }
 
-    pub async fn close(self) -> Result<(), ashpd::Error> {
+    pub async fn close(&self) -> Result<(), ashpd::Error> {
         self.session.close().await
     }
 }
