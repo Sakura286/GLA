@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "analyzer-vibrato-ipadic-2.7.0",
+  "kind": "japanese-analyzer-dictionary",
+  "title": "Vibrato precompiled MeCab IPADIC 2.7.0",
+  "status": "Phase 5 selected; separately installed, checksum-verified, replaceable resource (not bundled)",
+  "source_language": "ja",
+  "version": "vibrato release v0.5.0 / ipadic-mecab-2_7_0",
+  "source_url": "https://github.com/daac-tools/vibrato/releases/download/v0.5.0/ipadic-mecab-2_7_0.tar.xz",
+  "upstream": "https://github.com/daac-tools/vibrato",
+  "license": "NAIST-2003",
+  "license_note": "The upstream archive includes COPYING for IPADIC and NOTICE for LegalOn Technologies' modifications. Both must remain installed beside the resource.",
+  "distribution": "downloaded or offline-imported into the private XDG data root; not committed, embedded or relicensed as MIT",
+  "files": [
+    {
+      "name": "ipadic-mecab-2_7_0.tar.xz",
+      "role": "upstream archive containing system.dic.zst, COPYING and NOTICE",
+      "url": "https://github.com/daac-tools/vibrato/releases/download/v0.5.0/ipadic-mecab-2_7_0.tar.xz",
+      "sha256": "4764f983b7c3a9e1cb6a5ee945e00558efd812980e0dad61224f63ee3b0475d9",
+      "bytes": 7704680
+    },
+    {
+      "name": "system.dic.zst",
+      "role": "installed Vibrato dictionary consumed by the application",
+      "sha256": "82a6da70bb4a17be70f20ff44f650f9ad1d2b0b4fcb2f39c17fc797f92d0ab75",
+      "bytes": 8045952
+    }
+  ],
+  "selection": {
+    "gate_reference": "docs/japanese-analyzer-spike.md",
+    "engine": "vibrato 0.5.2",
+    "protocol": "phase5-analyzer-v2",
+    "boundary_f1": 1.0
+  }
+}

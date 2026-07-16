@@ -10,7 +10,7 @@ ashpd = { version = "=0.13.12", default-features = false, features = ["global_sh
 futures-util = "=0.3.32"
 gla-capture = { path = "../gla-capture", version = "=0.1.0" }
 pipewire = { version = "=0.10.0", features = ["v1_2_0"] }
-thiserror = "=2.0.12"
+thiserror = "=2.0.18"
 
 [dev-dependencies]
 tokio = { version = "=1.52.3", features = ["macros", "rt-multi-thread", "time"] }

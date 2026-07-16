@@ -27,6 +27,10 @@ secrets.*
 # per-sentence output and dialogue-bearing manifests. Never commit these.
 /fixtures/ocr-local/
 
+# Copyrighted/local Japanese analyzer evaluation text and per-case outputs.
+# Only sanitized aggregate reports and hashes may be committed.
+/fixtures/japanese-local/
+
 # IDE
 .idea/
 *.iml

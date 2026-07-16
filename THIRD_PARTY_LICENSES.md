@@ -65,12 +65,12 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 
 ### thiserror (Rust crate)
 
-- Version: `=2.0.12`
+- Version: `=2.0.18`
 - Upstream: https://github.com/dtolnay/thiserror
 - License: MIT OR Apache-2.0
 - Purpose: typed domain and SQLite error definitions without a public runtime abstraction
 - Distribution: derive-time/product dependency compiled into the Rust core; source from crates.io, locked in `Cargo.lock`
-- Rationale: idiomatic zero-cost `std::error::Error` derives with explicit error variants
+- Rationale: idiomatic zero-cost `std::error::Error` derives with explicit error variants; upgraded from 2.0.12 because the adopted `opencc-rs 0.5.2` requires 2.0.18 or newer
 - Alternatives considered: manual `Display`/`Error` implementations; `anyhow` (not suitable for typed library errors)
 
 ### uuid (Rust crate)
@@ -124,14 +124,151 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Rationale: canonical Serde JSON implementation with strict parse errors
 - Alternatives considered: unchecked JSON strings; `simd-json` (unnecessary complexity and mutable-input API)
 
+### vibrato (Rust crate)
+
+- Version: `=0.5.2`
+- Upstream: https://github.com/daac-tools/vibrato
+- License: MIT OR Apache-2.0
+- Purpose: local Japanese morphological analysis using a separately installed,
+  checksum-verified IPADIC resource
+- Distribution: compiled into the Rust core and app; source from crates.io,
+  locked in `Cargo.lock`; analyzer data is not embedded in the executable
+- Rationale: selected by the Phase 5 protocol v2 benchmark with 100.0000%
+  boundary F1, passing lemma/reading/range/latency gates, a smaller installed
+  resource and complete resource notices
+- Alternatives considered: `lindera 4.0.0` with its IPADIC release resource
+  (passed corrected quality but was larger, slower when warm and omitted the
+  resource license notice); a project-owned tokenizer
+- Advisory assessment (2026-07-16): the exact dependency graph includes three
+  unmaintained-only advisories with no fixed Vibrato release:
+  `RUSTSEC-2025-0141` for `bincode 2.0.1`, `RUSTSEC-2024-0384` for
+  `instant 0.1.13`, and `RUSTSEC-2024-0436` for `paste 1.0.15`. GLA does not
+  accept bincode input from users or resources and does not invoke Vibrato's
+  CRF training/argmin optimization path; it only loads the checksum-pinned
+  Vibrato dictionary format and tokenizes local text. `deny.toml` ignores only
+  these three advisory IDs. Reassess them when upgrading or replacing Vibrato.
+
+### zstd (Rust crate)
+
+- Version: `=0.13.3`
+- Upstream: https://github.com/gyscos/zstd-rs
+- License: MIT
+- Purpose: stream-decompress the selected Vibrato `system.dic.zst` resource
+  into the analyzer engine
+- Distribution: compiled into the Rust core and app; source from crates.io,
+  locked in `Cargo.lock`
+- Rationale: the selected upstream Vibrato resource is distributed in zstd
+  format and Vibrato's documented loader accepts a streaming reader
+- Alternatives considered: shipping an expanded dictionary; invoking a system
+  `zstd` executable; project-owned zstd bindings
+
+### sha2 (Rust crate)
+
+- Version: `=0.11.0`
+- Upstream: https://github.com/RustCrypto/hashes
+- License: MIT OR Apache-2.0
+- Purpose: streaming SHA-256 verification of analyzer and dictionary resources
+  before parsing or activation
+- Distribution: compiled into the Rust core and app; source from crates.io,
+  locked in `Cargo.lock`
+- Rationale: established pure-Rust implementation already present in the locked
+  transitive graph, with a streaming digest API and no external runtime
+- Alternatives considered: `ring`; invoking `sha256sum`; a project-owned SHA-256
+  implementation
+
+### lzma-rust2 (Rust crate)
+
+- Version: `=0.16.5`
+- Upstream: https://github.com/hasenbanck/lzma-rust2
+- License: Apache-2.0
+- Purpose: streaming XZ decoding of the selected Vibrato IPADIC release archive
+- Distribution: compiled into the Rust core/app with `default-features = false`
+  and only `std,xz`; the encoder is enabled only for synthetic test fixtures;
+  source and transitive versions are locked in `Cargo.lock`
+- Rationale: pure Rust, Rust 1.85 MSRV, and the unsafe optimization feature is
+  disabled for the untrusted archive boundary
+- Alternatives considered: system `xz`/`tar` processes (external product
+  dependency); `xz2`/liblzma (C ABI and host-library coupling); requiring users
+  to unpack the archive manually (incomplete download/install flow)
+
+### tar (Rust crate)
+
+- Version: `=0.4.46`
+- Upstream: https://github.com/composefs/tar-rs
+- License: MIT OR Apache-2.0
+- Purpose: streaming inspection of the exact three-file Vibrato IPADIC archive
+  layout after XZ decoding and creation of synthetic hostile fixtures
+- Distribution: compiled into the Rust core/app with default xattr support
+  disabled; source and transitive versions are locked in `Cargo.lock`
+- Rationale: Rust 1.63 MSRV and maintained streaming parser; 0.4.46 includes the
+  fix for RUSTSEC-2026-0067. GLA does not call generic unpack: it allowlists exact
+  paths and regular-file types, then copies bounded bytes itself
+- Alternatives considered: generic archive unpack (unnecessary filesystem
+  surface); hand-written TAR parsing; external `tar`
+
+### zip (Rust crate)
+
+- Version: `=8.6.0`, upstream tag commit
+  `5bb96b8c81df2df48adaf446aa8724d9f4d70461`
+- Upstream: https://github.com/zip-rs/zip2
+- License: MIT
+- Purpose: bounded parsing of the documented Yomitan-compatible dictionary ZIP
+  subset and creation of project-owned synthetic test archives
+- Distribution: compiled into the Rust core and app with
+  `default-features = false` and only `deflate-flate2-zlib-rs`; source from
+  crates.io, locked in `Cargo.lock`
+- Rationale: exposes encrypted/symlink/normal-file metadata and declared sizes
+  needed for rejection before streaming, supports pinned Rust 1.93.1 (MSRV
+  1.88), and allows the broad default codec/crypto surface to be disabled
+- Alternatives considered: `rawzip` (more security policy left to the caller);
+  system `unzip` (external process and extraction surface); hand-written ZIP
+  central-directory parsing
+
+### opencc-rs / opencc-sys / bundled OpenCC
+
+- Versions: `opencc-rs =0.5.2`; `opencc-sys =0.4.3+1.3.1`; bundled OpenCC
+  `1.3.1`; common upstream source commit
+  `c98e2f0f85caf1767a49cb71067fa52101d29859`
+- Upstream: https://github.com/novel-rs/opencc-rs and
+  https://github.com/BYVoid/OpenCC
+- Licenses: MIT OR Apache-2.0 (Rust crates); Apache-2.0 (OpenCC code and data)
+- Purpose: deterministic import-time `t2s` conversion of a separate display and
+  search gloss while preserving the original Chinese Wiktionary gloss
+- Distribution: Rust wrapper, statically built OpenCC 1.3.1 C++ core and embedded
+  `t2s` config/dictionaries are compiled into the Rust core/app and locked in
+  `Cargo.lock`; no host OpenCC executable or data directory is used
+- Rationale: builds on pinned Rust 1.93.1 with the already approved Clang/CMake
+  toolchain, fixes both implementation and conversion data, and has a typed
+  in-process API
+- Alternatives considered: Ubuntu `libopencc1.1`/data 1.1.9 (host version drift
+  and no development metadata); `opencc-rust 1.1.19` (requires a separately
+  installed library); an external `opencc` process; project-owned conversion
+  tables
+
+### ureq (Rust crate)
+
+- Version: `=3.3.0`
+- Upstream: https://github.com/algesten/ureq
+- License: MIT OR Apache-2.0
+- Purpose: blocking HTTPS transport behind the injectable resource-download
+  boundary, with bounded redirects/timeouts and streamed response bodies
+- Distribution: compiled into the Rust core/app with `default-features = false`
+  and only `rustls`; exact transitive versions are locked in `Cargo.lock`
+- Rationale: Rust 1.85 MSRV is below the pinned Rust 1.93.1 toolchain, the API
+  provides HTTPS-only redirect policy and end-to-end timeouts, honors standard
+  proxy environment variables, and does not require an async runtime
+- Alternatives considered: Dart-only download (would duplicate checksum/staging
+  policy across the FFI boundary); `reqwest` (async runtime and broader surface);
+  external `curl`/`aria2c` processes (not a reliable product dependency)
+
 ### tempfile (Rust crate, dev)
 
-- Version: `=3.19.1`
+- Version: `=3.27.0`
 - Upstream: https://github.com/Stebalien/tempfile
 - License: MIT OR Apache-2.0
 - Purpose: isolated filesystem databases for SQLite migration, WAL and backup integration tests
-- Distribution: development/test-only dependency; source from crates.io, locked in `Cargo.lock`; not shipped
-- Rationale: race-safe temporary files and directories with automatic cleanup
+- Distribution: direct development/test dependency and transitive runtime support for `opencc-rs`, which materializes its pinned embedded conversion config/data in a private temporary directory while constructing a converter; source from crates.io and locked in `Cargo.lock`
+- Rationale: race-safe temporary files and directories with automatic cleanup; upgraded from 3.19.1 because the adopted `opencc-rs 0.5.2` requires 3.27.0 or newer
 - Alternatives considered: manually named files under `/tmp`; only in-memory SQLite tests (cannot exercise WAL/backup reopen behavior)
 
 ### ashpd (Rust crate)
@@ -396,7 +533,7 @@ Dictionary and model datasets are recorded in resource manifests under
 `resources/manifests/`, each carrying its own license, attribution and SHA-256;
 those facts are not duplicated here.
 
-### Japanese→Chinese dictionary: Chinese Wiktionary (Phase 1A audited candidate)
+### Japanese→Chinese dictionary: Chinese Wiktionary
 
 - Manifest: `resources/manifests/dict-ja-zh-wiktionary.json`
 - Source: Chinese Wiktionary (`zh.wiktionary.org`), machine-readable extraction via
@@ -406,14 +543,15 @@ those facts are not duplicated here.
 - Attribution: link/URL to the contributed Wiktionary page (its history lists
   authors); cite kaikki.org / Ylonen 2022 for the extraction. License texts are
   bundled with the dataset, not stored in this ledger
-- Status: passed the Phase 1A license/quality Go/No-Go as a conditional GO
-  (`docs/dictionary-spike.md`); productization (importer/index) is Phase 5
+- Status: the Phase 5 direct JSONL adapter, OpenCC transform and production
+  quality gate passed; the selected reuse route is CC BY-SA 4.0 and its license
+  text is stored at `resources/licenses/CC-BY-SA-4.0.txt`. See
+  `docs/wiktionary-transform.md`
 
-## Anticipated (not yet adopted)
+### Japanese analyzer dictionary: Vibrato IPADIC
 
-Record the exact version, upstream, license, purpose and alternatives here when
-each is actually added as a dependency.
-
-- **OpenCC** (Apache-2.0): Simplified/Traditional Chinese normalization of the
-  Wiktionary glosses (they are Traditional-heavy and script-mixed). To be adopted
-  as a direct dependency when the Phase 5 dictionary importer is built.
+- Manifest: `resources/manifests/analyzer-vibrato-ipadic.json`
+- Source: Vibrato upstream v0.5.0 precompiled MeCab IPADIC 2.7.0 resource
+- License: NAIST-2003 with the upstream modification notice
+- Status: selected by the Phase 5 protocol v2 analyzer Spike; separately
+  installed and checksum-verified, not committed or embedded

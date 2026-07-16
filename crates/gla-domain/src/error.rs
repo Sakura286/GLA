@@ -18,6 +18,14 @@ pub enum DomainError {
     InvalidUtf8Boundary,
     #[error("text range is outside the source text")]
     TextRangeOutOfBounds,
+    #[error("token surface does not match its source text range")]
+    TextRangeSurfaceMismatch,
+    #[error("token ordinal does not match its sequence position")]
+    InvalidTokenOrdinal,
+    #[error("token ranges overlap")]
+    OverlappingTokenRanges,
+    #[error("tokens in one sequence must belong to the same analysis run")]
+    MixedAnalysisRuns,
     #[error("reported usage must not have an estimator version")]
     ReportedUsageHasEstimator,
     #[error("estimated usage requires an estimator version")]

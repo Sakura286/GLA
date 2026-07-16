@@ -34,6 +34,7 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
             "cards",
             "dictionaries",
             "dictionary_entries",
+            "dictionary_versions",
             "examples",
             "game_profiles",
             "games",
@@ -58,8 +59,78 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
             "trg_ai_usage_no_update",
             "trg_review_logs_no_delete",
             "trg_review_logs_no_update",
+            "trg_tokens_no_overlap_insert",
+            "trg_tokens_no_overlap_update",
             "trg_utterances_immutable_original",
         ]
+    );
+}
+
+#[test]
+fn phase5_schema_enforces_token_order_override_and_resource_states() {
+    let (_directory, connection) = migrated_database();
+    let now = "2026-07-15T00:00:00.000Z";
+    seed_append_only_graph(&connection);
+    connection
+        .execute(
+            "INSERT INTO analysis_runs(id,revision_id,engine_name,model_version,config_hash,created_at,resource_revision)
+             VALUES (?1,?2,'engine','resource','config',?3,'resource')",
+            [
+                "20000000-0000-4000-8000-000000000001",
+                "10000000-0000-4000-8000-000000000004",
+                now,
+            ],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO tokens(id,analysis_run_id,surface,lemma,reading_katakana,reading_hiragana,
+             part_of_speech,conjugation,source_range_start,source_range_end,furigana_segments,ordinal,alignment_uncertain)
+             VALUES (?1,?2,'日','日',NULL,NULL,'[]',NULL,0,3,'[]',0,0)",
+            [
+                "20000000-0000-4000-8000-000000000002",
+                "20000000-0000-4000-8000-000000000001",
+            ],
+        )
+        .unwrap();
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO tokens(id,analysis_run_id,surface,lemma,reading_katakana,reading_hiragana,
+                 part_of_speech,conjugation,source_range_start,source_range_end,furigana_segments,ordinal,alignment_uncertain)
+                 VALUES (?1,?2,'本','本',NULL,NULL,'[]',NULL,2,6,'[]',1,0)",
+                [
+                    "20000000-0000-4000-8000-000000000003",
+                    "20000000-0000-4000-8000-000000000001",
+                ],
+            )
+            .is_err()
+    );
+
+    connection
+        .execute(
+            "INSERT INTO user_reading_overrides(id,surface,lemma,reading,active,created_at)
+             VALUES (?1,'今日',NULL,'きょう',1,?2)",
+            ["20000000-0000-4000-8000-000000000004", now],
+        )
+        .unwrap();
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO user_reading_overrides(id,surface,lemma,reading,active,created_at)
+                 VALUES (?1,'今日',NULL,'こんにち',1,?2)",
+                ["20000000-0000-4000-8000-000000000005", now],
+            )
+            .is_err()
+    );
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO resource_packages(id,kind,version,source_url,license_id,checksum,installed,created_at,state)
+                 VALUES (?1,'dict','v1','https://example.test','MIT','abc',0,?2,'partial')",
+                ["20000000-0000-4000-8000-000000000006", now],
+            )
+            .is_err()
     );
 }
 

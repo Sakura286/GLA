@@ -2,8 +2,9 @@ use gla_domain::{
     AiProvider, AiProviderId, AiRequest, AiRequestId, AnalysisRun, AnalysisRunId, CaptureSession,
     CaptureSessionId, Dictionary, DictionaryEntry, DictionaryEntryId, DictionaryId, Example,
     ExampleId, Game, GameId, GameProfile, GameProfileId, LexemeNoteId, MediaAsset, MediaAssetId,
-    NormalizedRegion, ResourcePackage, ResourcePackageId, ReviewState, ReviewStateId, Timestamp,
-    UserReadingOverride, UserReadingOverrideId, UtteranceId, UtteranceRevisionId,
+    NormalizedRegion, ResourcePackage, ResourcePackageId, ResourceState, ReviewState,
+    ReviewStateId, Timestamp, UserReadingOverride, UserReadingOverrideId, UtteranceId,
+    UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
     SqliteAiProviderRepository, SqliteAiRequestRepository, SqliteAnalysisRepository,
@@ -234,13 +235,14 @@ fn media_resource_and_reading_override_repositories_round_trip() {
         "https://example.test".into(),
         "Apache-2.0".into(),
         "hash".into(),
-        true,
+        ResourceState::Active,
         now,
     )
     .unwrap();
     let reading = UserReadingOverride::new(
         UserReadingOverrideId::new(),
         "今日".into(),
+        Some("今日".into()),
         "きょう".into(),
         now,
     )
@@ -261,5 +263,63 @@ fn media_resource_and_reading_override_repositories_round_trip() {
     assert_eq!(
         SqliteReadingOverrideRepository::get_by_id(&connection, reading.id()).unwrap(),
         Some(reading)
+    );
+}
+
+#[test]
+fn reading_override_replace_remove_and_reload_use_one_active_key() {
+    let (_directory, mut connection) = database();
+    let now = Timestamp::now();
+    let first = UserReadingOverride::new(
+        UserReadingOverrideId::new(),
+        "今日".into(),
+        None,
+        "きょう".into(),
+        now,
+    )
+    .unwrap();
+    let replacement = UserReadingOverride::new(
+        UserReadingOverrideId::new(),
+        "今日".into(),
+        None,
+        "こんにち".into(),
+        now,
+    )
+    .unwrap();
+    let lemma_specific = UserReadingOverride::new(
+        UserReadingOverrideId::new(),
+        "今日".into(),
+        Some("今日".into()),
+        "きょう".into(),
+        now,
+    )
+    .unwrap();
+
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    SqliteReadingOverrideRepository::replace(&transaction, &first).unwrap();
+    SqliteReadingOverrideRepository::replace(&transaction, &replacement).unwrap();
+    SqliteReadingOverrideRepository::replace(&transaction, &lemma_specific).unwrap();
+    transaction.commit().unwrap();
+
+    assert_eq!(
+        SqliteReadingOverrideRepository::get_active(&connection, "今日", None).unwrap(),
+        Some(replacement.clone())
+    );
+    assert_eq!(
+        SqliteReadingOverrideRepository::list_active(&connection).unwrap(),
+        vec![replacement.clone(), lemma_specific]
+    );
+
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    assert!(SqliteReadingOverrideRepository::remove_active(&transaction, "今日", None).unwrap());
+    transaction.commit().unwrap();
+    assert_eq!(
+        SqliteReadingOverrideRepository::get_active(&connection, "今日", None).unwrap(),
+        None
+    );
+    assert!(
+        SqliteReadingOverrideRepository::get_by_id(&connection, first.id())
+            .unwrap()
+            .is_some()
     );
 }

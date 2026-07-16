@@ -66,5 +66,100 @@ fn phase4_migration_adds_ocr_provenance_without_changing_original_text() {
             "created_at",
         ]
     );
-    assert_eq!(LATEST_SCHEMA_VERSION, 2);
+    assert_eq!(LATEST_SCHEMA_VERSION, 3);
+}
+
+#[test]
+fn phase5_migration_preserves_phase4_rows_and_normalizes_new_state() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("phase4-to-phase5.db");
+    let mut connection = open_connection(&path).unwrap();
+    connection
+        .execute_batch(include_str!("../src/sql/migration_v1.sql"))
+        .unwrap();
+    connection
+        .execute_batch(include_str!("../src/sql/migration_v2.sql"))
+        .unwrap();
+    connection
+        .execute_batch(
+            "CREATE TABLE schema_migrations (
+                 version INTEGER PRIMARY KEY,
+                 description TEXT NOT NULL,
+                 applied_at TEXT NOT NULL
+             );
+             INSERT INTO schema_migrations VALUES
+                 (1, 'initial domain schema', '2026-07-15T00:00:00.000Z'),
+                 (2, 'reader OCR provenance and history index', '2026-07-15T00:00:01.000Z');
+             INSERT INTO games VALUES
+                 ('10000000-0000-4000-8000-000000000001','game',NULL,'2026-07-15T00:00:00.000Z');
+             INSERT INTO capture_sessions VALUES
+                 ('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','2026-07-15T00:00:00.000Z',NULL);
+             INSERT INTO utterances VALUES
+                 ('10000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','日本',NULL,'2026-07-15T00:00:00.000Z');
+             INSERT INTO utterance_revisions VALUES
+                 ('10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000003',0,'日本','initial_ocr','2026-07-15T00:00:00.000Z');
+             INSERT INTO analysis_runs VALUES
+                 ('10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000004','engine','resource-v1','config','2026-07-15T00:00:00.000Z');
+             INSERT INTO tokens VALUES
+                 ('10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005','日','日',NULL,NULL,'[]',NULL,0,3,'[]'),
+                 ('10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000005','本','本',NULL,NULL,'[]',NULL,3,6,'[]');
+             INSERT INTO dictionaries VALUES
+                 ('10000000-0000-4000-8000-000000000008','dict','v1','https://example.test','ja','[\"zh\"]','MIT','credit','json','abc',1,5,'2026-07-15T00:00:00.000Z');
+             INSERT INTO dictionary_entries VALUES
+                 ('10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000008','entry','[\"日本\"]','[]','[\"Japan\"]',NULL);
+             INSERT INTO resource_packages VALUES
+                 ('10000000-0000-4000-8000-000000000010','analyzer','v1','https://example.test','MIT','abc',1,'2026-07-15T00:00:00.000Z');
+             INSERT INTO user_reading_overrides VALUES
+                 ('10000000-0000-4000-8000-000000000011','今日','きょう','2026-07-15T00:00:00.000Z'),
+                 ('10000000-0000-4000-8000-000000000012','今日','こんにち','2026-07-15T00:00:01.000Z');",
+        )
+        .unwrap();
+
+    run_migrations(&mut connection).unwrap();
+
+    let analysis: (String, String) = connection
+        .query_row(
+            "SELECT resource_revision, config_hash FROM analysis_runs",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(analysis, ("resource-v1".into(), "config".into()));
+    let tokens: Vec<(i64, i64)> = connection
+        .prepare("SELECT ordinal, alignment_uncertain FROM tokens ORDER BY ordinal")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(tokens, vec![(0, 0), (1, 0)]);
+    let dictionary_version: (String, String) = connection
+        .query_row(
+            "SELECT version, state FROM dictionary_versions",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(dictionary_version, ("v1".into(), "active".into()));
+    let entry_count: i64 = connection
+        .query_row("SELECT COUNT(*) FROM dictionary_entries", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(entry_count, 1);
+    let resource_state: String = connection
+        .query_row("SELECT state FROM resource_packages", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(resource_state, "installed");
+    let overrides: Vec<(String, i64)> = connection
+        .prepare("SELECT reading, active FROM user_reading_overrides ORDER BY created_at")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        overrides,
+        vec![("きょう".into(), 0), ("こんにち".into(), 1)]
+    );
 }

@@ -135,15 +135,15 @@ impl SqliteCaptureSessionRepository {
 pub struct SqliteAnalysisRepository;
 impl SqliteAnalysisRepository {
     pub fn create(transaction: &Transaction<'_>, entity: &AnalysisRun) -> Result<(), StorageError> {
-        transaction.execute("INSERT INTO analysis_runs(id,revision_id,engine_name,model_version,config_hash,created_at) VALUES (?1,?2,?3,?4,?5,?6)",
-            params![entity.id().to_string(), entity.revision_id().to_string(), entity.engine_name(), entity.model_version(), entity.config_hash(), entity.created_at().to_storage_string()])?;
+        transaction.execute("INSERT INTO analysis_runs(id,revision_id,engine_name,model_version,config_hash,created_at,resource_revision) VALUES (?1,?2,?3,?4,?5,?6,?4)",
+            params![entity.id().to_string(), entity.revision_id().to_string(), entity.engine_name(), entity.resource_revision(), entity.config_hash(), entity.created_at().to_storage_string()])?;
         Ok(())
     }
     pub fn get_by_id(
         connection: &Connection,
         id: gla_domain::AnalysisRunId,
     ) -> Result<Option<AnalysisRun>, StorageError> {
-        let row = connection.query_row("SELECT revision_id,engine_name,model_version,config_hash,created_at FROM analysis_runs WHERE id=?1", [id.to_string()],
+        let row = connection.query_row("SELECT revision_id,engine_name,resource_revision,config_hash,created_at FROM analysis_runs WHERE id=?1", [id.to_string()],
             |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, String>(3)?, row.get::<_, String>(4)?))).optional()?;
         row.map(|row| {
             AnalysisRun::new(
@@ -273,16 +273,16 @@ impl SqliteResourceRepository {
         transaction: &Transaction<'_>,
         entity: &ResourcePackage,
     ) -> Result<(), StorageError> {
-        transaction.execute("INSERT INTO resource_packages(id,kind,version,source_url,license_id,checksum,installed,created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
-            params![entity.id().to_string(), entity.kind(), entity.version(), entity.source_url(), entity.license_id(), entity.checksum(), if entity.installed() { 1 } else { 0 }, entity.created_at().to_storage_string()])?;
+        transaction.execute("INSERT INTO resource_packages(id,kind,version,source_url,license_id,checksum,installed,created_at,state) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+            params![entity.id().to_string(), entity.kind(), entity.version(), entity.source_url(), entity.license_id(), entity.checksum(), if entity.state().is_queryable() { 1 } else { 0 }, entity.created_at().to_storage_string(), entity.state().as_str()])?;
         Ok(())
     }
     pub fn get_by_id(
         connection: &Connection,
         id: gla_domain::ResourcePackageId,
     ) -> Result<Option<ResourcePackage>, StorageError> {
-        let row = connection.query_row("SELECT kind,version,source_url,license_id,checksum,installed,created_at FROM resource_packages WHERE id=?1", [id.to_string()],
-            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, String>(3)?, row.get::<_, String>(4)?, row.get::<_, i64>(5)?, row.get::<_, String>(6)?))).optional()?;
+        let row = connection.query_row("SELECT kind,version,source_url,license_id,checksum,state,created_at FROM resource_packages WHERE id=?1", [id.to_string()],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, String>(3)?, row.get::<_, String>(4)?, row.get::<_, String>(5)?, row.get::<_, String>(6)?))).optional()?;
         row.map(|row| {
             ResourcePackage::new(
                 id,
@@ -291,7 +291,12 @@ impl SqliteResourceRepository {
                 row.2,
                 row.3,
                 row.4,
-                row.5 == 1,
+                gla_domain::ResourceState::from_storage(&row.5).ok_or(
+                    StorageError::InvalidStoredValue {
+                        field: "resource_packages.state",
+                        value: row.5.clone(),
+                    },
+                )?,
                 parse_timestamp(&row.6, "resource_packages.created_at")?,
             )
             .map_err(Into::into)
@@ -306,8 +311,8 @@ impl SqliteReadingOverrideRepository {
         transaction: &Transaction<'_>,
         entity: &UserReadingOverride,
     ) -> Result<(), StorageError> {
-        transaction.execute("INSERT INTO user_reading_overrides(id,surface,reading,created_at) VALUES (?1,?2,?3,?4)",
-            params![entity.id().to_string(), entity.surface(), entity.reading(), entity.created_at().to_storage_string()])?;
+        transaction.execute("INSERT INTO user_reading_overrides(id,surface,lemma,reading,active,created_at) VALUES (?1,?2,?3,?4,1,?5)",
+            params![entity.id().to_string(), entity.surface(), entity.lemma(), entity.reading(), entity.created_at().to_storage_string()])?;
         Ok(())
     }
     pub fn get_by_id(
@@ -316,13 +321,14 @@ impl SqliteReadingOverrideRepository {
     ) -> Result<Option<UserReadingOverride>, StorageError> {
         let row = connection
             .query_row(
-                "SELECT surface,reading,created_at FROM user_reading_overrides WHERE id=?1",
+                "SELECT surface,lemma,reading,created_at FROM user_reading_overrides WHERE id=?1",
                 [id.to_string()],
                 |row| {
                     Ok((
                         row.get::<_, String>(0)?,
-                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(1)?,
                         row.get::<_, String>(2)?,
+                        row.get::<_, String>(3)?,
                     ))
                 },
             )
@@ -332,12 +338,101 @@ impl SqliteReadingOverrideRepository {
                 id,
                 row.0,
                 row.1,
-                parse_timestamp(&row.2, "user_reading_overrides.created_at")?,
+                row.2,
+                parse_timestamp(&row.3, "user_reading_overrides.created_at")?,
             )
             .map_err(Into::into)
         })
         .transpose()
     }
+
+    pub fn replace(
+        transaction: &Transaction<'_>,
+        entity: &UserReadingOverride,
+    ) -> Result<(), StorageError> {
+        transaction.execute(
+            "UPDATE user_reading_overrides
+             SET active=0
+             WHERE surface=?1 AND COALESCE(lemma, '')=COALESCE(?2, '') AND active=1",
+            params![entity.surface(), entity.lemma()],
+        )?;
+        Self::create(transaction, entity)
+    }
+
+    pub fn remove_active(
+        transaction: &Transaction<'_>,
+        surface: &str,
+        lemma: Option<&str>,
+    ) -> Result<bool, StorageError> {
+        let changed = transaction.execute(
+            "UPDATE user_reading_overrides
+             SET active=0
+             WHERE surface=?1 AND COALESCE(lemma, '')=COALESCE(?2, '') AND active=1",
+            params![surface, lemma],
+        )?;
+        Ok(changed == 1)
+    }
+
+    pub fn get_active(
+        connection: &Connection,
+        surface: &str,
+        lemma: Option<&str>,
+    ) -> Result<Option<UserReadingOverride>, StorageError> {
+        let row = connection
+            .query_row(
+                "SELECT id,surface,lemma,reading,created_at
+                 FROM user_reading_overrides
+                 WHERE surface=?1 AND COALESCE(lemma, '')=COALESCE(?2, '') AND active=1",
+                params![surface, lemma],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, String>(4)?,
+                    ))
+                },
+            )
+            .optional()?;
+        row.map(reading_override_from_row).transpose()
+    }
+
+    pub fn list_active(connection: &Connection) -> Result<Vec<UserReadingOverride>, StorageError> {
+        let mut statement = connection.prepare(
+            "SELECT id,surface,lemma,reading,created_at
+             FROM user_reading_overrides
+             WHERE active=1
+             ORDER BY surface, COALESCE(lemma, ''), created_at, id",
+        )?;
+        let rows = statement.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<String>>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+            ))
+        })?;
+        rows.map(|row| reading_override_from_row(row?)).collect()
+    }
+}
+
+fn reading_override_from_row(
+    row: (String, String, Option<String>, String, String),
+) -> Result<UserReadingOverride, StorageError> {
+    UserReadingOverride::new(
+        parse_id(
+            &row.0,
+            "user_reading_overrides.id",
+            gla_domain::UserReadingOverrideId::from_uuid,
+        )?,
+        row.1,
+        row.2,
+        row.3,
+        parse_timestamp(&row.4, "user_reading_overrides.created_at")?,
+    )
+    .map_err(Into::into)
 }
 pub struct SqliteAiProviderRepository;
 impl SqliteAiProviderRepository {

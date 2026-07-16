@@ -3,7 +3,7 @@
   "id": "dict-ja-zh-wiktionary",
   "kind": "dictionary",
   "title": "Chinese Wiktionary (Japanese entries) — JA→ZH",
-  "status": "phase-1a-audited-candidate",
+  "status": "phase-5-production-input-verified",
   "source_language": "ja",
   "target_languages": ["zh"],
   "version": "zhwiktionary@2026-07-06",
@@ -14,12 +14,15 @@
     "tool_license": "MIT",
     "distributor": "kaikki.org",
     "wiktionary_dump_date": "2026-07-06",
-    "extraction_date": "2026-07-11"
+    "extraction_date": "2026-07-15",
+    "wiktextract_commit": "e62056b1f7954ce7b17730606bfa7707b63af3cd",
+    "wikitextprocessor_commit": "e7887d54f58ea8a33318dbecb8317bba5e62b933"
   },
   "license": "CC-BY-SA-4.0 OR GFDL-1.3-or-later",
   "license_note": "Wikimedia text is dual-licensed; reusers may comply with either. Derivatives must be CC BY-SA 4.0-or-later and mark modifications.",
   "attribution": "Credit Wiktionary authors via link/URL to the contributed page (its history lists contributors) or an equivalent stable copy; cite kaikki.org / Ylonen 2022 (wiktextract) for the machine-readable extraction.",
-  "license_files": ["LICENSE-CC-BY-SA-4.0", "LICENSE-GFDL"],
+  "selected_reuse_route": "CC-BY-SA-4.0",
+  "license_files": ["resources/licenses/CC-BY-SA-4.0.txt"],
   "files": [
     {
       "name": "kaikki.org-dictionary-japanese-simplified-header.jsonl",
@@ -33,14 +36,20 @@
       "name": "kaikki.org-dictionary-japanese-traditional-header.jsonl",
       "language_header": "日語",
       "url": "https://kaikki.org/zhwiktionary/%E6%97%A5%E8%AA%9E/kaikki.org-dictionary-%E6%97%A5%E8%AA%9E.jsonl",
-      "sha256": "cb62583370105d8b6a82674b93498c61a6cd44d2a472a7f0e40322d093d386c8",
-      "bytes": 88835048,
+      "sha256": "fcf1afdad550ed7280d8c5f0233e6b185c573e58136dc9597830f14d8b683a60",
+      "bytes": 88835057,
       "entries": 57101
     }
   ],
   "stats": {
     "merged_unique_headwords": 126967,
     "note": "Both language-header buckets must be ingested and merged/deduped; their headword sets are largely disjoint."
+  },
+  "combined_source_checksum": "e4399ccbf35bfbc782adc6b87c4f111a19520132e50c2ee9fabffbdf0e3a4e9a",
+  "transform": {
+    "id": "wiktionary-transform-v1+opencc-t2s-gla-cleanup-v1",
+    "config_sha256": "228508db8fe2fcca8fd0fa05fb512caa7dfd225a0f7256b983ec8fe708f17676",
+    "modified": true
   },
   "runtime_requirements": {
     "normalization_pipeline_required": true,

@@ -1,12 +1,13 @@
 use gla_domain::{
-    AiProviderId, AiRequestId, AiUsage, AiUsageId, AnalysisRunId, CaptureSessionId, CardId,
-    CardType, GameId, LexemeNoteId, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, TextRange,
-    Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevisionId,
+    AiProviderId, AiRequestId, AiUsage, AiUsageId, AnalysisRun, AnalysisRunId, CaptureSessionId,
+    CardId, CardType, GameId, LexemeNoteId, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating,
+    TextRange, Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
-    SqliteAiRepository, SqliteCardRepository, SqliteLexemeRepository, SqliteReviewRepository,
-    SqliteTokenRepository, SqliteUtteranceRepository, StorageError, TokenTotals,
-    begin_write_transaction, open_connection, run_migrations,
+    SqliteAiRepository, SqliteCardRepository, SqliteCompleteAnalysisRepository,
+    SqliteLexemeRepository, SqliteReviewRepository, SqliteTokenRepository,
+    SqliteUtteranceRepository, StorageError, TokenTotals, begin_write_transaction, open_connection,
+    run_migrations,
 };
 use rusqlite::Connection;
 
@@ -59,6 +60,40 @@ fn creating_an_utterance_also_creates_revision_zero() {
     assert_eq!(revision.revision_number(), 0);
     assert_eq!(revision.corrected_text(), "原文");
     assert_eq!(revision.reason(), "initial_ocr");
+}
+
+#[test]
+fn current_revision_returns_the_latest_correction() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        "原文".into(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+    let correction = SqliteUtteranceRepository::append_revision(
+        &mut connection,
+        utterance.id(),
+        "修正文".into(),
+        "user_correction".into(),
+        Timestamp::now(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        SqliteUtteranceRepository::current_revision(&connection, utterance.id()).unwrap(),
+        Some(correction)
+    );
+    assert_eq!(
+        SqliteUtteranceRepository::current_revision(&connection, UtteranceId::new()).unwrap(),
+        None
+    );
 }
 
 #[test]
@@ -206,13 +241,16 @@ fn token_repository_validates_range_against_its_revision_text() {
         .unwrap();
     connection
         .execute(
-            "INSERT INTO analysis_runs VALUES (?1,?2,'engine','model','hash',?3)",
+            "INSERT INTO analysis_runs(
+                 id,revision_id,engine_name,model_version,config_hash,created_at,resource_revision
+             ) VALUES (?1,?2,'engine','model','hash',?3,'model')",
             [analysis_id.to_string(), revision_id.to_string(), now],
         )
         .unwrap();
     let token = Token::new(
         TokenId::new(),
         analysis_id,
+        0,
         "日".into(),
         "日".into(),
         None,
@@ -221,6 +259,7 @@ fn token_repository_validates_range_against_its_revision_text() {
         None,
         TextRange::new(1, 3).unwrap(),
         vec![],
+        false,
     )
     .unwrap();
     let transaction = begin_write_transaction(&mut connection).unwrap();
@@ -228,6 +267,115 @@ fn token_repository_validates_range_against_its_revision_text() {
         SqliteTokenRepository::create(&transaction, &token),
         Err(StorageError::Domain(_))
     ));
+}
+
+#[test]
+fn complete_analysis_is_all_or_nothing() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        "日本".into(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let revision = SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+
+    let analysis = AnalysisRun::new(
+        AnalysisRunId::new(),
+        revision.id(),
+        "vibrato-0.5.2".into(),
+        "sha256-resource".into(),
+        "config-v1".into(),
+        Timestamp::now(),
+    )
+    .unwrap();
+    let first = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        0,
+        "日".into(),
+        "日".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(0, 3).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    let invalid = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        1,
+        "日".into(),
+        "日".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(3, 6).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    assert!(
+        SqliteCompleteAnalysisRepository::record(&mut connection, &analysis, &[first, invalid])
+            .is_err()
+    );
+    let counts: (i64, i64) = connection
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM analysis_runs), (SELECT COUNT(*) FROM tokens)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(counts, (0, 0));
+
+    let second = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        1,
+        "本".into(),
+        "本".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(3, 6).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    let first = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        0,
+        "日".into(),
+        "日".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(0, 3).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    SqliteCompleteAnalysisRepository::record(&mut connection, &analysis, &[first, second]).unwrap();
+    let counts: (i64, i64) = connection
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM analysis_runs), (SELECT COUNT(*) FROM tokens)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(counts, (1, 2));
 }
 
 #[test]

@@ -5,7 +5,9 @@ members = [
     "crates/gla-capture-linux",
     "crates/gla-application",
     "crates/gla-domain",
+    "crates/gla-dictionary",
     "crates/gla-ffi",
+    "crates/gla-japanese",
     "crates/gla-ocr",
     "crates/gla-storage-sqlite",
 ]

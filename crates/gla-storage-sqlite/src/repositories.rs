@@ -1,7 +1,8 @@
 use gla_domain::{
-    AiProviderId, AiUsage, CaptureSessionId, Card, CardId, CardType, LexemeNote, LexemeNoteId,
-    LexemeSense, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, Timestamp, Token,
-    UsageSource, Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId,
+    AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType, LexemeNote,
+    LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, Timestamp,
+    Token, UsageSource, Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId,
+    validate_token_sequence,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
@@ -85,6 +86,49 @@ impl SqliteUtteranceRepository {
         Self::insert_revision(&transaction, &revision)?;
         transaction.commit()?;
         Ok(revision)
+    }
+
+    pub fn current_revision(
+        connection: &Connection,
+        utterance_id: UtteranceId,
+    ) -> Result<Option<UtteranceRevision>, StorageError> {
+        let row = connection
+            .query_row(
+                "SELECT id,revision_number,corrected_text,reason,created_at
+                 FROM utterance_revisions
+                 WHERE utterance_id=?1
+                 ORDER BY revision_number DESC
+                 LIMIT 1",
+                [utterance_id.to_string()],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, i64>(1)?,
+                        row.get::<_, String>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, String>(4)?,
+                    ))
+                },
+            )
+            .optional()?;
+        row.map(|row| {
+            UtteranceRevision::new(
+                parse_id(
+                    &row.0,
+                    "utterance_revisions.id",
+                    UtteranceRevisionId::from_uuid,
+                )?,
+                utterance_id,
+                row.1
+                    .try_into()
+                    .map_err(|_| StorageError::NumericOutOfRange)?,
+                row.2,
+                row.3,
+                parse_timestamp(&row.4, "utterance_revisions.created_at")?,
+            )
+            .map_err(Into::into)
+        })
+        .transpose()
     }
 }
 
@@ -173,14 +217,40 @@ impl SqliteTokenRepository {
         )?;
         token.validate_against(&text)?;
         transaction.execute(
-            "INSERT INTO tokens(id,analysis_run_id,surface,lemma,reading_katakana,reading_hiragana,part_of_speech,conjugation,source_range_start,source_range_end,furigana_segments)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+            "INSERT INTO tokens(id,analysis_run_id,surface,lemma,reading_katakana,reading_hiragana,part_of_speech,conjugation,source_range_start,source_range_end,furigana_segments,ordinal,alignment_uncertain)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
             params![token.id().to_string(), token.analysis_run_id().to_string(), token.surface(), token.lemma(),
                 token.reading_katakana(), token.reading_hiragana(), serde_json::to_string(token.part_of_speech())?,
                 token.conjugation(), i64::try_from(token.source_range().start()).map_err(|_| StorageError::NumericOutOfRange)?,
                 i64::try_from(token.source_range().end()).map_err(|_| StorageError::NumericOutOfRange)?,
-                serde_json::to_string(token.furigana_segments())?],
+                serde_json::to_string(token.furigana_segments())?,
+                i64::try_from(token.ordinal()).map_err(|_| StorageError::NumericOutOfRange)?,
+                if token.alignment_uncertain() { 1 } else { 0 }],
         )?;
+        Ok(())
+    }
+}
+
+pub struct SqliteCompleteAnalysisRepository;
+
+impl SqliteCompleteAnalysisRepository {
+    pub fn record(
+        connection: &mut Connection,
+        analysis: &AnalysisRun,
+        tokens: &[Token],
+    ) -> Result<(), StorageError> {
+        let text: String = connection.query_row(
+            "SELECT corrected_text FROM utterance_revisions WHERE id=?1",
+            [analysis.revision_id().to_string()],
+            |row| row.get(0),
+        )?;
+        validate_token_sequence(&text, tokens)?;
+        let transaction = begin_write_transaction(connection)?;
+        crate::SqliteAnalysisRepository::create(&transaction, analysis)?;
+        for token in tokens {
+            SqliteTokenRepository::create(&transaction, token)?;
+        }
+        transaction.commit()?;
         Ok(())
     }
 }
