@@ -1,0 +1,154 @@
+use gla_storage_sqlite::{open_connection, run_migrations};
+use rusqlite::Connection;
+
+fn migrated_database() -> (tempfile::TempDir, Connection) {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("schema.db");
+    let mut connection = open_connection(&path).unwrap();
+    run_migrations(&mut connection).unwrap();
+    (directory, connection)
+}
+
+fn names(connection: &Connection, kind: &str) -> Vec<String> {
+    connection
+        .prepare("SELECT name FROM sqlite_master WHERE type=?1 AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        .unwrap()
+        .query_map([kind], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+#[test]
+fn migration_v1_creates_exactly_the_planned_tables_and_triggers() {
+    let (_directory, connection) = migrated_database();
+    assert_eq!(
+        names(&connection, "table"),
+        vec![
+            "ai_cache",
+            "ai_providers",
+            "ai_requests",
+            "ai_usage_ledger",
+            "analysis_runs",
+            "capture_sessions",
+            "cards",
+            "dictionaries",
+            "dictionary_entries",
+            "examples",
+            "game_profiles",
+            "games",
+            "lexeme_notes",
+            "lexeme_senses",
+            "media_assets",
+            "resource_packages",
+            "review_logs",
+            "review_states",
+            "schema_migrations",
+            "tokens",
+            "user_reading_overrides",
+            "utterance_revisions",
+            "utterances",
+        ]
+    );
+    assert_eq!(
+        names(&connection, "trigger"),
+        vec![
+            "trg_ai_usage_no_delete",
+            "trg_ai_usage_no_update",
+            "trg_review_logs_no_delete",
+            "trg_review_logs_no_update",
+            "trg_utterances_immutable_original",
+        ]
+    );
+}
+
+#[test]
+fn schema_enforces_shapes_ranges_and_identity_uniqueness() {
+    let (_directory, connection) = migrated_database();
+    let now = "2026-07-15T00:00:00.000Z";
+    connection
+        .execute(
+            "INSERT INTO games(id,title,platform_identifier,created_at) VALUES (?1,'game',NULL,?2)",
+            ["00000000-0000-4000-8000-000000000001", now],
+        )
+        .unwrap();
+
+    assert!(connection.execute(
+        "INSERT INTO game_profiles(id,game_id,name,region_x,region_y,region_width,region_height,created_at)
+         VALUES (?1,?2,'bad',0.8,0.1,0.3,0.2,?3)",
+        ["00000000-0000-4000-8000-000000000002", "00000000-0000-4000-8000-000000000001", now],
+    ).is_err());
+
+    assert!(connection.execute(
+        "INSERT INTO dictionaries(id,title,revision,source_url,source_language,target_languages,
+         license_id,attribution,format,checksum,enabled,priority,created_at)
+         VALUES (?1,'d','1','https://example.test','ja','{}','MIT','','json','abc',2,0,?2)",
+        ["00000000-0000-4000-8000-000000000003", now],
+    ).is_err());
+
+    connection
+        .execute(
+            "INSERT INTO lexeme_notes(id,lemma,reading,created_at) VALUES (?1,'猫','',?2)",
+            ["00000000-0000-4000-8000-000000000004", now],
+        )
+        .unwrap();
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO lexeme_notes(id,lemma,reading,created_at) VALUES (?1,'猫','',?2)",
+                ["00000000-0000-4000-8000-000000000005", now],
+            )
+            .is_err()
+    );
+}
+
+fn seed_append_only_graph(connection: &Connection) {
+    connection.execute_batch(
+        "INSERT INTO games VALUES ('10000000-0000-4000-8000-000000000001','game',NULL,'2026-07-15T00:00:00.000Z');
+         INSERT INTO capture_sessions VALUES ('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','2026-07-15T00:00:00.000Z',NULL);
+         INSERT INTO utterances VALUES ('10000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','原文',NULL,'2026-07-15T00:00:00.000Z');
+         INSERT INTO utterance_revisions VALUES ('10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000003',0,'原文','initial_ocr','2026-07-15T00:00:00.000Z');
+         INSERT INTO lexeme_notes VALUES ('10000000-0000-4000-8000-000000000005','猫','ねこ','2026-07-15T00:00:00.000Z');
+         INSERT INTO lexeme_senses VALUES ('10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005','',NULL,'cat','2026-07-15T00:00:00.000Z');
+         INSERT INTO cards VALUES ('10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000006','recognition','cat',NULL,'2026-07-15T00:00:00.000Z',NULL);
+         INSERT INTO review_logs VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000007','good','2026-07-15T00:00:00.000Z',0,1,1.0,1.0);
+         INSERT INTO ai_providers VALUES ('10000000-0000-4000-8000-000000000009','provider','https://example.test','model','2026-07-15T00:00:00.000Z');
+         INSERT INTO ai_requests VALUES ('10000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000004','zh-CN','p1','s1','2026-07-15T00:00:00.000Z');
+         INSERT INTO ai_usage_ledger VALUES ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000009','model',1,10,5,'reported',NULL,'2026-07-15T00:00:00.000Z');"
+    ).unwrap();
+}
+
+#[test]
+fn immutable_and_append_only_rows_are_protected_by_triggers_and_restrict_fks() {
+    let (_directory, connection) = migrated_database();
+    seed_append_only_graph(&connection);
+
+    assert!(
+        connection
+            .execute("UPDATE utterances SET original_text='changed'", [])
+            .is_err()
+    );
+    assert!(
+        connection
+            .execute("UPDATE review_logs SET rating='easy'", [])
+            .is_err()
+    );
+    assert!(connection.execute("DELETE FROM review_logs", []).is_err());
+    assert!(
+        connection
+            .execute("UPDATE ai_usage_ledger SET input_tokens=99", [])
+            .is_err()
+    );
+    assert!(
+        connection
+            .execute("DELETE FROM ai_usage_ledger", [])
+            .is_err()
+    );
+    assert!(connection.execute("DELETE FROM cards", []).is_err());
+    assert!(connection.execute("DELETE FROM ai_requests", []).is_err());
+    assert!(
+        connection
+            .execute("DELETE FROM capture_sessions", [])
+            .is_err()
+    );
+}

@@ -4,6 +4,8 @@ Record every direct code dependency, SDK, code generator, build tool and copied/
 
 Transitive package versions are captured by committed lockfiles (`Cargo.lock`, `app/pubspec.lock`) and will be audited with automated license/SBOM tooling; they are not duplicated manually here. OCR models and dictionary datasets use separate resource manifests with their own license files and checksums.
 
+Rust dependency audit status (2026-07-16): `.tooling/bin/cargo-deny 0.20.2 --locked check advisories bans licenses sources` reports all four checks `ok`. The sole metadata warning is the existing Phase 0 transitive `allo-isolate 0.1.27`, whose manifest uses `license-file` rather than an SPDX expression; cargo-deny identifies its bundled `LICENSE` as Apache-2.0. `.tooling/bin/cargo-cyclonedx 0.5.9 cyclonedx --format json --spec-version 1.5 --license-strict` generated and validated a non-empty CycloneDX 1.5 JSON SBOM for every Rust workspace crate. Some transitive manifests use the deprecated `MIT/Apache-2.0` separator; CycloneDX preserves those as named licenses while cargo-deny resolves and approves their actual license alternatives.
+
 System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a documented compatibility minimum plus the observed version rather than an exact Ubuntu package pin.
 
 ## Development skills
@@ -51,6 +53,87 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 
 `flutter_test` and `integration_test` are part of the Flutter SDK (below), not separate dependencies. `app/rust_builder/` is project-owned glue generated from the flutter_rust_bridge template and then rewritten for a rustup-free Linux build; it carries the project MIT license.
 
+### serde (Rust crate)
+
+- Version: `=1.0.228`
+- Upstream: https://github.com/serde-rs/serde
+- License: MIT OR Apache-2.0
+- Purpose: derives stable serialization support for Phase 2 domain value types
+- Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: ecosystem-standard, compile-time serialization with no runtime reflection
+- Alternatives considered: hand-written serialization; `miniserde` (smaller feature set and ecosystem reach)
+
+### thiserror (Rust crate)
+
+- Version: `=2.0.12`
+- Upstream: https://github.com/dtolnay/thiserror
+- License: MIT OR Apache-2.0
+- Purpose: typed domain and SQLite error definitions without a public runtime abstraction
+- Distribution: derive-time/product dependency compiled into the Rust core; source from crates.io, locked in `Cargo.lock`
+- Rationale: idiomatic zero-cost `std::error::Error` derives with explicit error variants
+- Alternatives considered: manual `Display`/`Error` implementations; `anyhow` (not suitable for typed library errors)
+
+### uuid (Rust crate)
+
+- Version: `=1.16.0`
+- Upstream: https://github.com/uuid-rs/uuid
+- License: MIT OR Apache-2.0
+- Purpose: strongly typed entity identifiers and canonical UUID v4 generation/serialization
+- Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: established UUID implementation with explicit v4 and Serde features
+- Alternatives considered: project-owned random identifier encoding; integer SQLite identifiers
+
+### chrono (Rust crate)
+
+- Version: `=0.4.42`
+- Upstream: https://github.com/chronotope/chrono
+- License: MIT OR Apache-2.0
+- Purpose: validated UTC timestamps and fixed-millisecond SQLite timestamp conversion
+- Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: mature UTC date/time arithmetic and RFC 3339 parsing without platform-specific APIs
+- Alternatives considered: `time`; storing unchecked timestamp strings
+
+### rusqlite (Rust crate)
+
+- Version: `=0.39.0`
+- Upstream: https://github.com/rusqlite/rusqlite
+- License: MIT
+- Purpose: Phase 2 SQLite connections, transactions, migrations, repositories and Backup API
+- Distribution: compiled into the Rust core and app with `default-features = false` and the `bundled,backup` features; source from crates.io, locked in `Cargo.lock`
+- Rationale: direct, well-tested SQLite API with explicit transaction and online-backup support; `0.39.0` is the newest release verified to compile with the pinned Rust 1.93.1 toolchain
+- Alternatives considered: `rusqlite 0.40.1` (its `libsqlite3-sys 0.38.1` build script requires the still-unstable `cfg_select!` on Rust 1.93.1); `sqlx` (async/codegen overhead for the serial SQLite worker); `diesel` (ORM/schema machinery beyond the Phase 2 repository design)
+
+### bundled SQLite (via libsqlite3-sys)
+
+- Version: SQLite `3.51.3`, bundled by `libsqlite3-sys =0.37.0` through `rusqlite =0.39.0`
+- Upstream: https://sqlite.org/ and https://github.com/rusqlite/rusqlite/tree/master/libsqlite3-sys
+- License: blessing/public domain dedication (SQLite); MIT (`libsqlite3-sys` Rust wrapper)
+- Purpose: deterministic SQLite build with JSON checks, WAL and online Backup API independent of the host SQLite package
+- Distribution: SQLite amalgamation is compiled into `libgla_ffi.so`; transitive wrapper/source versions are locked in `Cargo.lock`
+- Rationale: avoids host SQLite feature/version drift and is the supported `rusqlite` bundled path
+- Alternatives considered: dynamically linking Ubuntu's SQLite; maintaining a project-vendored amalgamation
+- Verification: expected bundled version is taken from the upstream `rusqlite 0.39.0` metadata; Phase 2 verification also queries `SELECT sqlite_version()` from the built library
+
+### serde_json (Rust crate)
+
+- Version: `=1.0.140`
+- Upstream: https://github.com/serde-rs/json
+- License: MIT OR Apache-2.0
+- Purpose: validate and persist versioned JSON object/array fields at the SQLite boundary
+- Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: canonical Serde JSON implementation with strict parse errors
+- Alternatives considered: unchecked JSON strings; `simd-json` (unnecessary complexity and mutable-input API)
+
+### tempfile (Rust crate, dev)
+
+- Version: `=3.19.1`
+- Upstream: https://github.com/Stebalien/tempfile
+- License: MIT OR Apache-2.0
+- Purpose: isolated filesystem databases for SQLite migration, WAL and backup integration tests
+- Distribution: development/test-only dependency; source from crates.io, locked in `Cargo.lock`; not shipped
+- Rationale: race-safe temporary files and directories with automatic cleanup
+- Alternatives considered: manually named files under `/tmp`; only in-memory SQLite tests (cannot exercise WAL/backup reopen behavior)
+
 ## Code generators
 
 ### flutter_rust_bridge_codegen
@@ -70,6 +153,26 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Purpose: macro expansion required by `flutter_rust_bridge_codegen generate` (it auto-installs this if absent)
 - Distribution: project-scoped install into `./.tooling` (git-ignored); codegen-time only
 - Alternatives considered: allowing FRB's automatic global install into `~/.cargo/bin`
+
+### cargo-deny
+
+- Version: `0.20.2`
+- Upstream: https://github.com/EmbarkStudios/cargo-deny
+- License: MIT OR Apache-2.0
+- Purpose: automated dependency license, advisory, duplicate and source-policy audit
+- Distribution: project-scoped install under `./.tooling/`; development-only and not shipped
+- Rationale: one reproducible Cargo-native policy gate over the complete locked dependency graph
+- Alternatives considered: `cargo-about` plus `cargo-audit`; manual review of Cargo metadata
+
+### cargo-cyclonedx
+
+- Version: `0.5.9`
+- Upstream: https://github.com/CycloneDX/cyclonedx-rust-cargo
+- License: Apache-2.0
+- Purpose: generate a machine-readable CycloneDX SBOM for the locked Rust workspace
+- Distribution: project-scoped install under `./.tooling/`; development-only and not shipped
+- Rationale: standard CycloneDX output with Cargo.lock hashes and dependency relationships
+- Alternatives considered: Cargo's unstable SBOM precursor; `syft`; a project-owned nonstandard dependency inventory
 
 ## SDKs and build tools
 

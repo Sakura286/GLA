@@ -5,6 +5,8 @@
 # Installed by `just install-tools`; not committed (see .gitignore).
 frb_codegen := justfile_directory() / ".tooling/bin/flutter_rust_bridge_codegen"
 frb_version := "2.12.0"
+deny := justfile_directory() / ".tooling/bin/cargo-deny"
+cyclonedx := justfile_directory() / ".tooling/bin/cargo-cyclonedx"
 
 # List available recipes.
 default:
@@ -43,6 +45,14 @@ integration-test:
 # Build the Linux debug bundle.
 build:
     cd app && flutter build linux --debug
+
+# Audit the locked Rust dependency graph against deny.toml.
+audit-dependencies:
+    {{deny}} --locked check advisories bans licenses sources
+
+# Generate strict CycloneDX 1.5 JSON SBOMs for all Rust workspace crates.
+sbom:
+    {{cyclonedx}} cyclonedx --format json --spec-version 1.5 --license-strict
 
 # Launch the app on the Linux desktop.
 run:

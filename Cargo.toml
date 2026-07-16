@@ -1,6 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["crates/gla-ffi"]
+members = [
+    "crates/gla-domain",
+    "crates/gla-ffi",
+    "crates/gla-storage-sqlite",
+]
 
-# Phase 0 intentionally contains only the FFI bridge crate. Later phases add
-# further crates (see todo/initial-design.md section 10) when their phase starts.
+# Crates are added only when their implementation phase starts. Phase 2 adds
+# the pure domain and SQLite storage crates from the approved design.

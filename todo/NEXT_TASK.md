@@ -1,88 +1,57 @@
 # Next Task
 
-Status: **Phase 1B-R completed (2026-07-15); result: NO-GO; accepted by user
-as MVP baseline; Phase 2 pending user authorization**
+Status: **Phase 2 completed and verified (2026-07-16); no next implementation task is authorized**
 
-Protocol: `docs/ocr-spike-phase1b-r-protocol.md`
+## Completed Phase 2
 
-## Phase 1B-R Final Result
+Phase 2 fixed the portable data semantics before UI work:
 
-Full sanitized report (fixture hash, machine config, all candidates):
-`docs/ocr-spike-phase1b-r-results.md`.
+- `crates/gla-domain`: private-field validated types for games/capture, utterance/revision,
+  analysis/token, dictionary/lexeme/example, media/card/review, AI usage, resources and
+  reading overrides;
+- canonical lowercase hyphenated UUIDs and fixed-millisecond UTC RFC 3339 timestamps;
+- `crates/gla-storage-sqlite`: WAL/foreign-key connection setup, atomic migration runner,
+  migration v1 with exactly 23 tables and 5 immutability/append-only triggers;
+- concrete repositories with revision 0, lexeme/sense identity, token-to-revision validation,
+  card soft-delete/restore, append-only review logs and AI request/provider/model/session/lifetime
+  token aggregation;
+- Immediate writer transactions return typed `Busy` without an application-level retry loop;
+- SQLite Backup API produces a consistent recoverable snapshot during concurrent WAL writes.
 
-Eval set: eval-v2 (102 frames, 273 sentences, user-proofread gold).
+The reviewed plan requested `rusqlite 0.40.1`, but its `libsqlite3-sys 0.38.1` build script
+uses `cfg_select!`, which is still unstable on the pinned Rust 1.93.1 toolchain. Phase 2 uses
+the newest verified compatible release, `rusqlite 0.39.0` / `libsqlite3-sys 0.37.0`, with
+bundled SQLite 3.51.3. The exact rationale and licenses are recorded in
+`THIRD_PARTY_LICENSES.md`.
 
-The 2026-07-15 decision used scoring v1. A 2026-07-16 review found two
-scoring defects (greedy punct matcher, curly quotes/wave dash scored as
-content); all runs were rescored as scoring v2 from the preserved raw
-outputs. Scoring v2 is the operative baseline.
+## Verification
 
-### meikiocr (best candidate, MVP baseline)
+All completed on 2026-07-16:
 
-| Metric | v1 (decision) | v2 (corrected) | Gate | Status (v2) |
-|--------|---------------|----------------|------|-------------|
-| Content CER | 2.56% | 2.21% | ≤ 1.00% | FAIL |
-| Sentence Accuracy | 79.85% | 82.78% (226/273) | ≥ 90.00% | FAIL |
-| Punct F1 | 37.21% | 90.57% | ≥ 80.00% | PASS |
+- `cargo test --workspace`: 33 Rust tests passed;
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed;
+- `cargo fmt --all --check`: passed;
+- `just test`: Rust suite and 3 Flutter widget tests passed;
+- `just analyze`: Rust/Dart formatting, Clippy and Flutter analyzer passed;
+- `just build`: Linux debug bundle built successfully;
+- `.tooling/bin/cargo-deny 0.20.2 --locked check advisories bans licenses sources`:
+  all checks `ok` (one documented transitive license-metadata warning for `allo-isolate`);
+- `.tooling/bin/cargo-cyclonedx 0.5.9 cyclonedx --format json --spec-version 1.5
+  --license-strict`: non-empty CycloneDX 1.5 JSON validated for every Rust workspace crate.
 
-Per the protocol (all gates together), Phase 1B-R stays NO-GO. Phase 2
-remains unauthorized.
+## Proposed next task (not authorized)
 
-### rapidocr (PP-OCRv4) baseline (scoring v2)
+Phase 3: Wayland capture Spike and production adapter, as defined in
+`todo/initial-design.md` section 11:
 
-| Metric | Result | Gate |
-|--------|--------|------|
-| Content CER | 8.25% (5.51% with down2) | ≤ 1.00% |
-| Sentence Accuracy | 53.48% | ≥ 90.00% |
-| Punct F1 | 70.65% | ≥ 80.00% |
+1. Prove XDG Desktop Portal ScreenCast source selection and restore-token behavior on the
+   reference GNOME Wayland environment.
+2. Compare the Rust `pipewire` crate with a GStreamer pipeline before adopting either direct
+   dependency.
+3. Implement only the selected narrow Linux adapter, normalized region mapping, bounded frame
+   flow/generation IDs, and GlobalShortcuts fallback.
+4. Verify cancellation and release of Portal sessions, PipeWire streams and file descriptors.
 
-### User decision (2026-07-15)
-
-The user accepted the current meikiocr result as the MVP baseline and
-deferred gate improvements to post-MVP work. The remaining gaps (CER,
-sentence accuracy) are recorded as post-MVP improvement items; the v1
-punctuation-F1 gap turned out to be a scoring artifact.
-
-## Completed
-
-- **Phase 0 — toolchain & minimal bridge (2026-07-15).** Flutter Linux shell
-  (`app/`, exe `gla`, id `dev.gla.GLA`) wired to `crates/gla-ffi` through
-  `flutter_rust_bridge` 2.12.0 with a tested `health_check()`.
-- **Phase 1A — Chinese dictionary Spike (2026-07-15).** Conditional GO for
-  Chinese Wiktionary. See `docs/dictionary-spike.md`.
-- **Original Phase 1B run (2026-07-15).** Conditional GO was accepted, then
-  reopened by the user. Preserve its frozen 60-frame data, raw results and
-  report unchanged as historical baseline.
-- **Phase 1B-R (2026-07-15).** Executed full protocol:
-  - Scoring module: content CER, sentence accuracy, punct F1 (48 tests)
-  - Postprocessing: punctuation normalization, quote encoding fix (16 tests)
-  - Capture: 102 frames via XWayland, dedup, user proofreading
-  - Gold: mimo-v2.5 draft + Codex gpt-5.6-terra cross-verification
-  - Engines tested: rapidocr, manga_ocr_det, meikiocr
-  - Result: NO-GO but accepted as MVP baseline
-
-## Post-MVP improvement items
-
-1. **Content CER 2.21% → ≤ 1%** — need better OCR model or postprocessing
-2. **Sentence Accuracy 82.78% → ≥ 90%** — NVL accumulation errors
-3. **Quotation mark encoding** — meikiocr outputs U+FFFD for curly quotes;
-   recovery maps all of them to `”`, so opening quotes still score as
-   punctuation errors (punct F1 90.57% already passes its gate)
-4. **Latin spell text** — not recognized by local OCR engines
-5. **Ruby/kana annotation** — read into OCR output; the detection-geometry
-   ruby filter exists but is not wired into the benchmark (engines return
-   plain text without boxes)
-
-## Not authorized
-
-- Phase 2 or any later application layer (until user authorizes);
-- cloud OCR, multimodal review or screenshot upload;
-- product adoption of spike tooling without the normal dependency/license
-  process;
-- committing or pushing unless the user explicitly asks.
-
-## Gate reminders
-
-- Real-game frames, crops, gold, sentence units and per-frame OCR output remain
-  under gitignored `fixtures/ocr-local/`.
-- Commit only sanitized aggregates that cannot reconstruct dialogue.
+Do not start Phase 3 or any later implementation until the user explicitly authorizes it.
+Do not adopt the dev-only OCR Spike tooling as product dependencies without the normal
+dependency/license review. Do not commit or push without explicit user authorization.

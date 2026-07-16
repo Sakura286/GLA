@@ -6,9 +6,8 @@ Working codename: **Galgame Language Assistant (GLA)**
 
 Repository root: `/home/infinity/Project/GLA`
 
-The repository contains the Phase 0 Flutter+Rust bridge plus design/handoff and
-Spike-audit material. Phase 1A (Chinese dictionary Spike) added research artifacts
-only — no further product code.
+The repository contains the Phase 0 Flutter+Rust bridge, the completed Phase 1
+Spike evidence, and the Phase 2 pure Rust domain/SQLite core.
 
 Primary design: `todo/initial-design.md`
 
@@ -19,7 +18,8 @@ Immediate task: `todo/NEXT_TASK.md`
 - **Phase 0 (minimal bridge) is complete and verified** on the reference machine (2026-07-15). The repository now has a Flutter Linux shell (`app/`, Dart package `gla_app`, executable `gla`, application id `dev.gla.GLA`) wired to a Rust core (`crates/gla-ffi`) through `flutter_rust_bridge` 2.12.0.
 - **Phase 1A (Chinese dictionary Spike) is complete (2026-07-15): conditional GO** for Chinese Wiktionary as the MVP JA→ZH production dictionary. See `docs/dictionary-spike.md`.
 - **The original Phase 1B run is now historical baseline evidence.** Its conditional GO was signed off and then reopened by the user on 2026-07-15. Preserve `docs/ocr-spike.md`, its frozen 60-frame data and all raw results unchanged. Best historical candidate rapidocr (PP-OCRv4 japan ONNX, CPU-only): normal-dialogue median CER 0.069, overall mean CER 0.1505, no-punctuation macro mean CER 0.0438, post-hoc per-sentence relaxed accuracy 42.8%, warmed P50 0.32s/frame. Because the old holdout and its errors have been inspected, all 60 frames are development/regression data and cannot serve as final Phase 1B-R evidence.
-- **Phase 1B-R completed (2026-07-15); result: NO-GO; accepted as MVP baseline.** Full protocol executed: scoring module, postprocessing, 102-frame blind holdout (eval-v2), gold annotation via mimo-v2.5 + Codex cross-verification + user proofreading. Best engine: meikiocr (custom VN model, LGPL-3.0 weights — see `resources/manifests/ocr-meikiocr-v0.json`). A 2026-07-16 review fixed two scoring defects (scoring v2) and rescored the frozen outputs: content CER 2.21% (≤1% FAIL), sentence accuracy 82.78% (≥90% FAIL), punct F1 90.57% (≥80% PASS; the v1 figure 37.21% was a scoring artifact). Still NO-GO overall; user accepted as MVP baseline; gate improvements deferred to post-MVP. Sanitized report: `docs/ocr-spike-phase1b-r-results.md`. Phase 2 pending user authorization.
+- **Phase 1B-R completed (2026-07-15); result: NO-GO; accepted as MVP baseline.** Full protocol executed: scoring module, postprocessing, 102-frame blind holdout (eval-v2), gold annotation via mimo-v2.5 + Codex cross-verification + user proofreading. Best engine: meikiocr (custom VN model, LGPL-3.0 weights — see `resources/manifests/ocr-meikiocr-v0.json`). A 2026-07-16 review fixed two scoring defects (scoring v2) and rescored the frozen outputs: content CER 2.21% (≤1% FAIL), sentence accuracy 82.78% (≥90% FAIL), punct F1 90.57% (≥80% PASS; the v1 figure 37.21% was a scoring artifact). Still NO-GO overall; user accepted as MVP baseline; gate improvements deferred to post-MVP. Sanitized report: `docs/ocr-spike-phase1b-r-results.md`.
+- **Phase 2 (domain models and SQLite) is complete and verified (2026-07-16).** Added `gla-domain` and `gla-storage-sqlite`: validated private-field domain aggregates, canonical UUID/fixed-millisecond UTC codecs, 23-table migration v1 with 5 immutability/append-only triggers, concrete repositories, typed Immediate-writer contention, AI usage aggregation and WAL-safe SQLite Backup API. `rusqlite 0.39.0` is used because planned `0.40.1`/`libsqlite3-sys 0.38.1` does not compile on pinned Rust 1.93.1 (`cfg_select!` is still unstable there); built bundled SQLite is verified as 3.51.3. No later phase is authorized.
 - No Git remote is configured, so CI cannot yet be run or verified. Phase 0 intentionally created no CI workflow.
 - Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Dataset/model audits: JA→ZH dictionary (`resources/manifests/dict-ja-zh-wiktionary.json`), OCR models (`resources/manifests/ocr-ppocrv4-japan-onnx.json`, `resources/manifests/ocr-manga-ocr-base.json`, both Apache-2.0; `resources/manifests/ocr-meikiocr-v0.json`, LGPL-3.0 weights — adoption needs an LGPL compliance review). The 1B spike venv/tooling (`.tooling/ocr-spike-py311`, `.tooling/ocr-models`, capture scripts) is dev-only and git-ignored; adopting any of it in the product requires the normal license process (see report §Dev-only spike tooling).
 
@@ -48,6 +48,16 @@ Immediate task: `todo/NEXT_TASK.md`
 - **Verdict: conditional GO** — adequate for MVP, conditional on a Phase 5 normalization pipeline: OpenCC Simplified conversion (glosses are Traditional-heavy/mixed), gloss cleanup, bucket merge/dedupe, variant/lemma/reading-aware lookup. Known limits: weak single-kanji coverage; occasional missing ACG senses (e.g. セリフ lacks 台詞).
 - The MVP dictionary release gate (§1.5) is **not** met yet: it needs the Phase 5 importer passing download/checksum/install/index/query/upgrade/attribution tests.
 
+### Phase 2 verification (all passed, 2026-07-16)
+
+- `cargo test --workspace`: 33 Rust tests pass (10 domain, 22 storage, 1 FFI), including migration atomicity/future-version rejection, schema constraints, repository round-trips, typed writer contention and WAL backup consistency.
+- `cargo clippy --workspace --all-targets -- -D warnings` and `cargo fmt --all --check`: clean.
+- `just test`: Rust suite plus 3 Flutter widget tests pass.
+- `just analyze`: Rust Clippy/format, Dart format and Flutter analyzer pass with no issues.
+- `just build`: Linux debug bundle built successfully.
+- `cargo-deny 0.20.2`: advisories, bans, licenses and sources all `ok`; existing transitive `allo-isolate` emits a license-metadata warning but its bundled license is identified as Apache-2.0.
+- `cargo-cyclonedx 0.5.9`: valid non-empty CycloneDX 1.5 JSON generated for all three Rust workspace crates.
+
 ## Current observed development environment
 
 Observed and refreshed on 2026-07-14 to 2026-07-15:
@@ -73,5 +83,6 @@ Environment observations may become stale. Re-run the repository doctor rather t
 
 - Phase 0 toolchain is fully installed; no build-tool blockers remain.
 - Regenerating the bridge (`just generate`) requires the project-scoped tools from `just install-tools` (`flutter_rust_bridge_codegen` 2.12.0 and `cargo-expand` 1.0.123 under git-ignored `.tooling/`). Building and running do not need them.
-- Phase 1B-R gates not met (scoring v2: CER 2.21%, Sent Acc 82.78%; Punct F1 90.57% passes). User accepted as MVP baseline. Phase 2 authorization pending.
+- Phase 1B-R gates not met (scoring v2: CER 2.21%, Sent Acc 82.78%; Punct F1 90.57% passes). User accepted as MVP baseline; improvements are post-MVP.
 - The JA→ZH dictionary dataset passed Phase 1A review (Chinese Wiktionary, conditional GO), but the MVP dictionary release gate stays open until the Phase 5 importer/normalization pipeline is built and its integration tests pass.
+- No implementation task after Phase 2 is currently authorized. Phase 3 is only a proposed next task.

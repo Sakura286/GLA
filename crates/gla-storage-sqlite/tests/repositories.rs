@@ -1,0 +1,348 @@
+use gla_domain::{
+    AiProviderId, AiRequestId, AiUsage, AiUsageId, AnalysisRunId, CaptureSessionId, CardId,
+    CardType, GameId, LexemeNoteId, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, TextRange,
+    Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevisionId,
+};
+use gla_storage_sqlite::{
+    SqliteAiRepository, SqliteCardRepository, SqliteLexemeRepository, SqliteReviewRepository,
+    SqliteTokenRepository, SqliteUtteranceRepository, StorageError, TokenTotals,
+    begin_write_transaction, open_connection, run_migrations,
+};
+use rusqlite::Connection;
+
+fn database() -> (tempfile::TempDir, Connection) {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("repos.db");
+    let mut connection = open_connection(&path).unwrap();
+    run_migrations(&mut connection).unwrap();
+    (directory, connection)
+}
+
+fn seed_session(connection: &Connection) -> CaptureSessionId {
+    let game = GameId::new();
+    let session = CaptureSessionId::new();
+    connection
+        .execute(
+            "INSERT INTO games VALUES (?1,'game',NULL,?2)",
+            [game.to_string(), Timestamp::now().to_storage_string()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO capture_sessions VALUES (?1,?2,?3,NULL)",
+            [
+                session.to_string(),
+                game.to_string(),
+                Timestamp::now().to_storage_string(),
+            ],
+        )
+        .unwrap();
+    session
+}
+
+#[test]
+fn creating_an_utterance_also_creates_revision_zero() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        "原文".into(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let revision = SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+
+    assert_eq!(revision.revision_number(), 0);
+    assert_eq!(revision.corrected_text(), "原文");
+    assert_eq!(revision.reason(), "initial_ocr");
+}
+
+#[test]
+fn same_lemma_and_reading_reuses_note_but_senses_split() {
+    let (_directory, mut connection) = database();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let first =
+        SqliteLexemeRepository::find_or_create_note(&transaction, "猫", "ねこ", Timestamp::now())
+            .unwrap();
+    let again =
+        SqliteLexemeRepository::find_or_create_note(&transaction, "猫", "ねこ", Timestamp::now())
+            .unwrap();
+    let default_sense = SqliteLexemeRepository::find_or_create_sense(
+        &transaction,
+        first.id(),
+        "",
+        "cat",
+        Timestamp::now(),
+    )
+    .unwrap();
+    let figurative = SqliteLexemeRepository::find_or_create_sense(
+        &transaction,
+        first.id(),
+        "figurative",
+        "catlike",
+        Timestamp::now(),
+    )
+    .unwrap();
+    transaction.commit().unwrap();
+
+    assert_eq!(first.id(), again.id());
+    assert_ne!(default_sense.id(), figurative.id());
+}
+
+fn seed_card_graph(connection: &Connection) -> (LexemeSenseId, CardId) {
+    let note = LexemeNoteId::new();
+    let sense = LexemeSenseId::new();
+    let card = CardId::new();
+    let now = Timestamp::now().to_storage_string();
+    connection
+        .execute(
+            "INSERT INTO lexeme_notes VALUES (?1,'猫','ねこ',?2)",
+            [note.to_string(), now.clone()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO lexeme_senses VALUES (?1,?2,'',NULL,'cat',?3)",
+            [sense.to_string(), note.to_string(), now.clone()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO cards VALUES (?1,?2,'recognition','cat',NULL,?3,NULL)",
+            [card.to_string(), sense.to_string(), now],
+        )
+        .unwrap();
+    (sense, card)
+}
+
+#[test]
+fn collecting_a_soft_deleted_card_restores_the_original_id() {
+    let (_directory, mut connection) = database();
+    let (sense, card_id) = seed_card_graph(&connection);
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    SqliteCardRepository::soft_delete(&transaction, card_id, Timestamp::now()).unwrap();
+    transaction.commit().unwrap();
+    assert!(
+        SqliteCardRepository::get_active(&connection, card_id)
+            .unwrap()
+            .is_none()
+    );
+
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let restored = SqliteCardRepository::collect(
+        &transaction,
+        sense,
+        CardType::Recognition,
+        "cat",
+        Timestamp::now(),
+    )
+    .unwrap();
+    transaction.commit().unwrap();
+    assert_eq!(restored.id(), card_id);
+    assert!(
+        SqliteCardRepository::get_active(&connection, card_id)
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
+fn review_logs_append_and_read_in_chronological_order() {
+    let (_directory, mut connection) = database();
+    let (_sense, card) = seed_card_graph(&connection);
+    let times = ["2026-07-15T00:00:02.000Z", "2026-07-15T00:00:01.000Z"];
+    for value in times {
+        let timestamp = Timestamp::from_datetime(
+            chrono::DateTime::parse_from_rfc3339(value)
+                .unwrap()
+                .to_utc(),
+        );
+        let log = ReviewLog::new(
+            ReviewLogId::new(),
+            card,
+            ReviewRating::Good,
+            timestamp,
+            0,
+            1,
+            1.0,
+            1.0,
+        )
+        .unwrap();
+        let transaction = begin_write_transaction(&mut connection).unwrap();
+        SqliteReviewRepository::append(&transaction, &log).unwrap();
+        transaction.commit().unwrap();
+    }
+    let logs = SqliteReviewRepository::list_for_card(&connection, card).unwrap();
+    assert!(logs[0].reviewed_at() < logs[1].reviewed_at());
+}
+
+#[test]
+fn token_repository_validates_range_against_its_revision_text() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let utterance_id = UtteranceId::new();
+    let revision_id = UtteranceRevisionId::new();
+    let analysis_id = AnalysisRunId::new();
+    let now = Timestamp::now().to_storage_string();
+    connection
+        .execute(
+            "INSERT INTO utterances VALUES (?1,?2,'日本',NULL,?3)",
+            [utterance_id.to_string(), session.to_string(), now.clone()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO utterance_revisions VALUES (?1,?2,0,'日本','initial_ocr',?3)",
+            [
+                revision_id.to_string(),
+                utterance_id.to_string(),
+                now.clone(),
+            ],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO analysis_runs VALUES (?1,?2,'engine','model','hash',?3)",
+            [analysis_id.to_string(), revision_id.to_string(), now],
+        )
+        .unwrap();
+    let token = Token::new(
+        TokenId::new(),
+        analysis_id,
+        "日".into(),
+        "日".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(1, 3).unwrap(),
+        vec![],
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    assert!(matches!(
+        SqliteTokenRepository::create(&transaction, &token),
+        Err(StorageError::Domain(_))
+    ));
+}
+
+#[test]
+fn ai_usage_totals_come_only_from_the_append_only_ledger() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let provider = AiProviderId::new();
+    let request = AiRequestId::new();
+    let now = Timestamp::now();
+    connection
+        .execute(
+            "INSERT INTO ai_providers VALUES (?1,'p','https://example.test','new-default',?2)",
+            [provider.to_string(), now.to_storage_string()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO ai_requests VALUES (?1,?2,?3,NULL,'zh-CN','p1','s1',?4)",
+            [
+                request.to_string(),
+                provider.to_string(),
+                session.to_string(),
+                now.to_storage_string(),
+            ],
+        )
+        .unwrap();
+    let usage = AiUsage::new(
+        AiUsageId::new(),
+        request,
+        provider,
+        "historical-model".into(),
+        1,
+        10,
+        5,
+        UsageSource::Reported,
+        None,
+        now,
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    SqliteAiRepository::record_usage(&transaction, &usage).unwrap();
+    transaction.commit().unwrap();
+    assert_eq!(
+        SqliteAiRepository::lifetime_totals(&connection).unwrap(),
+        TokenTotals {
+            input_tokens: 10,
+            output_tokens: 5
+        }
+    );
+    assert_eq!(
+        SqliteAiRepository::provider_totals(&connection, provider).unwrap(),
+        TokenTotals {
+            input_tokens: 10,
+            output_tokens: 5
+        }
+    );
+    assert_eq!(
+        SqliteAiRepository::model_totals(&connection, "historical-model").unwrap(),
+        TokenTotals {
+            input_tokens: 10,
+            output_tokens: 5
+        }
+    );
+    assert_eq!(
+        SqliteAiRepository::session_totals(&connection, session).unwrap(),
+        TokenTotals {
+            input_tokens: 10,
+            output_tokens: 5
+        }
+    );
+}
+
+#[test]
+fn revision_append_returns_typed_busy_while_an_immediate_writer_is_active() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("concurrency.db");
+    let mut first = open_connection(&path).unwrap();
+    run_migrations(&mut first).unwrap();
+    let session = seed_session(&first);
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        "原文".into(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut first).unwrap();
+    SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+
+    let held_writer = begin_write_transaction(&mut first).unwrap();
+    let mut second = open_connection(&path).unwrap();
+    second
+        .busy_timeout(std::time::Duration::from_millis(10))
+        .unwrap();
+    assert!(matches!(
+        SqliteUtteranceRepository::append_revision(
+            &mut second,
+            utterance.id(),
+            "修正".into(),
+            "user_correction".into(),
+            Timestamp::now()
+        ),
+        Err(StorageError::Busy)
+    ));
+    drop(held_writer);
+
+    let revision = SqliteUtteranceRepository::append_revision(
+        &mut second,
+        utterance.id(),
+        "修正".into(),
+        "user_correction".into(),
+        Timestamp::now(),
+    )
+    .unwrap();
+    assert_eq!(revision.revision_number(), 1);
+}
