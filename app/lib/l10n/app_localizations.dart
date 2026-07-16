@@ -1,0 +1,416 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('zh')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'GLA 阅读侧边栏'**
+  String get appTitle;
+
+  /// No description provided for @readerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读会话'**
+  String get readerTitle;
+
+  /// No description provided for @gameTitleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏名称'**
+  String get gameTitleLabel;
+
+  /// No description provided for @platformLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'平台标识（可选）'**
+  String get platformLabel;
+
+  /// No description provided for @profileNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置名称'**
+  String get profileNameLabel;
+
+  /// No description provided for @startSession.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择游戏窗口'**
+  String get startSession;
+
+  /// No description provided for @stopSession.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止会话'**
+  String get stopSession;
+
+  /// No description provided for @selectingSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统窗口中选择游戏窗口'**
+  String get selectingSource;
+
+  /// No description provided for @selectRegionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'框选对话区域'**
+  String get selectRegionTitle;
+
+  /// No description provided for @selectRegionHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在预览图上拖动，覆盖游戏中的对话文字区域。'**
+  String get selectRegionHint;
+
+  /// No description provided for @confirmRegion.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用此区域'**
+  String get confirmRegion;
+
+  /// No description provided for @waitingPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待第一帧预览…'**
+  String get waitingPreview;
+
+  /// No description provided for @readerIdle.
+  ///
+  /// In zh, this message translates to:
+  /// **'准备开始学习会话'**
+  String get readerIdle;
+
+  /// No description provided for @monitoringStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待对话区域稳定'**
+  String get monitoringStatus;
+
+  /// No description provided for @changeDetected.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测到画面变化'**
+  String get changeDetected;
+
+  /// No description provided for @stabilizingText.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待文字稳定'**
+  String get stabilizingText;
+
+  /// No description provided for @recognizingText.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在本地识别文字'**
+  String get recognizingText;
+
+  /// No description provided for @duplicateIgnored.
+  ///
+  /// In zh, this message translates to:
+  /// **'已忽略短时间内的重复识别结果'**
+  String get duplicateIgnored;
+
+  /// No description provided for @recognizedTextLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别文本'**
+  String get recognizedTextLabel;
+
+  /// No description provided for @saveCorrection.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存修正'**
+  String get saveCorrection;
+
+  /// No description provided for @savingCorrection.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在保存…'**
+  String get savingCorrection;
+
+  /// No description provided for @previousSentence.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一句'**
+  String get previousSentence;
+
+  /// No description provided for @nextSentence.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一句'**
+  String get nextSentence;
+
+  /// No description provided for @historyPosition.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {current} / {total} 句'**
+  String historyPosition(int current, int total);
+
+  /// No description provided for @confidenceLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'置信度'**
+  String get confidenceLabel;
+
+  /// No description provided for @latencyLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'耗时'**
+  String get latencyLabel;
+
+  /// No description provided for @modelLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型'**
+  String get modelLabel;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可用'**
+  String get unavailable;
+
+  /// No description provided for @milliseconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{value} ms'**
+  String milliseconds(int value);
+
+  /// No description provided for @importProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入配置'**
+  String get importProfile;
+
+  /// No description provided for @exportProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出配置'**
+  String get exportProfile;
+
+  /// No description provided for @profileJsonLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'Game profile JSON'**
+  String get profileJsonLabel;
+
+  /// No description provided for @validateImport.
+  ///
+  /// In zh, this message translates to:
+  /// **'校验并导入'**
+  String get validateImport;
+
+  /// No description provided for @cancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get cancel;
+
+  /// No description provided for @copyProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 JSON'**
+  String get copyProfile;
+
+  /// No description provided for @profileCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置 JSON 已复制到剪贴板'**
+  String get profileCopied;
+
+  /// No description provided for @profileImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置已通过 schema 校验'**
+  String get profileImported;
+
+  /// No description provided for @noHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别结果会显示在这里'**
+  String get noHistory;
+
+  /// No description provided for @retry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get retry;
+
+  /// No description provided for @operationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败：{message}'**
+  String operationFailed(String message);
+
+  /// No description provided for @lowConfidence.
+  ///
+  /// In zh, this message translates to:
+  /// **'低置信度，请复核'**
+  String get lowConfidence;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'状态'**
+  String get statusLabel;
+
+  /// No description provided for @captureFallback.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统快捷键不可用，可使用应用内按钮。'**
+  String get captureFallback;
+
+  /// No description provided for @manualRecognize.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即识别'**
+  String get manualRecognize;
+
+  /// No description provided for @advancedSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'监测参数'**
+  String get advancedSettings;
+
+  /// No description provided for @sampleStepLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'采样步长'**
+  String get sampleStepLabel;
+
+  /// No description provided for @deltaThresholdLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'变化阈值'**
+  String get deltaThresholdLabel;
+
+  /// No description provided for @stableDurationLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'稳定等待（ms）'**
+  String get stableDurationLabel;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

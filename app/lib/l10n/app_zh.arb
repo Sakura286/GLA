@@ -1,0 +1,63 @@
+{
+  "@@locale": "zh",
+  "appTitle": "GLA 阅读侧边栏",
+  "readerTitle": "阅读会话",
+  "gameTitleLabel": "游戏名称",
+  "platformLabel": "平台标识（可选）",
+  "profileNameLabel": "配置名称",
+  "startSession": "选择游戏窗口",
+  "stopSession": "停止会话",
+  "selectingSource": "请在系统窗口中选择游戏窗口",
+  "selectRegionTitle": "框选对话区域",
+  "selectRegionHint": "在预览图上拖动，覆盖游戏中的对话文字区域。",
+  "confirmRegion": "使用此区域",
+  "waitingPreview": "正在等待第一帧预览…",
+  "readerIdle": "准备开始学习会话",
+  "monitoringStatus": "正在等待对话区域稳定",
+  "changeDetected": "检测到画面变化",
+  "stabilizingText": "正在等待文字稳定",
+  "recognizingText": "正在本地识别文字",
+  "duplicateIgnored": "已忽略短时间内的重复识别结果",
+  "recognizedTextLabel": "识别文本",
+  "saveCorrection": "保存修正",
+  "savingCorrection": "正在保存…",
+  "previousSentence": "上一句",
+  "nextSentence": "下一句",
+  "historyPosition": "第 {current} / {total} 句",
+  "@historyPosition": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "confidenceLabel": "置信度",
+  "latencyLabel": "耗时",
+  "modelLabel": "模型",
+  "unavailable": "不可用",
+  "milliseconds": "{value} ms",
+  "@milliseconds": {
+    "placeholders": {"value": {"type": "int"}}
+  },
+  "importProfile": "导入配置",
+  "exportProfile": "导出配置",
+  "profileJsonLabel": "Game profile JSON",
+  "validateImport": "校验并导入",
+  "cancel": "取消",
+  "copyProfile": "复制 JSON",
+  "profileCopied": "配置 JSON 已复制到剪贴板",
+  "profileImported": "配置已通过 schema 校验",
+  "noHistory": "识别结果会显示在这里",
+  "retry": "重试",
+  "operationFailed": "操作失败：{message}",
+  "@operationFailed": {
+    "placeholders": {"message": {"type": "String"}}
+  },
+  "lowConfidence": "低置信度，请复核",
+  "statusLabel": "状态",
+  "captureFallback": "系统快捷键不可用，可使用应用内按钮。",
+  "manualRecognize": "立即识别",
+  "advancedSettings": "监测参数",
+  "sampleStepLabel": "采样步长",
+  "deltaThresholdLabel": "变化阈值",
+  "stableDurationLabel": "稳定等待（ms）"
+}

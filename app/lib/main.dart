@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'health_screen.dart';
+import 'l10n/app_localizations.dart';
+import 'reader/reader_panel.dart';
 import 'src/rust/frb_generated.dart';
 
 Future<void> main() async {
@@ -9,8 +11,6 @@ Future<void> main() async {
   runApp(const GlaApp());
 }
 
-/// Root of the GLA Phase 0 shell. Later phases replace the single health
-/// screen with the reader, review, dictionary, settings and AI features.
 class GlaApp extends StatelessWidget {
   const GlaApp({super.key});
 
@@ -19,11 +19,19 @@ class GlaApp extends StatelessWidget {
     return MaterialApp(
       title: 'GLA',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('zh'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const HealthScreen(),
+      home: const ReaderPanel(),
     );
   }
 }

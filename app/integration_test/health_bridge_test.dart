@@ -1,7 +1,6 @@
 // Linux integration test that exercises the REAL generated Dart -> Rust
-// bridge. It initializes the actual `gla-ffi` cdylib and asserts the value
-// produced by Rust `health_check()` is rendered by the app. A mock or fake
-// does NOT satisfy this test — it must run the real native library.
+// reader bridge without opening the Portal authorization dialog. A mock or
+// fake does NOT satisfy this test — it must run the real native library.
 //
 // Run with: flutter test integration_test -d linux
 import 'package:flutter_test/flutter_test.dart';
@@ -14,12 +13,12 @@ void main() {
 
   setUpAll(() async => await RustLib.init());
 
-  testWidgets('renders the real Rust health_check result', (tester) async {
+  testWidgets('renders the real Rust reader_status result', (tester) async {
     await tester.pumpWidget(const GlaApp());
     await tester.pumpAndSettle();
 
-    // Exact message produced by crates/gla-ffi/src/api/health.rs.
-    expect(find.text('gla-ffi bridge is healthy'), findsOneWidget);
-    expect(find.textContaining('gla-ffi v'), findsOneWidget);
+    // Exact idle message produced by crates/gla-ffi/src/api/reader.rs.
+    expect(find.text('准备开始学习会话'), findsOneWidget);
+    expect(find.text('选择游戏窗口'), findsOneWidget);
   });
 }
