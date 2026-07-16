@@ -23,6 +23,17 @@ Immediate task: `todo/NEXT_TASK.md`
 - **Phase 2 (domain models and SQLite) is complete and verified (2026-07-16).** Added `gla-domain` and `gla-storage-sqlite`: validated private-field domain aggregates, canonical UUID/fixed-millisecond UTC codecs, 23-table migration v1 with 5 immutability/append-only triggers, concrete repositories, typed Immediate-writer contention, AI usage aggregation and WAL-safe SQLite Backup API. `rusqlite 0.39.0` is used because planned `0.40.1`/`libsqlite3-sys 0.38.1` does not compile on pinned Rust 1.93.1 (`cfg_select!` is still unstable there); built bundled SQLite is verified as 3.51.3.
 - **Phase 3 (Wayland capture Spike and adapter) is complete and verified (2026-07-16).** The direct PipeWire and GStreamer Spikes both captured real 2560x1440 BGRA frames; direct `pipewire 0.10.0` was selected with `ashpd 0.13.12`. Added `gla-capture` (validated packed frames, normalized mapping, bounded flow, generation IDs, stability monitor) and `gla-capture-linux` (window-only ScreenCast Portal, restore token, owned-FD PipeWire worker, explicit stop/join/close, GlobalShortcuts and button fallback). Real retained-code tests selected/restored the Fate window, passed the post-stop FD bound, and received a real `Ctrl+Alt+Shift+R` shortcut activation. Evidence: `docs/capture-spike.md`.
 - **Phase 4 (reader side panel) is complete and verified (2026-07-16).** It includes the retained Rust meiki OCR adapter, bounded latest-only reader orchestration with stale rejection/deduplication/manual recognition, OCR provenance and revision history, generated FFI, strict profile JSON, XDG-private paths, GlobalShortcuts plus button fallback, and the localized resizable Flutter side panel. The real Fate Portal → region → OCR → edit → history → stop loop passed without recording dialogue in repository evidence. Scope and criteria are in `docs/phase4-plan.md`.
+- **Phase 5 is complete and verified (2026-07-16).** Vibrato 0.5.2 + pinned
+  IPADIC, migration v3, furigana/reading overrides, secure Yomitan import,
+  OpenCC, the direct Chinese Wiktionary transform, immutable indexes,
+  cancellable acquisition/install, coordinated atomic resource-set activation,
+  deterministic lookup, generated FFI and localized token/dictionary UI are
+  retained. The exact production files passed a real offline install → load →
+  analyze → SQLite token persistence → Chinese lookup → attribution loop. The
+  real Fate Portal → OCR → correction → tokenize/furigana → token click →
+  Chinese definition/attribution → selectable newline-preserving copy → stop
+  loop also passed; the stopped session and SQLite integrity were verified
+  without reading or printing dialogue content.
 - Git remote `origin` is configured for the project repository. No CI workflow
   exists yet; Phase 0 intentionally deferred CI setup.
 - Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Dataset/model audits: JA→ZH dictionary (`resources/manifests/dict-ja-zh-wiktionary.json`), OCR models (`resources/manifests/ocr-ppocrv4-japan-onnx.json`, `resources/manifests/ocr-manga-ocr-base.json`, both Apache-2.0; `resources/manifests/ocr-meikiocr-v0.json`, LGPL-3.0 weights). Phase 4 adopts the unmodified meiki weights only as separately installed, checksum-verified, replaceable data; they are not bundled, and any future bundling/modification requires a fresh review. The 1B Python venv/tooling remains dev-only and git-ignored.
@@ -118,13 +129,42 @@ Environment observations may become stale. Re-run the repository doctor rather t
   and returned `PRAGMA integrity_check=ok`. Only counts and invariants were
   inspected; dialogue content was not read or printed.
 
+### Phase 5 automated verification (passed, 2026-07-16)
+
+- `cargo test --workspace` and `just test` passed 119 non-ignored Rust tests
+  plus 20 Flutter widget tests; resource/network/Portal tests remain explicitly
+  ignored by default.
+- The exact production Wiktionary inputs were imported twice. Both runs yielded
+  119,292 entries and byte-identical 98,271,232-byte indexes. Frozen coverage,
+  Chinese-sense, Simplified-quality and spoken gates passed; warmed lookup P95
+  was 142 us on the reference machine.
+- The exact analyzer archive and both Wiktionary JSONL files passed real offline
+  install, coordinated single-marker activation, real Vibrato/index loading,
+  synthetic utterance analysis, atomic SQLite analysis/token persistence,
+  Chinese lookup and attribution checks. No network retry was needed.
+- `just analyze`, `just integration-test`, `just build` and `just doctor`
+  passed. `just generate` ran twice with an unchanged generated diff hash.
+- cargo-deny advisories/bans/licenses/sources passed. The three exact
+  unmaintained-only Vibrato-chain advisory exceptions and their unreachable
+  input/training-path rationale are recorded in `THIRD_PARTY_LICENSES.md` and
+  `deny.toml`; duplicate-version warnings and the existing `allo-isolate`
+  license-metadata warning remain visible.
+- Strict CycloneDX 1.5 JSON was generated and validated as non-empty for all
+  nine Rust workspace crates, then removed.
+- The interactive Fate flow displayed local furigana and a Chinese definition
+  with source/version/license attribution. Term, multiline gloss and
+  attribution selection copied with preserved line breaks. Stopping the
+  session persisted `ended_at`; `PRAGMA integrity_check` returned `ok`.
+
 ## Current blockers
 
 - Phase 0 toolchain is fully installed; no build-tool blockers remain.
 - Regenerating the bridge (`just generate`) requires the project-scoped tools from `just install-tools` (`flutter_rust_bridge_codegen` 2.12.0 and `cargo-expand` 1.0.123 under git-ignored `.tooling/`). Building and running do not need them.
 - Phase 1B-R gates not met (scoring v2: CER 2.21%, Sent Acc 82.78%; Punct F1 90.57% passes). User accepted as MVP baseline; improvements are post-MVP.
-- The JA→ZH dictionary dataset passed Phase 1A review (Chinese Wiktionary, conditional GO), but the MVP dictionary release gate stays open until the Phase 5 importer/normalization pipeline is built and its integration tests pass.
-- No implementation task is currently authorized. Phase 5 and later remain
-  unauthorized pending explicit user approval.
+- The JA→ZH dictionary MVP release gate is satisfied by the audited Chinese
+  Wiktionary production resources and the completed Phase 5 pipeline.
+- Phase 5 has no remaining implementation or acceptance blocker.
+- No implementation task is currently approved. Phase 6 and later remain
+  unauthorized pending separate explicit user approval.
 - Terminal/source-build launches may be denied GlobalShortcuts identity and
   correctly retain the application button fallback.

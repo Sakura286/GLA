@@ -1,6 +1,7 @@
 # Next Task
 
-Status: **Phase 4 complete; no implementation task currently authorized (2026-07-16)**
+Status: **Phase 5 complete; no implementation task currently approved
+(2026-07-16)**
 
 ## Completed Phase 2
 
@@ -105,11 +106,39 @@ observed on 2026-07-16; the persisted session ended cleanly, retained immutable
 original OCR text plus revisions and provenance, and passed SQLite integrity
 checks without exposing dialogue content.
 
-## Proposed next task (not authorized)
+## Completed Phase 5 planning
 
-Phase 5 would implement local Japanese analysis and the production dictionary
-pipeline described in `todo/initial-design.md`. No Phase 5 implementation is
-authorized; stop until the user explicitly approves it.
+The user authorized the Phase 5 execution-plan task on 2026-07-16. The completed
+plan is `docs/phase5-plan.md`. It defines gated analyzer selection, migration v3,
+furigana and reading overrides, separate secure Yomitan and Chinese Wiktionary
+import paths, immutable versioned indexes, atomic resource upgrades, lookup,
+generated FFI/Flutter work and real production-package/Fate acceptance.
 
-Do not start Phase 5 or any later implementation without separate explicit
-authorization. Do not commit or push without explicit user authorization.
+## Completed Phase 5 task
+
+The user authorized Phase 5 implementation on 2026-07-16. The complete scope
+and acceptance protocol are recorded in `docs/phase5-plan.md`.
+
+Gate 0 passed without any installation. Analyzer protocol v1's narrow No-Go is
+preserved in `docs/japanese-analyzer-spike.md`; the user approved the strictly
+versioned five-case boundary correction without lowering the threshold.
+Protocol v2 passed (Vibrato 100.0000%, Lindera 99.6825%), the 102-utterance local
+Fate aggregate showed no systematic blocker, and Vibrato `0.5.2` plus the
+audited upstream IPADIC resource is selected. Migration v3, analyzer behavior,
+the secure Yomitan subset, OpenCC normalization, direct Chinese Wiktionary
+streaming transform, immutable dictionary index and real production
+input/quality gate are complete. Resource download/offline import, cancellable
+staged installation, coordinated atomic activation, deterministic
+multi-dictionary ranking, bounded analysis/query orchestration, generated FFI
+and localized Flutter token/furigana/dictionary UI are implemented. The real
+production package passed the automated offline install → load → analyze →
+persist → lookup → attribution loop. The interactive Fate Portal → OCR →
+correction → tokenize/furigana → token click → Chinese definition/attribution →
+selectable newline-preserving copy → stop flow also passed. The stopped session
+and SQLite integrity were verified without reading or printing dialogue.
+
+## Current authorization
+
+No implementation task is currently approved. Do not start Phase 6 or any
+later implementation without separate explicit authorization. Do not commit or
+push without explicit user authorization.
