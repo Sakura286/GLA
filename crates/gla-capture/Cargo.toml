@@ -1,0 +1,10 @@
+[package]
+name = "gla-capture"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+gla-domain = { path = "../gla-domain", version = "=0.1.0" }
+thiserror = "=2.0.12"

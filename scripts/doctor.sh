@@ -3,10 +3,9 @@
 # repository pins and probes the Linux capture prerequisites needed by later
 # phases. It never installs or changes anything.
 #
-# Exit status is non-zero if a required Phase 0 build tool is missing or a
-# pinned version does not match. Runtime capture services (Portal, PipeWire,
-# Secret Service) are reported as warnings because they are exercised in later
-# phases, not by the Phase 0 bridge.
+# Exit status is non-zero if a required build tool is missing or a pinned
+# version does not match. Runtime services remain warnings; PipeWire development
+# metadata is required now that the Phase 3 Linux adapter is compiled.
 set -u
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,6 +17,7 @@ pinned_rust="$(sed -n 's/^channel = "\(.*\)"/\1/p' "${repo_root}/rust-toolchain.
 # System-tool compatibility minimums (documented, not exact Ubuntu pins).
 min_cmake="3.13"
 min_ninja="1.10"
+min_pipewire="1.2.0"
 
 fail=0
 warn=0
@@ -92,6 +92,16 @@ if pkg-config --exists gtk+-3.0 2>/dev/null; then
   green "libgtk-3-dev $(pkg-config --modversion gtk+-3.0)"
 else
   red "libgtk-3-dev missing (pkg-config gtk+-3.0)"
+fi
+
+# PipeWire development files (Phase 3 Linux adapter).
+if pkg-config --exists libpipewire-0.3 libspa-0.2 2>/dev/null; then
+  pwv="$(pkg-config --modversion libpipewire-0.3)"
+  ver_ge "$pwv" "$min_pipewire" \
+    && green "libpipewire-0.3-dev ${pwv} (>= ${min_pipewire}); libspa-0.2-dev present" \
+    || red "libpipewire-0.3-dev ${pwv} < ${min_pipewire}"
+else
+  red "PipeWire development files missing (pkg-config libpipewire-0.3 libspa-0.2)"
 fi
 
 echo

@@ -134,6 +134,46 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Rationale: race-safe temporary files and directories with automatic cleanup
 - Alternatives considered: manually named files under `/tmp`; only in-memory SQLite tests (cannot exercise WAL/backup reopen behavior)
 
+### ashpd (Rust crate)
+
+- Version: `=0.13.12`
+- Upstream: https://github.com/bilelmoussaoui/ashpd
+- License: MIT
+- Purpose: typed async clients for the XDG Desktop Portal ScreenCast and GlobalShortcuts interfaces
+- Distribution: compiled into the Linux capture adapter and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: maintained Rust-native Portal wrapper with typed session, restore-token, PipeWire FD and shortcut APIs; avoids project-owned D-Bus serialization
+- Alternatives considered: direct `zbus` calls (more protocol boilerplate and weaker type coverage); GTK/libportal bindings (C/GLib coupling across the Rust core boundary)
+
+### pipewire (Rust crate)
+
+- Version: `=0.10.0` with the `v1_2_0` API feature
+- Upstream: https://gitlab.freedesktop.org/pipewire/pipewire-rs
+- License: MIT
+- Purpose: consume raw video buffers from the Portal-owned PipeWire remote FD and selected node
+- Distribution: compiled into `gla-capture-linux`; dynamically links Ubuntu's PipeWire runtime; source from crates.io, locked in `Cargo.lock`
+- Rationale: the Phase 3 Spike negotiated packed BGRA directly on GNOME and captured 30 frames without a conversion pipeline, while using fewer dependency nodes and less cold-build memory than GStreamer
+- Alternatives considered: GStreamer `0.25.3` plus `gstreamer-app 0.25.2` (also passed the Spike, but added a conversion/plugin layer and 31 more unique dependency nodes); project-owned PipeWire FFI (unsafe maintenance burden)
+
+### futures-util (Rust crate)
+
+- Version: `=0.3.32`
+- Upstream: https://github.com/rust-lang/futures-rs
+- License: MIT OR Apache-2.0
+- Purpose: await the typed GlobalShortcuts activation signal stream
+- Distribution: compiled into the Linux capture adapter and app; source from crates.io, locked in `Cargo.lock`
+- Rationale: canonical stream combinators used by `ashpd`; pinning it directly avoids relying on a transitive dependency for imported traits
+- Alternatives considered: manual polling of the underlying zbus stream; exposing raw signals to Dart
+
+### tokio (Rust crate, dev)
+
+- Version: `=1.52.3`
+- Upstream: https://github.com/tokio-rs/tokio
+- License: MIT
+- Purpose: run ignored real-Portal smoke tests for the async `ashpd` adapter
+- Distribution: development/test-only direct dependency of `gla-capture-linux`; the same version is already locked transitively by `flutter_rust_bridge`
+- Rationale: matches `ashpd`'s selected async backend and the existing bridge runtime
+- Alternatives considered: ashpd's async-io backend; a test-owned manual Tokio runtime
+
 ## Code generators
 
 ### flutter_rust_bridge_codegen
@@ -266,6 +306,22 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - License: LGPL-2.1-or-later
 - Purpose: Flutter Linux desktop windowing/toolkit
 - Distribution: system package; the app links the system GTK 3 runtime, not vendored
+
+### PipeWire development files
+
+- Package: `libpipewire-0.3-dev`; observed: `1.6.2-1ubuntu1.1` (includes `libspa-0.2-dev` at the same version)
+- Upstream: https://pipewire.org
+- License: MIT
+- Purpose: headers and pkg-config metadata for the Rust `pipewire`/`libspa` system bindings
+- Distribution: system build dependency; the app dynamically links the Ubuntu PipeWire runtime
+
+### GStreamer development files (Phase 3 Spike only)
+
+- Packages: `libgstreamer1.0-dev` and `libgstreamer-plugins-base1.0-dev`; observed: `1.28.2-1`
+- Upstream: https://gstreamer.freedesktop.org
+- License: LGPL-2.1-or-later
+- Purpose: build the isolated comparison Spike using `pipewiresrc`, `videoconvert` and `appsink`
+- Distribution: system development packages; GStreamer Rust crates are not adopted as product dependencies
 
 ## Resource datasets
 

@@ -1,0 +1,16 @@
+[package]
+name = "gla-capture-linux"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+ashpd = { version = "=0.13.12", default-features = false, features = ["global_shortcuts", "screencast", "tokio"] }
+futures-util = "=0.3.32"
+gla-capture = { path = "../gla-capture", version = "=0.1.0" }
+pipewire = { version = "=0.10.0", features = ["v1_2_0"] }
+thiserror = "=2.0.12"
+
+[dev-dependencies]
+tokio = { version = "=1.52.3", features = ["macros", "rt-multi-thread", "time"] }

@@ -1,6 +1,6 @@
 # Next Task
 
-Status: **Phase 2 completed and verified (2026-07-16); no next implementation task is authorized**
+Status: **Phase 3 completed and verified (2026-07-16); no next implementation task is authorized**
 
 ## Completed Phase 2
 
@@ -24,7 +24,7 @@ the newest verified compatible release, `rusqlite 0.39.0` / `libsqlite3-sys 0.37
 bundled SQLite 3.51.3. The exact rationale and licenses are recorded in
 `THIRD_PARTY_LICENSES.md`.
 
-## Verification
+## Phase 2 verification
 
 All completed on 2026-07-16:
 
@@ -39,19 +39,64 @@ All completed on 2026-07-16:
 - `.tooling/bin/cargo-cyclonedx 0.5.9 cyclonedx --format json --spec-version 1.5
   --license-strict`: non-empty CycloneDX 1.5 JSON validated for every Rust workspace crate.
 
+## Completed Phase 3
+
+Phase 3 added the portable capture contract and the selected narrow GNOME
+Wayland implementation:
+
+- the isolated direct PipeWire and GStreamer Spikes both built and captured 30
+  real 2560x1440 BGRA frames; direct `pipewire 0.10.0` was selected over
+  GStreamer because it needed 84 rather than 115 unique dependency nodes and
+  no format conversion on the supported GNOME environment;
+- `gla-capture` validates packed frames/stride, maps normalized regions across
+  resizes, bounds frame flow with drop-oldest behavior, rejects stale generation
+  results, and emits a changed region only after its configured stability wait;
+- `gla-capture-linux` probes ScreenCast/GlobalShortcuts, opens a window-only
+  Portal session, consumes the owned PipeWire FD on a stoppable worker thread,
+  negotiates packed RGB/BGR formats, and explicitly joins/closes worker, flow
+  and Portal session;
+- restore-token verification selected and restored the Fate window in a second
+  session using GNOME restore data, with a passing post-stop FD bound;
+- GlobalShortcuts registered `manual-recognize` under `dev.gla.GLA`, received a
+  real `Ctrl+Alt+Shift+R` activation, and closes explicitly; missing/failed
+  Portal registration returns the required application-button fallback.
+
+Evidence and the host-app identity constraint are recorded in
+`docs/capture-spike.md`. Exact dependencies, system libraries and rejected
+GStreamer alternative are recorded in `THIRD_PARTY_LICENSES.md`.
+
+## Phase 3 verification
+
+All completed on 2026-07-16:
+
+- `cargo test --workspace`: 44 tests passed; the 2 real-Portal tests remain
+  ignored by default so ordinary automation never opens authorization UI;
+- both ignored Portal tests were run manually and passed against the reference
+  GNOME session: ScreenCast + single-use restore token + FD bound, and
+  GlobalShortcuts registration + real activation;
+- `cargo clippy --workspace --all-targets -- -D warnings` and
+  `cargo fmt --all --check`: passed;
+- `just test`: 44 Rust tests plus 3 Flutter widget tests passed;
+- `just integration-test`: the real generated Dart-to-Rust bridge test passed;
+- `just analyze`: Rust/Dart formatting, Clippy and Flutter analyzer passed;
+- `just build`: Linux debug bundle built successfully;
+- `just doctor`: all build and capture prerequisites passed, including
+  PipeWire/SPA development metadata;
+- cargo-deny advisories, bans, licenses and sources all passed; permissive
+  PipeWire build-chain licenses are explicitly allowed, with the existing
+  `allo-isolate` metadata warning and duplicate-version warnings for
+  `getrandom`, `nom` and `shlex` reported;
+- valid non-empty CycloneDX 1.5 JSON was generated and checked for all five
+  workspace crates, then the generated reports were removed.
+
 ## Proposed next task (not authorized)
 
-Phase 3: Wayland capture Spike and production adapter, as defined in
-`todo/initial-design.md` section 11:
+Phase 4: reader side panel and the smallest real game-to-editable-text loop, as
+defined in `todo/initial-design.md` section 11. It would wire the existing
+capture adapter through `gla-ffi` to Flutter, add session/region selection UI,
+the resizable side panel and capture state, then display and edit OCR revisions.
 
-1. Prove XDG Desktop Portal ScreenCast source selection and restore-token behavior on the
-   reference GNOME Wayland environment.
-2. Compare the Rust `pipewire` crate with a GStreamer pipeline before adopting either direct
-   dependency.
-3. Implement only the selected narrow Linux adapter, normalized region mapping, bounded frame
-   flow/generation IDs, and GlobalShortcuts fallback.
-4. Verify cancellation and release of Portal sessions, PipeWire streams and file descriptors.
-
-Do not start Phase 3 or any later implementation until the user explicitly authorizes it.
+Do not start Phase 4 or any later implementation without separate explicit
+authorization.
 Do not adopt the dev-only OCR Spike tooling as product dependencies without the normal
 dependency/license review. Do not commit or push without explicit user authorization.

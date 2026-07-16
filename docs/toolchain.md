@@ -16,13 +16,15 @@ GLA targets Ubuntu 26.04 LTS + GNOME Wayland for the MVP. `scripts/doctor.sh`
 These are not pinned to an exact Ubuntu package version; doctor checks a
 documented minimum and reports the observed version.
 
-| Tool | Minimum | Observed (2026-07-15) |
+| Tool | Minimum | Observed (2026-07-16) |
 |------|---------|-----------------------|
 | Clang | 3.4 | 21.1.8 |
 | CMake | 3.13 | 4.2.3 |
 | Ninja | 1.10 | 1.13.2 |
 | pkg-config | any | 2.5.1 |
 | libgtk-3-dev | 3.24 | 3.24.52 |
+| libpipewire-0.3-dev | 1.2.0 | 1.6.2 (`1.6.2-1ubuntu1.1`) |
+| libspa-0.2-dev | matching PipeWire | 1.6.2 (`1.6.2-1ubuntu1.1`) |
 | just | any | 1.45.0 |
 
 ## Why no rustup / cargokit

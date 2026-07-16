@@ -709,7 +709,8 @@ application layers；仍须由用户另行授权具体下一阶段。
 这些不是遗漏，而是刻意延迟的技术决策：
 
 - OCR 主模型与特殊字体备用模型。
-- PipeWire 使用原生 Rust crate 还是 GStreamer。
+- ~~PipeWire 使用原生 Rust crate 还是 GStreamer。~~ Phase 3 已选择 direct
+  `pipewire 0.10.0`；GStreamer 仅保留为通过但未采用的 Spike 对照。
 - Vibrato 与 Lindera 的最终选择及其日语词典包。
 - 可合法 bundled/下载且质量可接受的日中 production dictionary dataset；这是 MVP release gate。英文、日文 production datasets 后置。
 - 外部模型、词典与数据的许可证兼容性、署名和再分发方式。
@@ -744,8 +745,7 @@ application layers；仍须由用户另行授权具体下一阶段。
 
 ## 16. 下一步建议
 
-不要立即实现完整 Flutter 应用。当前唯一获授权的实施范围是按
-`docs/ocr-spike-phase1b-r-protocol.md` 执行 **Phase 1B-R OCR 候选门槛复验**。
-原 Phase 1B conditional GO 仅保留为历史 baseline，不能再解锁 Phase 2。
-只有 Phase 1B-R 三项 gate 全部通过并由用户签字后，才可提议进入数据库、
-捕获和 UI 的完整开发；完成复验本身不会自动授权 Phase 2。
+Phase 3 已于 2026-07-16 完成：GNOME Wayland ScreenCast/restore token、direct
+PipeWire 帧、相对区域与稳定监测、有界队列/generation IDs、GlobalShortcuts
+及按钮退化均已有实现和真实环境证据。下一建议阶段是 Phase 4 阅读侧边栏，
+但完成 Phase 3 不自动授权 Phase 4；开始前仍需用户单独明确授权。

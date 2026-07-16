@@ -7,10 +7,10 @@ with optional OpenAI-compatible AI enrichment.
 The product design and phased plan live in [`todo/initial-design.md`](todo/initial-design.md).
 Repository rules are in [`AGENTS.md`](AGENTS.md).
 
-> **Status: Phase 0 (minimal bridge).** This repository currently contains only
-> a tested Flutter Linux shell wired to a Rust core through
-> [`flutter_rust_bridge`](https://github.com/fzyzcjy/flutter_rust_bridge). No
-> OCR, capture, dictionary, review or AI features exist yet.
+> **Status: Phase 3 complete.** The repository contains the tested Flutter/Rust
+> bridge, audited dictionary/OCR Spike evidence, the pure Rust domain/SQLite
+> core, and a GNOME Wayland Portal/PipeWire capture adapter. The Phase 4 reader
+> UI and later OCR/NLP/product layers are not implemented or authorized yet.
 
 ## Layout
 
@@ -24,6 +24,10 @@ app/                     Flutter Linux shell (Dart package `gla_app`, exe `gla`)
 crates/gla-ffi/          Rust FFI crate (the only Dart/Rust boundary)
   src/api/health.rs       health_check() + init
   src/frb_generated.rs    Generated FRB glue (do not hand-edit)
+crates/gla-domain/       Validated portable domain types
+crates/gla-storage-sqlite/ SQLite migrations, repositories and backup
+crates/gla-capture/      Portable frames, regions, bounded flow and stability
+crates/gla-capture-linux/ XDG Portal, PipeWire and GlobalShortcuts adapter
 scripts/doctor.sh        Read-only environment check
 justfile                 Task runner
 ```
@@ -35,6 +39,7 @@ Pinned versions and rationale: [`docs/toolchain.md`](docs/toolchain.md).
 - Flutter **3.44.6** stable (bundles Dart 3.12.2) on `PATH`
 - System Rust **1.93.1** with `rustfmt` and `clippy` (`/usr/bin/cargo`)
 - `clang`, `cmake` (≥3.13), `ninja`, `pkg-config`, `libgtk-3-dev`, `just`
+- `libpipewire-0.3-dev` (≥1.2.0) and `libspa-0.2-dev`
 
 Verify everything at once:
 

@@ -1,10 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/gla-capture",
+    "crates/gla-capture-linux",
     "crates/gla-domain",
     "crates/gla-ffi",
     "crates/gla-storage-sqlite",
 ]
 
-# Crates are added only when their implementation phase starts. Phase 2 adds
-# the pure domain and SQLite storage crates from the approved design.
+# Crates are added only when their implementation phase starts. Phase 3 adds
+# capture crates after its real Portal/PipeWire selection Spike.
