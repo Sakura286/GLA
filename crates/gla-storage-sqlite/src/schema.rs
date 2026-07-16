@@ -3,7 +3,7 @@ use rusqlite::{Connection, params};
 
 use crate::StorageError;
 
-pub const LATEST_SCHEMA_VERSION: i64 = 1;
+pub const LATEST_SCHEMA_VERSION: i64 = 2;
 
 const SCHEMA_MIGRATIONS_TABLE: &str = "
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -18,11 +18,18 @@ pub(crate) struct Migration {
     pub(crate) sql: &'static str,
 }
 
-const MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    description: "initial domain schema",
-    sql: include_str!("sql/migration_v1.sql"),
-}];
+const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        description: "initial domain schema",
+        sql: include_str!("sql/migration_v1.sql"),
+    },
+    Migration {
+        version: 2,
+        description: "reader OCR provenance and history index",
+        sql: include_str!("sql/migration_v2.sql"),
+    },
+];
 
 pub fn run_migrations(connection: &mut Connection) -> Result<(), StorageError> {
     connection.execute_batch(SCHEMA_MIGRATIONS_TABLE)?;

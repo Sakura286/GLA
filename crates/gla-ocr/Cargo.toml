@@ -1,0 +1,17 @@
+[package]
+name = "gla-ocr"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+gla-capture = { path = "../gla-capture", version = "=0.1.0" }
+gla-domain = { path = "../gla-domain", version = "=0.1.0" }
+image = { version = "=0.25.10", default-features = false, features = ["png"] }
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "download-binaries", "tls-rustls", "api-24"] }
+sha2 = { version = "=0.11.0", default-features = false }
+thiserror = "=2.0.12"
+
+[dev-dependencies]
+tempfile = "=3.19.1"

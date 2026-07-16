@@ -42,6 +42,7 @@ entity_id!(GameProfileId);
 entity_id!(CaptureSessionId);
 entity_id!(UtteranceId);
 entity_id!(UtteranceRevisionId);
+entity_id!(OcrRunId);
 entity_id!(AnalysisRunId);
 entity_id!(TokenId);
 entity_id!(DictionaryId);

@@ -3,10 +3,13 @@ resolver = "2"
 members = [
     "crates/gla-capture",
     "crates/gla-capture-linux",
+    "crates/gla-application",
     "crates/gla-domain",
     "crates/gla-ffi",
+    "crates/gla-ocr",
     "crates/gla-storage-sqlite",
 ]
 
 # Crates are added only when their implementation phase starts. Phase 3 adds
-# capture crates after its real Portal/PipeWire selection Spike.
+# capture crates after its real Portal/PipeWire selection Spike. Phase 4 adds
+# application orchestration only when the reader loop starts.

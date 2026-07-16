@@ -13,6 +13,9 @@ allow = [
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-3-Clause",
+    # Mozilla/CCADB root certificate data in webpki-roots, pulled only by the
+    # ort-sys build-time HTTPS downloader. Sharing requires retaining the text.
+    "CDLA-Permissive-2.0",
     "ISC",
     "MIT",
     "Unicode-3.0",

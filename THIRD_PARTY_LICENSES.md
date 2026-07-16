@@ -4,7 +4,7 @@ Record every direct code dependency, SDK, code generator, build tool and copied/
 
 Transitive package versions are captured by committed lockfiles (`Cargo.lock`, `app/pubspec.lock`) and will be audited with automated license/SBOM tooling; they are not duplicated manually here. OCR models and dictionary datasets use separate resource manifests with their own license files and checksums.
 
-Rust dependency audit status (2026-07-16): `.tooling/bin/cargo-deny 0.20.2 --locked check advisories bans licenses sources` reports all four checks `ok`. The sole metadata warning is the existing Phase 0 transitive `allo-isolate 0.1.27`, whose manifest uses `license-file` rather than an SPDX expression; cargo-deny identifies its bundled `LICENSE` as Apache-2.0. `.tooling/bin/cargo-cyclonedx 0.5.9 cyclonedx --format json --spec-version 1.5 --license-strict` generated and validated a non-empty CycloneDX 1.5 JSON SBOM for every Rust workspace crate. Some transitive manifests use the deprecated `MIT/Apache-2.0` separator; CycloneDX preserves those as named licenses while cargo-deny resolves and approves their actual license alternatives.
+Rust dependency audit status (2026-07-16): `.tooling/bin/cargo-deny 0.20.2 --locked check advisories bans licenses sources` reports all four checks `ok`. The sole metadata warning is the existing Phase 0 transitive `allo-isolate 0.1.27`, whose manifest uses `license-file` rather than an SPDX expression; cargo-deny identifies its bundled `LICENSE` as Apache-2.0. Phase 4 explicitly permits `CDLA-Permissive-2.0` for the Mozilla/CCADB certificate data in transitive `webpki-roots 1.0.8`, used by the `ort-sys` build-time HTTPS downloader; the license text requires preservation when that data is shared. `.tooling/bin/cargo-cyclonedx 0.5.9 cyclonedx --format json --spec-version 1.5 --license-strict` generated and validated a non-empty CycloneDX 1.5 JSON SBOM for every Rust workspace crate. Some transitive manifests use the deprecated `MIT/Apache-2.0` separator; CycloneDX preserves those as named licenses while cargo-deny resolves and approves their actual license alternatives.
 
 System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a documented compatibility minimum plus the observed version rather than an exact Ubuntu package pin.
 
@@ -174,6 +174,55 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Rationale: matches `ashpd`'s selected async backend and the existing bridge runtime
 - Alternatives considered: ashpd's async-io backend; a test-owned manual Tokio runtime
 
+### ort / ort-sys (Rust crates)
+
+- Version: `=2.0.0-rc.12` with `default-features = false` and the `std,download-binaries,tls-rustls,api-24` features
+- Upstream: https://github.com/pykeio/ort/releases/tag/v2.0.0-rc.12
+- License: MIT OR Apache-2.0
+- Purpose: safe Rust access to CPU ONNX inference for the Phase 4 meiki OCR adapter
+- Distribution: compiled into the Rust core and app; the build downloads the upstream attested static ONNX Runtime 1.24.2 CPU artifact selected by `ort-sys` and verifies its pinned SHA-256 from the crate's `dist.txt`; crate sources and transitive versions are locked in `Cargo.lock`
+- Rationale: the current maintained `ort` line supports current ONNX Runtime APIs and provides a checksum-verified static Linux artifact, avoiding host runtime drift. A disposable Phase 4 Spike loaded both exact meiki detector/recognizer models successfully. Although this release is an RC, its MSRV is Rust 1.88 (below GLA's pinned 1.93.1), it exposes the required stable inference surface, and pinning the exact release contains API churn.
+- Alternatives considered: Ubuntu `libonnxruntime1.23 1.23.2+dfsg-6ubuntu1` (loaded the models but emitted thousands of duplicate ONNX schema errors); `ort 1.16.3` (old inactive stable API/runtime line); `tract` (pure Rust, but model operator compatibility and latency are unproven); a project-owned ONNX Runtime C FFI (unsafe maintenance burden)
+
+### ONNX Runtime (static artifact via ort-sys)
+
+- Version: `1.24.2`, CPU `x86_64-unknown-linux-gnu` artifact SHA-256 `acc1cba79c337594ead1d88ca72516147aa60054c84217b53399a31caa5ba671`
+- Upstream: https://github.com/microsoft/onnxruntime/releases/tag/v1.24.2; artifact URL and checksum are pinned in `ort-sys 2.0.0-rc.12/build/download/dist.txt`
+- License: MIT
+- Purpose: CPU-capable local execution of the pinned meiki ONNX detector and recognizer
+- Distribution: downloaded at Cargo build time, checksum-verified by `ort-sys`, and statically linked into `libgla_ffi.so`; it is not a host system prerequisite
+- Rationale / alternatives: follows the selected `ort` release and removes the noisy Ubuntu runtime observed in the Phase 4 prerequisite Spike; alternatives are listed in the `ort` entry
+
+### image (Rust crate)
+
+- Version: `=0.25.10` with `default-features = false` and the `png` feature
+- Upstream: https://github.com/image-rs/image/releases/tag/v0.25.10
+- License: MIT OR Apache-2.0
+- Purpose: packed-frame conversion, bounded preview resizing, dialogue-region crops and PNG encoding without introducing OpenCV into the product
+- Distribution: compiled into `gla-ocr`/the app; source from crates.io, locked in `Cargo.lock`
+- Rationale: Rust-native image buffers and deterministic CPU resize/PNG support with narrowly selected features
+- Alternatives considered: OpenCV bindings (large C++ system dependency and much broader API); hand-written resize/PNG encoding; sending full-resolution raw frames to Flutter
+
+### sha2 (Rust crate)
+
+- Version: `=0.11.0` with `default-features = false`
+- Upstream: https://github.com/RustCrypto/hashes/tree/sha2-v0.11.0/sha2
+- License: MIT OR Apache-2.0
+- Purpose: verify installed OCR model files against the committed resource-manifest SHA-256 values before ONNX Runtime loads them
+- Distribution: compiled into `gla-ocr`/the app; source from crates.io, locked in `Cargo.lock`
+- Rationale: maintained, pure-Rust SHA-2 implementation from RustCrypto with no external runtime
+- Alternatives considered: shelling out to `sha256sum` (invalid product dependency/process boundary); trusting path names without integrity verification; a project-owned SHA-256 implementation
+
+### meikiocr algorithm reference (adapted behavior)
+
+- Version: PyPI `meikiocr 0.3.4`, matching the accepted Phase 1B-R runtime
+- Upstream: https://github.com/rtr46/meikiocr and https://pypi.org/project/meikiocr/0.3.4/
+- License: Apache-2.0 for engine code; model weights are separately LGPL-3.0 and recorded in `resources/manifests/ocr-meikiocr-v0.json`
+- Purpose: reference preprocessing, text-line detection/recognition postprocessing, confidence filtering and interval NMS semantics for the retained Rust OCR adapter
+- Distribution: no Python package, interpreter or source file is shipped. The Rust implementation is retained with explicit upstream attribution; model files remain separate, unmodified, user-replaceable on-demand resources and are never committed into the executable.
+- Rationale: preserves the benchmarked Phase 1B-R behavior while removing the dev-only Python/OpenCV runtime from the product path
+- Alternatives considered: embedding the Python Spike environment (not a supported product architecture); invoking the upstream CLI as a child process (MVP executable-plugin/process boundary violation); adopting the lower-accuracy PaddleOCR baseline
+
 ## Code generators
 
 ### flutter_rust_bridge_codegen
@@ -232,6 +281,24 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - License: BSD-3-Clause
 - Purpose: language/runtime for the Flutter app
 - Distribution: ships inside the Flutter SDK; not separately installed
+
+### Flutter localizations SDK component
+
+- Version: `3.44.6` (bundled with the pinned Flutter SDK)
+- Upstream: https://github.com/flutter/flutter/tree/3.44.6/packages/flutter_localizations
+- License: BSD-3-Clause
+- Purpose: generated Simplified Chinese localization resources for the reader UI
+- Distribution: ships inside the Flutter SDK; linked into the desktop app
+- Alternatives considered: scattered hard-coded UI strings; a project-owned localization framework
+
+### intl (Dart package)
+
+- Version: `0.20.2`
+- Upstream: https://pub.dev/packages/intl
+- License: BSD-3-Clause
+- Purpose: locale-aware message support required by Flutter `gen-l10n`
+- Distribution: resolved by Pub and shipped in the Flutter application bundle
+- Alternatives considered: hand-written message interpolation; omitting generated localization resources
 
 ### Rust toolchain (rustc + cargo)
 

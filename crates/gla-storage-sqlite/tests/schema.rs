@@ -20,7 +20,7 @@ fn names(connection: &Connection, kind: &str) -> Vec<String> {
 }
 
 #[test]
-fn migration_v1_creates_exactly_the_planned_tables_and_triggers() {
+fn migrations_create_exactly_the_planned_tables_and_triggers() {
     let (_directory, connection) = migrated_database();
     assert_eq!(
         names(&connection, "table"),
@@ -40,6 +40,7 @@ fn migration_v1_creates_exactly_the_planned_tables_and_triggers() {
             "lexeme_notes",
             "lexeme_senses",
             "media_assets",
+            "ocr_runs",
             "resource_packages",
             "review_logs",
             "review_states",

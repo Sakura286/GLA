@@ -6,8 +6,12 @@ pub enum DomainError {
     EmptyField { field: &'static str },
     #[error("{field} must be non-negative")]
     NegativeValue { field: &'static str },
+    #[error("{field} must be greater than zero")]
+    NonPositiveValue { field: &'static str },
     #[error("invalid normalized region")]
     InvalidRegion,
+    #[error("invalid confidence")]
+    InvalidConfidence,
     #[error("invalid text range")]
     InvalidTextRange,
     #[error("text range is not on UTF-8 character boundaries")]

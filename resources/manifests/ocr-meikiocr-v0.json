@@ -3,16 +3,16 @@
   "id": "ocr-meikiocr-v0",
   "kind": "ocr-model",
   "title": "meikiocr v0 — Japanese video-game text detection + recognition (ONNX)",
-  "status": "phase-1b-r best candidate; user-accepted MVP baseline (dev-only spike use; not an adopted product dependency)",
+  "status": "Phase 4 adopted MVP baseline; separately installed, checksum-verified, replaceable resource (not bundled)",
   "source_language": "ja",
   "version": "rtr46/meiki.text.detect.v0 (refs/main = a9cffa4f60cbf72ddb87edf19c6f98a01cd042e6) + rtr46/meiki.txt.recognition.v0 (refs/main = a28cf5874dc2438ebb1c86336be26bcec51e3375), fetched 2026-07-15",
   "source_url": "https://huggingface.co/rtr46/meiki.text.detect.v0 and https://huggingface.co/rtr46/meiki.txt.recognition.v0",
   "upstream": "https://github.com/rtr46/meikiocr",
   "license": "LGPL-3.0",
-  "license_note": "Both Hugging Face model repos are tagged lgpl-3.0 (verified via the HF API on 2026-07-16). The meikiocr engine package itself is Apache-2.0. LGPL-3.0 weights differ from the Apache-2.0 models used by the other candidates: product adoption requires an explicit LGPL-3.0 compliance review before bundling (the models ship as separate, user-replaceable .onnx files, which helps, but the review gate in THIRD_PARTY_LICENSES.md still applies). Dev-only spike use does not adopt them.",
+  "license_note": "Both Hugging Face model repos are tagged lgpl-3.0 (verified via the HF API on 2026-07-16). The meikiocr engine package itself is Apache-2.0. Phase 4 uses the unmodified weights as separately installed, replaceable data under $XDG_DATA_HOME/gla/models/meikiocr-v0; they are not committed, embedded or relicensed as MIT. Any future bundling or modification requires a fresh compliance review.",
   "runtime": {
-    "engine": "meikiocr 0.3.4 (Apache-2.0) on onnxruntime (MIT) + opencv-python-headless (Apache-2.0) + numpy (BSD-3-Clause)",
-    "install_location": ".tooling/ocr-spike-py311 (git-ignored spike venv; not an adopted product dependency)",
+    "engine": "GLA Rust meiki-compatible adapter on ort 2.0.0-rc.12 + statically linked ONNX Runtime 1.24.2 CPU",
+    "install_location": "$XDG_DATA_HOME/gla/models/meikiocr-v0 (or ~/.local/share/gla/models/meikiocr-v0 when XDG_DATA_HOME is unset)",
     "weights_cache": "~/.cache/huggingface/hub/models--rtr46--meiki.text.detect.v0 and models--rtr46--meiki.txt.recognition.v0"
   },
   "files": [
