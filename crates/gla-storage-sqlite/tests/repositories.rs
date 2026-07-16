@@ -141,13 +141,19 @@ fn seed_card_graph(connection: &Connection) -> (LexemeSenseId, CardId) {
         .unwrap();
     connection
         .execute(
-            "INSERT INTO lexeme_senses VALUES (?1,?2,'',NULL,'cat',?3)",
+            "INSERT INTO lexeme_senses(
+                 id,lexeme_note_id,sense_label,dictionary_entry_id,
+                 definition_snapshot,created_at
+             ) VALUES (?1,?2,'',NULL,'cat',?3)",
             [sense.to_string(), note.to_string(), now.clone()],
         )
         .unwrap();
     connection
         .execute(
-            "INSERT INTO cards VALUES (?1,?2,'recognition','cat',NULL,?3,NULL)",
+            "INSERT INTO cards(
+                 id,lexeme_sense_id,card_type,definition_snapshot,media_asset_id,
+                 created_at,deleted_at
+             ) VALUES (?1,?2,'recognition','cat',NULL,?3,NULL)",
             [card.to_string(), sense.to_string(), now],
         )
         .unwrap();

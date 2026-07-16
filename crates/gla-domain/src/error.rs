@@ -8,6 +8,10 @@ pub enum DomainError {
     NegativeValue { field: &'static str },
     #[error("{field} must be greater than zero")]
     NonPositiveValue { field: &'static str },
+    #[error("{field} is outside the supported range")]
+    ValueOutOfRange { field: &'static str },
+    #[error("invalid content-addressed media asset")]
+    InvalidMediaAsset,
     #[error("invalid normalized region")]
     InvalidRegion,
     #[error("invalid confidence")]

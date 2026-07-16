@@ -10,6 +10,7 @@ use std::os::unix::fs::OpenOptionsExt;
 
 use gla_application::{
     AppPaths, GameProfileConfig, ReaderEvent, ReaderWorker, RecognitionDeduplicator,
+    RetainedCropCache,
 };
 use gla_capture::{CaptureBackend, CaptureCapabilities, CaptureRequest, ChangeConfig, FrameFlow};
 use gla_capture_linux::{
@@ -537,6 +538,7 @@ pub fn poll_reader_event() -> Result<Option<ReaderEventDto>, String> {
         ReaderEvent::Recognized {
             generation_id,
             result,
+            retained_crop,
         } => {
             let elapsed_ms = u64::try_from(result.elapsed().as_millis())
                 .map_err(|_| "OCR 耗时超出可显示范围".to_owned())?;
@@ -569,6 +571,7 @@ pub fn poll_reader_event() -> Result<Option<ReaderEventDto>, String> {
                 "识别完成".into()
             };
             let mut utterance_id = None;
+            let mut message = None;
             if !result.text().is_empty() {
                 let session_id = state
                     .active
@@ -597,6 +600,22 @@ pub fn poll_reader_event() -> Result<Option<ReaderEventDto>, String> {
                     .ok_or_else(|| "SQLite 尚未初始化".to_owned())?;
                 SqliteReaderRepository::record_recognition(connection, &utterance, &run)
                     .map_err(|error| error.to_string())?;
+                if let Some(crop) = retained_crop {
+                    let cache_result = state
+                        .paths
+                        .as_ref()
+                        .ok_or_else(|| "应用路径尚未初始化".to_owned())
+                        .and_then(|paths| {
+                            RetainedCropCache::new(&paths.cache)
+                                .store(id, &crop.png_bytes)
+                                .map(|_| ())
+                                .map_err(|error| error.to_string())
+                        });
+                    if cache_result.is_err() {
+                        message =
+                            Some("识别已保存，但收藏截图缓存失败；仍可收藏为纯文本卡片".into());
+                    }
+                }
                 utterance_id = Some(id.to_string());
             }
             Ok(Some(ReaderEventDto {
@@ -608,7 +627,7 @@ pub fn poll_reader_event() -> Result<Option<ReaderEventDto>, String> {
                 elapsed_ms: Some(elapsed_ms),
                 engine_name: Some(result.engine_name().to_owned()),
                 model_version: Some(result.model_version().to_owned()),
-                message: None,
+                message,
             }))
         }
     }

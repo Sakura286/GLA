@@ -66,7 +66,7 @@ fn phase4_migration_adds_ocr_provenance_without_changing_original_text() {
             "created_at",
         ]
     );
-    assert_eq!(LATEST_SCHEMA_VERSION, 3);
+    assert_eq!(LATEST_SCHEMA_VERSION, 4);
 }
 
 #[test]
@@ -111,7 +111,17 @@ fn phase5_migration_preserves_phase4_rows_and_normalizes_new_state() {
                  ('10000000-0000-4000-8000-000000000010','analyzer','v1','https://example.test','MIT','abc',1,'2026-07-15T00:00:00.000Z');
              INSERT INTO user_reading_overrides VALUES
                  ('10000000-0000-4000-8000-000000000011','今日','きょう','2026-07-15T00:00:00.000Z'),
-                 ('10000000-0000-4000-8000-000000000012','今日','こんにち','2026-07-15T00:00:01.000Z');",
+                 ('10000000-0000-4000-8000-000000000012','今日','こんにち','2026-07-15T00:00:01.000Z');
+             INSERT INTO lexeme_notes VALUES
+                 ('10000000-0000-4000-8000-000000000013','学ぶ','まなぶ','2026-07-15T00:00:00.000Z');
+             INSERT INTO lexeme_senses VALUES
+                 ('10000000-0000-4000-8000-000000000014','10000000-0000-4000-8000-000000000013','legacy-sense',NULL,'学习','2026-07-15T00:00:00.000Z');
+             INSERT INTO cards VALUES
+                 ('10000000-0000-4000-8000-000000000015','10000000-0000-4000-8000-000000000014','recognition','学习',NULL,'2026-07-15T00:00:00.000Z',NULL);
+             INSERT INTO review_states VALUES
+                 ('10000000-0000-4000-8000-000000000016','10000000-0000-4000-8000-000000000015','2026-07-15T00:00:00.000Z',0.0,0.0,0,0,0,0,'2026-07-15T00:00:00.000Z');
+             INSERT INTO review_logs VALUES
+                 ('10000000-0000-4000-8000-000000000017','10000000-0000-4000-8000-000000000015','good','2026-07-15T00:00:00.000Z',0,1,2.0,3.0);",
         )
         .unwrap();
 
@@ -162,4 +172,184 @@ fn phase5_migration_preserves_phase4_rows_and_normalizes_new_state() {
         overrides,
         vec![("きょう".into(), 0), ("こんにち".into(), 1)]
     );
+    let legacy_sense: (String, i64) = connection
+        .query_row(
+            "SELECT sense_key, user_modified FROM lexeme_senses",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_sense,
+        ("legacy:10000000-0000-4000-8000-000000000014".into(), 1)
+    );
+    let legacy_state: (String, Option<f64>, Option<String>) = connection
+        .query_row(
+            "SELECT scheduler_config_id, stability, last_reviewed_at FROM review_states",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_state,
+        ("00000000-0000-4000-8000-000000000004".into(), None, None)
+    );
+    let legacy_log: (String, String, String) = connection
+        .query_row(
+            "SELECT prompt_id, parameters_hash, quota_class FROM review_logs",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_log,
+        (
+            "legacy:10000000-0000-4000-8000-000000000017".into(),
+            "legacy_unversioned".into(),
+            "legacy_unclassified".into()
+        )
+    );
+}
+
+#[test]
+fn phase6_migration_adds_versioned_scheduler_settings() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("phase6.db");
+    let mut connection = open_connection(&path).unwrap();
+
+    run_migrations(&mut connection).unwrap();
+
+    let versions: Vec<i64> = connection
+        .prepare("SELECT version FROM schema_migrations ORDER BY version")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4]);
+
+    let legacy_config: (String, String, String) = connection
+        .query_row(
+            "SELECT algorithm, wrapper_policy_version, upstream_crate_version
+             FROM scheduler_configs",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        legacy_config,
+        (
+            "legacy_unversioned".into(),
+            "legacy_unversioned".into(),
+            "legacy_unversioned".into()
+        )
+    );
+
+    let settings: (i64, i64) = connection
+        .query_row(
+            "SELECT new_limit, review_limit FROM review_settings WHERE id = 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(settings, (20, 200));
+}
+
+#[test]
+fn phase6_migration_adds_exact_collection_identity_columns() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("phase6-collection.db");
+    let mut connection = open_connection(&path).unwrap();
+
+    run_migrations(&mut connection).unwrap();
+
+    let columns = |table: &str| -> Vec<String> {
+        connection
+            .prepare(&format!(
+                "SELECT name FROM pragma_table_info('{table}') ORDER BY cid"
+            ))
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+
+    let sense_columns = columns("lexeme_senses");
+    for expected in [
+        "sense_key",
+        "source_dictionary_id",
+        "source_dictionary_version",
+        "source_entry_key",
+        "source_sense_ordinal",
+        "original_definition_snapshot",
+        "displayed_definition_snapshot",
+        "source_title",
+        "source_license",
+        "attribution_url",
+        "transform_metadata_json",
+        "user_modified",
+    ] {
+        assert!(sense_columns.iter().any(|column| column == expected));
+    }
+    assert!(
+        columns("examples")
+            .iter()
+            .any(|column| column == "token_id")
+    );
+    assert!(
+        columns("examples")
+            .iter()
+            .any(|column| column == "media_asset_id")
+    );
+    assert!(
+        columns("cards")
+            .iter()
+            .any(|column| column == "primary_example_id")
+    );
+    assert!(
+        columns("resource_packages")
+            .iter()
+            .any(|column| column == "origin")
+    );
+}
+
+#[test]
+fn phase6_migration_versions_review_state_and_log_rows() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("phase6-review.db");
+    let mut connection = open_connection(&path).unwrap();
+
+    run_migrations(&mut connection).unwrap();
+
+    let columns = |table: &str| -> Vec<String> {
+        connection
+            .prepare(&format!(
+                "SELECT name FROM pragma_table_info('{table}') ORDER BY cid"
+            ))
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let state_columns = columns("review_states");
+    for expected in ["scheduler_config_id", "state_revision", "last_reviewed_at"] {
+        assert!(state_columns.iter().any(|column| column == expected));
+    }
+    let log_columns = columns("review_logs");
+    for expected in [
+        "prompt_id",
+        "scheduler_config_id",
+        "parameters_hash",
+        "state_revision_before",
+        "state_revision_after",
+        "due_at_before",
+        "due_at_after",
+        "study_day",
+        "utc_offset_minutes",
+        "quota_class",
+    ] {
+        assert!(log_columns.iter().any(|column| column == expected));
+    }
 }

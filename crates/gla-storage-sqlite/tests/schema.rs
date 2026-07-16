@@ -44,7 +44,9 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
             "ocr_runs",
             "resource_packages",
             "review_logs",
+            "review_settings",
             "review_states",
+            "scheduler_configs",
             "schema_migrations",
             "tokens",
             "user_reading_overrides",
@@ -57,8 +59,12 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
         vec![
             "trg_ai_usage_no_delete",
             "trg_ai_usage_no_update",
+            "trg_media_assets_validate_insert",
+            "trg_media_assets_validate_update",
             "trg_review_logs_no_delete",
             "trg_review_logs_no_update",
+            "trg_scheduler_configs_no_delete",
+            "trg_scheduler_configs_no_update",
             "trg_tokens_no_overlap_insert",
             "trg_tokens_no_overlap_update",
             "trg_utterances_immutable_original",
@@ -174,6 +180,38 @@ fn schema_enforces_shapes_ranges_and_identity_uniqueness() {
     );
 }
 
+#[test]
+fn phase6_schema_rejects_non_content_addressed_media() {
+    let (_directory, connection) = migrated_database();
+    let now = "2026-07-17T00:00:00.000Z";
+
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO media_assets(
+                     id,content_hash,relative_path,media_type,created_at
+                 ) VALUES (?1,'short','media/sha256/short.png','image/png',?2)",
+                ["30000000-0000-4000-8000-000000000001", now],
+            )
+            .is_err()
+    );
+
+    let hash = "a".repeat(64);
+    connection
+        .execute(
+            "INSERT INTO media_assets(
+                 id,content_hash,relative_path,media_type,created_at
+             ) VALUES (?1,?2,?3,'image/png',?4)",
+            [
+                "30000000-0000-4000-8000-000000000002",
+                hash.as_str(),
+                format!("media/sha256/{hash}.png").as_str(),
+                now,
+            ],
+        )
+        .unwrap();
+}
+
 fn seed_append_only_graph(connection: &Connection) {
     connection.execute_batch(
         "INSERT INTO games VALUES ('10000000-0000-4000-8000-000000000001','game',NULL,'2026-07-15T00:00:00.000Z');
@@ -181,9 +219,18 @@ fn seed_append_only_graph(connection: &Connection) {
          INSERT INTO utterances VALUES ('10000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','原文',NULL,'2026-07-15T00:00:00.000Z');
          INSERT INTO utterance_revisions VALUES ('10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000003',0,'原文','initial_ocr','2026-07-15T00:00:00.000Z');
          INSERT INTO lexeme_notes VALUES ('10000000-0000-4000-8000-000000000005','猫','ねこ','2026-07-15T00:00:00.000Z');
-         INSERT INTO lexeme_senses VALUES ('10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005','',NULL,'cat','2026-07-15T00:00:00.000Z');
-         INSERT INTO cards VALUES ('10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000006','recognition','cat',NULL,'2026-07-15T00:00:00.000Z',NULL);
-         INSERT INTO review_logs VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000007','good','2026-07-15T00:00:00.000Z',0,1,1.0,1.0);
+         INSERT INTO lexeme_senses(
+             id,lexeme_note_id,sense_label,dictionary_entry_id,
+             definition_snapshot,created_at
+         ) VALUES ('10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005','',NULL,'cat','2026-07-15T00:00:00.000Z');
+         INSERT INTO cards(
+             id,lexeme_sense_id,card_type,definition_snapshot,media_asset_id,
+             created_at,deleted_at
+         ) VALUES ('10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000006','recognition','cat',NULL,'2026-07-15T00:00:00.000Z',NULL);
+         INSERT INTO review_logs(
+             id,card_id,rating,reviewed_at,elapsed_days,scheduled_days,
+             stability,difficulty
+         ) VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000007','good','2026-07-15T00:00:00.000Z',0,1,1.0,1.0);
          INSERT INTO ai_providers VALUES ('10000000-0000-4000-8000-000000000009','provider','https://example.test','model','2026-07-15T00:00:00.000Z');
          INSERT INTO ai_requests VALUES ('10000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000004','zh-CN','p1','s1','2026-07-15T00:00:00.000Z');
          INSERT INTO ai_usage_ledger VALUES ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000009','model',1,10,5,'reported',NULL,'2026-07-15T00:00:00.000Z');"

@@ -54,6 +54,8 @@ entity_id!(MediaAssetId);
 entity_id!(CardId);
 entity_id!(ReviewStateId);
 entity_id!(ReviewLogId);
+entity_id!(SchedulerConfigId);
+entity_id!(ReviewPromptId);
 entity_id!(AiProviderId);
 entity_id!(AiRequestId);
 entity_id!(AiUsageId);

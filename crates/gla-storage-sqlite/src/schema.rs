@@ -3,7 +3,7 @@ use rusqlite::{Connection, params};
 
 use crate::StorageError;
 
-pub const LATEST_SCHEMA_VERSION: i64 = 3;
+pub const LATEST_SCHEMA_VERSION: i64 = 4;
 
 const SCHEMA_MIGRATIONS_TABLE: &str = "
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -33,6 +33,11 @@ const MIGRATIONS: &[Migration] = &[
         version: 3,
         description: "Japanese analysis and versioned dictionary resources",
         sql: include_str!("sql/migration_v3.sql"),
+    },
+    Migration {
+        version: 4,
+        description: "vocabulary collection, FSRS review, backup metadata",
+        sql: include_str!("sql/migration_v4.sql"),
     },
 ];
 

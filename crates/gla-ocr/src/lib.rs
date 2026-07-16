@@ -8,7 +8,7 @@ mod meiki;
 mod pixels;
 
 pub use meiki::{MeikiModelPaths, MeikiOcrEngine};
-pub use pixels::{FramePreview, encode_preview_png};
+pub use pixels::{FramePreview, RegionCrop, encode_preview_png, encode_region_png};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct OcrResult {

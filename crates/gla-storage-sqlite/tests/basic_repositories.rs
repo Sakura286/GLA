@@ -114,8 +114,14 @@ fn analysis_examples_review_state_and_ai_request_round_trip() {
          INSERT INTO utterances VALUES ('{utterance_id}','{session_id}','原文',NULL,'{}');
          INSERT INTO utterance_revisions VALUES ('{revision_id}','{utterance_id}',0,'原文','initial_ocr','{}');
          INSERT INTO lexeme_notes VALUES ('{note_id}','猫','ねこ','{}');
-         INSERT INTO lexeme_senses VALUES ('20000000-0000-4000-8000-000000000001','{note_id}','',NULL,'cat','{}');
-         INSERT INTO cards VALUES ('{card_id}','20000000-0000-4000-8000-000000000001','recognition','cat',NULL,'{}',NULL);",
+         INSERT INTO lexeme_senses(
+             id,lexeme_note_id,sense_label,dictionary_entry_id,
+             definition_snapshot,created_at
+         ) VALUES ('20000000-0000-4000-8000-000000000001','{note_id}','',NULL,'cat','{}');
+         INSERT INTO cards(
+             id,lexeme_sense_id,card_type,definition_snapshot,media_asset_id,
+             created_at,deleted_at
+         ) VALUES ('{card_id}','20000000-0000-4000-8000-000000000001','recognition','cat',NULL,'{}',NULL);",
         now.to_storage_string(), now.to_storage_string(), now.to_storage_string(),
         now.to_storage_string(), now.to_storage_string(), now.to_storage_string(), now.to_storage_string()
     )).unwrap();
@@ -220,10 +226,11 @@ fn game_and_capture_repositories_round_trip_validated_entities() {
 fn media_resource_and_reading_override_repositories_round_trip() {
     let (_directory, mut connection) = database();
     let now = Timestamp::now();
+    let media_hash = "a".repeat(64);
     let media = MediaAsset::new(
         MediaAssetId::new(),
-        "sha256".into(),
-        "captures/a.png".into(),
+        media_hash.clone(),
+        format!("media/sha256/{media_hash}.png"),
         "image/png".into(),
         now,
     )

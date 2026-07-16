@@ -6,6 +6,7 @@ mod profile;
 mod reader;
 mod recognition_dedup;
 mod resources;
+mod retained_crop;
 
 pub use analysis::{AnalysisLimits, AnalysisServiceError, CompletedAnalysis, analyze_revision};
 pub use language::{InstalledLanguageError, load_phase5_analyzer, open_phase5_dictionary};
@@ -18,3 +19,4 @@ pub use resources::{
     Phase5InstallResult, Phase5ResourceError, Phase5ResourceInstaller, ResourceInstallProgress,
     ResourceInstallStage, phase5_active_versions, phase5_analyzer_spec, phase5_dictionary_spec,
 };
+pub use retained_crop::{CropCleanupReport, PromotedCrop, RetainedCropCache, RetainedCropError};

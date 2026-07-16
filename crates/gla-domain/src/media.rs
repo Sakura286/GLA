@@ -19,14 +19,13 @@ impl MediaAsset {
         media_type: String,
         created_at: Timestamp,
     ) -> Result<Self, DomainError> {
-        for (field, value) in [
-            ("content_hash", content_hash.as_str()),
-            ("relative_path", relative_path.as_str()),
-            ("media_type", media_type.as_str()),
-        ] {
-            if value.is_empty() {
-                return Err(DomainError::EmptyField { field });
-            }
+        let valid_hash = content_hash.len() == 64
+            && content_hash
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+        let expected_path = format!("media/sha256/{content_hash}.png");
+        if !valid_hash || relative_path != expected_path || media_type != "image/png" {
+            return Err(DomainError::InvalidMediaAsset);
         }
         Ok(Self {
             id,
@@ -50,5 +49,46 @@ impl MediaAsset {
     }
     pub const fn created_at(&self) -> Timestamp {
         self.created_at
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MediaAsset;
+    use crate::{DomainError, MediaAssetId, Timestamp};
+
+    #[test]
+    fn media_asset_requires_sha256_derived_png_identity() {
+        let hash = "a".repeat(64);
+        assert!(
+            MediaAsset::new(
+                MediaAssetId::new(),
+                hash.clone(),
+                format!("media/sha256/{hash}.png"),
+                "image/png".into(),
+                Timestamp::now(),
+            )
+            .is_ok()
+        );
+        assert_eq!(
+            MediaAsset::new(
+                MediaAssetId::new(),
+                "not-a-sha256".into(),
+                "media/sha256/not-a-sha256.png".into(),
+                "image/png".into(),
+                Timestamp::now(),
+            ),
+            Err(DomainError::InvalidMediaAsset)
+        );
+        assert_eq!(
+            MediaAsset::new(
+                MediaAssetId::new(),
+                hash,
+                "../escape.png".into(),
+                "image/png".into(),
+                Timestamp::now(),
+            ),
+            Err(DomainError::InvalidMediaAsset)
+        );
     }
 }

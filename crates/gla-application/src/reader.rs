@@ -10,7 +10,7 @@ use std::{
 
 use gla_capture::{CapturedFrame, ChangeConfig, FrameFlow, MonitorEvent, StabilityMonitor};
 use gla_domain::NormalizedRegion;
-use gla_ocr::{OcrEngine, OcrResult};
+use gla_ocr::{OcrEngine, OcrResult, RegionCrop, encode_region_png};
 use thiserror::Error;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -22,6 +22,7 @@ pub enum ReaderEvent {
     Recognized {
         generation_id: u64,
         result: OcrResult,
+        retained_crop: Option<RegionCrop>,
     },
     OcrFailed {
         generation_id: u64,
@@ -285,9 +286,21 @@ impl ReaderWorker {
                     continue;
                 }
                 let event = match result {
-                    Ok(result) => ReaderEvent::Recognized {
+                    Ok(result) if result.text().is_empty() => ReaderEvent::Recognized {
                         generation_id: job.generation_id,
                         result,
+                        retained_crop: None,
+                    },
+                    Ok(result) => match encode_region_png(&job.frame, region) {
+                        Ok(retained_crop) => ReaderEvent::Recognized {
+                            generation_id: job.generation_id,
+                            result,
+                            retained_crop: Some(retained_crop),
+                        },
+                        Err(error) => ReaderEvent::OcrFailed {
+                            generation_id: job.generation_id,
+                            message: error.to_string(),
+                        },
                     },
                     Err(error) => ReaderEvent::OcrFailed {
                         generation_id: job.generation_id,
@@ -444,13 +457,22 @@ mod tests {
         let mut recognized = None;
         for _ in 0..5 {
             let event = worker.recv_timeout(Duration::from_millis(100)).unwrap();
-            if let ReaderEvent::Recognized { result, .. } = event {
-                recognized = Some(result);
+            if let ReaderEvent::Recognized {
+                result,
+                retained_crop,
+                ..
+            } = event
+            {
+                recognized = Some((result, retained_crop));
                 break;
             }
         }
 
-        assert_eq!(recognized.unwrap().text(), "認識結果");
+        let (result, crop) = recognized.unwrap();
+        assert_eq!(result.text(), "認識結果");
+        let crop = crop.expect("non-empty recognized text retains its dialogue crop");
+        assert_eq!((crop.width, crop.height), (2, 2));
+        assert!(!crop.png_bytes.is_empty());
         worker.stop().unwrap();
     }
 

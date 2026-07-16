@@ -1,9 +1,107 @@
 use serde::Serialize;
 
 use crate::{
-    DictionaryEntryId, DomainError, ExampleId, LexemeNoteId, LexemeSenseId, Timestamp,
-    UtteranceRevisionId,
+    DictionaryEntryId, DictionaryId, DomainError, ExampleId, LexemeNoteId, LexemeSenseId,
+    Timestamp, UtteranceRevisionId,
 };
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DictionarySenseSnapshot {
+    dictionary_id: DictionaryId,
+    dictionary_version: String,
+    entry_key: String,
+    sense_ordinal: u32,
+    original_definition: String,
+    displayed_definition: String,
+    source_title: String,
+    source_license: String,
+    attribution_url: String,
+    transform_metadata_json: String,
+}
+
+impl DictionarySenseSnapshot {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        dictionary_id: DictionaryId,
+        dictionary_version: String,
+        entry_key: String,
+        sense_ordinal: u32,
+        original_definition: String,
+        displayed_definition: String,
+        source_title: String,
+        source_license: String,
+        attribution_url: String,
+        transform_metadata_json: String,
+    ) -> Result<Self, DomainError> {
+        for (field, value) in [
+            ("dictionary_version", dictionary_version.as_str()),
+            ("entry_key", entry_key.as_str()),
+            ("original_definition", original_definition.as_str()),
+            ("displayed_definition", displayed_definition.as_str()),
+            ("source_title", source_title.as_str()),
+            ("source_license", source_license.as_str()),
+            ("attribution_url", attribution_url.as_str()),
+            ("transform_metadata_json", transform_metadata_json.as_str()),
+        ] {
+            if value.is_empty() {
+                return Err(DomainError::EmptyField { field });
+            }
+        }
+        Ok(Self {
+            dictionary_id,
+            dictionary_version,
+            entry_key,
+            sense_ordinal,
+            original_definition,
+            displayed_definition,
+            source_title,
+            source_license,
+            attribution_url,
+            transform_metadata_json,
+        })
+    }
+
+    pub fn exact_source_key(&self) -> String {
+        format!(
+            "source:{}:{}:{}:{}",
+            self.dictionary_id,
+            self.entry_key.len(),
+            self.entry_key,
+            self.sense_ordinal
+        )
+    }
+
+    pub const fn dictionary_id(&self) -> DictionaryId {
+        self.dictionary_id
+    }
+    pub fn dictionary_version(&self) -> &str {
+        &self.dictionary_version
+    }
+    pub fn entry_key(&self) -> &str {
+        &self.entry_key
+    }
+    pub const fn sense_ordinal(&self) -> u32 {
+        self.sense_ordinal
+    }
+    pub fn original_definition(&self) -> &str {
+        &self.original_definition
+    }
+    pub fn displayed_definition(&self) -> &str {
+        &self.displayed_definition
+    }
+    pub fn source_title(&self) -> &str {
+        &self.source_title
+    }
+    pub fn source_license(&self) -> &str {
+        &self.source_license
+    }
+    pub fn attribution_url(&self) -> &str {
+        &self.attribution_url
+    }
+    pub fn transform_metadata_json(&self) -> &str {
+        &self.transform_metadata_json
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct LexemeNote {
@@ -149,8 +247,8 @@ impl Example {
 
 #[cfg(test)]
 mod tests {
-    use super::LexemeNote;
-    use crate::{DomainError, LexemeNoteId, Timestamp};
+    use super::{DictionarySenseSnapshot, LexemeNote};
+    use crate::{DictionaryId, DomainError, LexemeNoteId, Timestamp};
 
     #[test]
     fn unknown_reading_is_empty_but_lemma_must_not_be_empty() {
@@ -160,5 +258,72 @@ mod tests {
             LexemeNote::new(LexemeNoteId::new(), "".into(), "ねこ".into(), now),
             Err(DomainError::EmptyField { field: "lemma" })
         );
+    }
+
+    fn snapshot(version: &str, entry_key: &str, ordinal: u32) -> DictionarySenseSnapshot {
+        DictionarySenseSnapshot::new(
+            DictionaryId::new(),
+            version.into(),
+            entry_key.into(),
+            ordinal,
+            "學習".into(),
+            "学习".into(),
+            "fixture".into(),
+            "CC-BY-SA-4.0".into(),
+            "https://example.invalid/entry".into(),
+            "{}".into(),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn exact_source_identity_excludes_version_but_includes_entry_and_ordinal() {
+        let dictionary_id = DictionaryId::new();
+        let make = |version: &str, entry: &str, ordinal: u32| {
+            DictionarySenseSnapshot::new(
+                dictionary_id,
+                version.into(),
+                entry.into(),
+                ordinal,
+                "學習".into(),
+                "学习".into(),
+                "fixture".into(),
+                "CC-BY-SA-4.0".into(),
+                "https://example.invalid/entry".into(),
+                "{}".into(),
+            )
+            .unwrap()
+        };
+
+        assert_eq!(
+            make("v1", "entry", 0).exact_source_key(),
+            make("v2", "entry", 0).exact_source_key()
+        );
+        assert_ne!(
+            make("v1", "entry", 0).exact_source_key(),
+            make("v1", "entry", 1).exact_source_key()
+        );
+    }
+
+    #[test]
+    fn dictionary_snapshot_rejects_empty_provenance() {
+        assert_eq!(
+            DictionarySenseSnapshot::new(
+                DictionaryId::new(),
+                "v1".into(),
+                "entry".into(),
+                0,
+                "".into(),
+                "学习".into(),
+                "fixture".into(),
+                "CC-BY-SA-4.0".into(),
+                "https://example.invalid/entry".into(),
+                "{}".into(),
+            ),
+            Err(DomainError::EmptyField {
+                field: "original_definition"
+            })
+        );
+        let _ = snapshot("v1", "entry", 0);
     }
 }

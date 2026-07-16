@@ -11,6 +11,36 @@ pub struct FramePreview {
     pub height: u32,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegionCrop {
+    pub png_bytes: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
+
+pub fn encode_region_png(
+    frame: &CapturedFrame,
+    region: NormalizedRegion,
+) -> Result<RegionCrop, OcrError> {
+    let image = frame_region_to_rgb(frame, region)?;
+    let width = image.width();
+    let height = image.height();
+    let mut png_bytes = Vec::new();
+    PngEncoder::new(&mut png_bytes)
+        .write_image(
+            image.as_raw(),
+            width,
+            height,
+            image::ExtendedColorType::Rgb8,
+        )
+        .map_err(|error| OcrError::InvalidFrame(format!("cannot encode region PNG: {error}")))?;
+    Ok(RegionCrop {
+        png_bytes,
+        width,
+        height,
+    })
+}
+
 pub fn encode_preview_png(
     frame: &CapturedFrame,
     max_width: u32,
@@ -94,7 +124,7 @@ mod tests {
     use gla_capture::{CapturedFrame, FrameSequence, PixelFormat};
     use gla_domain::NormalizedRegion;
 
-    use super::frame_region_to_rgb;
+    use super::{encode_region_png, frame_region_to_rgb};
 
     #[test]
     fn region_crop_converts_bgra_and_ignores_stride_padding() {
@@ -141,5 +171,26 @@ mod tests {
                 .unwrap();
         assert_eq!(decoded.width(), 2);
         assert_eq!(decoded.height(), 1);
+    }
+
+    #[test]
+    fn retained_png_contains_only_the_selected_dialogue_region() {
+        let frame = CapturedFrame::new(
+            FrameSequence::new(1),
+            4,
+            2,
+            16,
+            PixelFormat::Bgra8888,
+            Arc::<[u8]>::from(vec![128; 32]),
+        )
+        .unwrap();
+        let region = NormalizedRegion::new(0.5, 0.0, 0.5, 1.0).unwrap();
+
+        let crop = encode_region_png(&frame, region).unwrap();
+
+        assert_eq!((crop.width, crop.height), (2, 2));
+        let decoded =
+            image::load_from_memory_with_format(&crop.png_bytes, image::ImageFormat::Png).unwrap();
+        assert_eq!((decoded.width(), decoded.height()), (2, 2));
     }
 }
