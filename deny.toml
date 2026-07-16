@@ -27,6 +27,10 @@ allow = [
     "CDLA-Permissive-2.0",
     "ISC",
     "MIT",
+    # priority-queue 2.7.0 through fsrs 6.6.1. GLA selects the unmodified
+    # MPL alternative; source-build distribution and future binary obligations
+    # are recorded in THIRD_PARTY_LICENSES.md and the Phase 6 audit.
+    "MPL-2.0",
     "Unicode-3.0",
     "Zlib",
 ]

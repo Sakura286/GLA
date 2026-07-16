@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "positive-offset-before-local-midnight",
+      "utc": "2026-07-17T15:59:59.999Z",
+      "offset_minutes": 480,
+      "expected_study_day": "2026-07-17"
+    },
+    {
+      "id": "positive-offset-at-local-midnight",
+      "utc": "2026-07-17T16:00:00.000Z",
+      "offset_minutes": 480,
+      "expected_study_day": "2026-07-18"
+    },
+    {
+      "id": "negative-offset-previous-local-day",
+      "utc": "2026-07-17T03:30:00.000Z",
+      "offset_minutes": -420,
+      "expected_study_day": "2026-07-16"
+    },
+    {
+      "id": "same-utc-different-offset-does-not-reclassify-log",
+      "accepted_utc": "2026-11-01T06:30:00.000Z",
+      "accepted_offset_minutes": -240,
+      "accepted_study_day": "2026-11-01",
+      "later_offset_minutes": -300,
+      "expected_persisted_study_day": "2026-11-01"
+    },
+    {
+      "id": "session-crosses-midnight",
+      "session_started_utc": "2026-07-17T15:59:00.000Z",
+      "session_offset_minutes": 480,
+      "submission_utc": "2026-07-17T16:00:00.000Z",
+      "submission_offset_minutes": 480,
+      "expected": "session_expired"
+    }
+  ]
+}

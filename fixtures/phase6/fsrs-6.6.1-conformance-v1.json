@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "source": {
+    "crate": "fsrs",
+    "version": "6.6.1",
+    "commit": "85df5bec9e2e8c50fece9bd7821fec52371ae20e",
+    "upstream": "https://github.com/open-spaced-repetition/fsrs-rs",
+    "license": "BSD-3-Clause",
+    "api": "FSRS::next_states",
+    "numeric_type": "f32"
+  },
+  "wrapper_policy": {
+    "version": "gla-fsrs-wrapper-v1",
+    "rounding": "nearest whole day",
+    "minimum_interval_days": 1,
+    "default_maximum_interval_days": 36500,
+    "fuzzing": false,
+    "absolute_tolerance": 0.00001
+  },
+  "cases": [
+    {
+      "id": "new-default-retention",
+      "input": {
+        "memory_state": null,
+        "desired_retention": 0.9,
+        "elapsed_days": 0
+      },
+      "expected": {
+        "again": {"interval": 0.211999997, "stability": 0.211999997, "difficulty": 6.413300037, "rounded_days": 1},
+        "hard": {"interval": 1.293099999, "stability": 1.293099999, "difficulty": 5.112170696, "rounded_days": 1},
+        "good": {"interval": 2.306499958, "stability": 2.306499958, "difficulty": 2.118103981, "rounded_days": 2},
+        "easy": {"interval": 8.295599937, "stability": 8.295599937, "difficulty": 1.0, "rounded_days": 8}
+      }
+    },
+    {
+      "id": "good-new-state-after-four-days",
+      "input": {
+        "memory_state": {"stability": 2.306499958, "difficulty": 2.118103981},
+        "desired_retention": 0.9,
+        "elapsed_days": 4
+      },
+      "expected": {
+        "again": {"interval": 0.661416590, "stability": 0.661416590, "difficulty": 7.394502163, "rounded_days": 1},
+        "hard": {"interval": 10.648383141, "stability": 10.648383141, "difficulty": 4.752858162, "rounded_days": 11},
+        "good": {"interval": 16.177272797, "stability": 16.177272797, "difficulty": 2.111214161, "rounded_days": 16},
+        "easy": {"interval": 28.285072327, "stability": 28.285072327, "difficulty": 1.0, "rounded_days": 28}
+      }
+    },
+    {
+      "id": "overdue-higher-retention",
+      "input": {
+        "memory_state": {"stability": 12.5, "difficulty": 6.25},
+        "desired_retention": 0.95,
+        "elapsed_days": 37
+      },
+      "expected": {
+        "again": {"interval": 0.716208518, "stability": 1.779140592, "difficulty": 8.752629280, "rounded_days": 1},
+        "hard": {"interval": 15.015586853, "stability": 37.300365448, "difficulty": 7.495803833, "rounded_days": 15},
+        "good": {"interval": 21.632587433, "stability": 53.737724304, "difficulty": 6.238978386, "rounded_days": 22},
+        "easy": {"interval": 36.123256683, "stability": 89.734130859, "difficulty": 4.982152939, "rounded_days": 36}
+      }
+    }
+  ]
+}

@@ -168,7 +168,8 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Upstream: https://github.com/RustCrypto/hashes
 - License: MIT OR Apache-2.0
 - Purpose: streaming SHA-256 verification of analyzer and dictionary resources
-  before parsing or activation
+  before parsing or activation, plus Phase 6 content-addressed retained-media
+  promotion in `gla-application`
 - Distribution: compiled into the Rust core and app; source from crates.io,
   locked in `Cargo.lock`
 - Rationale: established pure-Rust implementation already present in the locked
@@ -213,7 +214,8 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Upstream: https://github.com/zip-rs/zip2
 - License: MIT
 - Purpose: bounded parsing of the documented Yomitan-compatible dictionary ZIP
-  subset and creation of project-owned synthetic test archives
+  subset, Phase 6 archive v1 creation/validation, and creation of project-owned
+  synthetic test archives
 - Distribution: compiled into the Rust core and app with
   `default-features = false` and only `deflate-flate2-zlib-rs`; source from
   crates.io, locked in `Cargo.lock`
@@ -223,6 +225,44 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Alternatives considered: `rawzip` (more security policy left to the caller);
   system `unzip` (external process and extraction surface); hand-written ZIP
   central-directory parsing
+
+### fsrs (Rust crate)
+
+- Version: `=6.6.1`, release source commit
+  `85df5bec9e2e8c50fece9bd7821fec52371ae20e`
+- Upstream: https://github.com/open-spaced-repetition/fsrs-rs
+- License: BSD-3-Clause
+- Purpose: FSRS-6 four-rating state transitions behind the project-owned
+  `gla-srs` wrapper; optimizer, simulator, training and fuzzing are unused
+- Distribution: compiled into the Rust core/app with default features disabled;
+  source from crates.io and exact transitive versions locked in `Cargo.lock`
+- Rationale: exposes the 21-parameter FSRS-6 `MemoryState` and deterministic
+  four-outcome `next_states()` API required for versioned conformance/replay;
+  it compiled and ran on pinned Rust 1.93.1
+- Alternatives considered: `rs-fsrs 1.2.1` (MIT and scheduler-only, but its
+  published 19-weight/fixed-decay implementation is FSRS-5 and cannot meet the
+  frozen FSRS-6 contract); hand-written FSRS (unacceptable provenance and
+  conformance risk)
+- Transitive license note: pinned `priority-queue 2.7.0` is
+  `LGPL-3.0-or-later OR MPL-2.0`; GLA selects MPL-2.0 and does not modify it.
+  The MVP is source-build only. Any future prebuilt distribution must retain
+  the MPL notice and source-availability information; modifications require a
+  fresh review. See `docs/phase6-dependency-audit.md`.
+
+### file_selector (Dart package)
+
+- Version: `1.1.0` (exact); resolved Linux implementation
+  `file_selector_linux 0.9.4`
+- Upstream: https://github.com/flutter/packages/tree/main/packages/file_selector
+- License: BSD-3-Clause
+- Purpose: native open/save location selection for Phase 6 manual archive
+  import/export; Rust performs all archive I/O and validation
+- Distribution: Pub dependencies shipped with the Flutter application and
+  locked in `app/pubspec.lock`
+- Rationale: Flutter-published, endorsed Linux implementation; its exact graph
+  passed a Linux debug build on pinned Flutter 3.44.6/Dart 3.12.2/GTK 3.24.52
+- Alternatives considered: project-owned GTK chooser; a new direct
+  FileChooser Portal adapter; text path entry
 
 ### opencc-rs / opencc-sys / bundled OpenCC
 

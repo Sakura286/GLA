@@ -1,7 +1,7 @@
 # Next Task
 
-Status: **Phase 5 complete; no implementation task currently approved
-(2026-07-16)**
+Status: **Phase 6 implementation approved; Gates 2 and 3 in progress
+(2026-07-17)**
 
 ## Completed Phase 2
 
@@ -137,8 +137,23 @@ correction → tokenize/furigana → token click → Chinese definition/attribut
 selectable newline-preserving copy → stop flow also passed. The stopped session
 and SQLite integrity were verified without reading or printing dialogue.
 
+## Completed Phase 6 planning
+
+The user authorized the Phase 6 execution-plan task on 2026-07-16. The
+completed plan is `docs/phase6-plan.md`.
+
+It freezes Phase 6A vocabulary collection/private retained crops/FSRS review
+and Phase 6B rotating backup/versioned archive restore as one phase with
+separate gates. It defines exact source-sense identity, definition and
+attribution snapshots, migration v4, atomic collection and review transaction
+boundaries, deterministic daily-limit/timezone behavior, generated FFI and
+localized UI work, hostile-archive/crash-recovery tests and a real Fate plus
+isolated-XDG restore acceptance protocol. Planning does not adopt a dependency
+or authorize implementation.
+
 ## Current authorization
 
-No implementation task is currently approved. Do not start Phase 6 or any
-later implementation without separate explicit authorization. Do not commit or
-push without explicit user authorization.
+The user explicitly authorized Phase 6 implementation on 2026-07-17. Execute
+the complete scope and gates in `docs/phase6-plan.md`; do not begin Phase 7 or
+broaden the MVP scope. Do not commit or push without separate explicit user
+authorization.

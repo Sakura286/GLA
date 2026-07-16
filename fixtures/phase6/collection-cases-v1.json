@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "normalization_policy": "gla-lexeme-v1",
+  "cases": [
+    {
+      "id": "exact-repeat-reuses-card",
+      "first": {
+        "lemma": "学ぶ",
+        "reading": "まなぶ",
+        "dictionary_id": "fixture-ja-zh",
+        "dictionary_version": "2026-01-01",
+        "entry_key": "fixture-entry-learn",
+        "sense_ordinal": 0,
+        "original_gloss": "學習",
+        "displayed_gloss": "学习",
+        "utterance_id": "10000000-0000-4000-8000-000000000001"
+      },
+      "repeat": {
+        "lemma": "学ぶ",
+        "reading": "まなぶ",
+        "dictionary_id": "fixture-ja-zh",
+        "dictionary_version": "2026-01-01",
+        "entry_key": "fixture-entry-learn",
+        "sense_ordinal": 0,
+        "utterance_id": "10000000-0000-4000-8000-000000000002"
+      },
+      "expected": {
+        "note_count": 1,
+        "sense_count": 1,
+        "card_count": 1,
+        "example_count": 2,
+        "second_result": "example_added"
+      }
+    },
+    {
+      "id": "different-reading-splits-note",
+      "base": {
+        "lemma": "生物",
+        "reading": "せいぶつ",
+        "entry_key": "fixture-entry-living-thing",
+        "sense_ordinal": 0
+      },
+      "variant": {
+        "lemma": "生物",
+        "reading": "なまもの",
+        "entry_key": "fixture-entry-raw-food",
+        "sense_ordinal": 0
+      },
+      "expected": {
+        "note_count": 2,
+        "sense_count": 2,
+        "card_count": 2
+      }
+    },
+    {
+      "id": "different-sense-splits-card",
+      "base": {
+        "lemma": "取る",
+        "reading": "とる",
+        "entry_key": "fixture-entry-take",
+        "sense_ordinal": 0
+      },
+      "variant": {
+        "lemma": "取る",
+        "reading": "とる",
+        "entry_key": "fixture-entry-take",
+        "sense_ordinal": 1
+      },
+      "expected": {
+        "note_count": 1,
+        "sense_count": 2,
+        "card_count": 2
+      }
+    },
+    {
+      "id": "user-definition-keeps-source-provenance",
+      "source": {
+        "dictionary_id": "fixture-ja-zh",
+        "dictionary_version": "2026-01-01",
+        "entry_key": "fixture-entry-learn",
+        "sense_ordinal": 0,
+        "original_gloss": "學習",
+        "displayed_gloss": "学习",
+        "license": "CC-BY-SA-4.0",
+        "attribution_url": "https://example.invalid/fixture-entry-learn"
+      },
+      "confirmed_definition": "用户编写的学习提示",
+      "expected": {
+        "user_modified": true,
+        "sense_key_kind": "user_modified",
+        "source_snapshot_retained": true,
+        "confirmed_definition_attributed_as_dictionary_text": false
+      }
+    },
+    {
+      "id": "changed-upstream-entry-does-not-semantic-merge",
+      "old": {
+        "dictionary_id": "fixture-ja-zh",
+        "dictionary_version": "2026-01-01",
+        "entry_key": "fixture-entry-old-content-hash",
+        "sense_ordinal": 0
+      },
+      "updated": {
+        "dictionary_id": "fixture-ja-zh",
+        "dictionary_version": "2026-02-01",
+        "entry_key": "fixture-entry-new-content-hash",
+        "sense_ordinal": 0
+      },
+      "expected": {
+        "same_exact_source_identity": false,
+        "old_snapshot_remains_reviewable": true
+      }
+    }
+  ]
+}

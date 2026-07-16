@@ -8,7 +8,8 @@ Repository root: `/home/infinity/Project/GLA`
 
 The repository contains the Phase 0 Flutter+Rust bridge, completed Phase 1
 Spike evidence, the Phase 2 pure Rust domain/SQLite core, the Phase 3 GNOME
-Wayland capture adapter, and the completed Phase 4 reader side panel.
+Wayland capture adapter, the completed Phase 4 reader side panel and Phase 5
+local-language pipeline, plus the reviewed Phase 6 execution plan.
 
 Primary design: `todo/initial-design.md`
 
@@ -34,6 +35,13 @@ Immediate task: `todo/NEXT_TASK.md`
   Chinese definition/attribution → selectable newline-preserving copy → stop
   loop also passed; the stopped session and SQLite integrity were verified
   without reading or printing dialogue content.
+- **Phase 6 implementation was authorized on 2026-07-17; Gate 0 passed and
+  Gates 2 and 3 are in progress.** `docs/phase6-plan.md` freezes exact sense identity,
+  definition/provenance snapshots, retained private crops, atomic collection
+  and review transactions, deterministic FSRS/day-limit semantics, migration
+  v4, localized review UI, rotating SQLite backups and a journaled versioned
+  archive restore. It divides delivery into Phase 6A collection/review and
+  Phase 6B backup/restore while requiring both for phase completion.
 - Git remote `origin` is configured for the project repository. No CI workflow
   exists yet; Phase 0 intentionally deferred CI setup.
 - Project-owned code and documentation use MIT; every adopted dependency, SDK and tool is recorded in `THIRD_PARTY_LICENSES.md`. Dataset/model audits: JA→ZH dictionary (`resources/manifests/dict-ja-zh-wiktionary.json`), OCR models (`resources/manifests/ocr-ppocrv4-japan-onnx.json`, `resources/manifests/ocr-manga-ocr-base.json`, both Apache-2.0; `resources/manifests/ocr-meikiocr-v0.json`, LGPL-3.0 weights). Phase 4 adopts the unmodified meiki weights only as separately installed, checksum-verified, replaceable data; they are not bundled, and any future bundling/modification requires a fresh review. The 1B Python venv/tooling remains dev-only and git-ignored.
@@ -164,7 +172,8 @@ Environment observations may become stale. Re-run the repository doctor rather t
 - The JA→ZH dictionary MVP release gate is satisfied by the audited Chinese
   Wiktionary production resources and the completed Phase 5 pipeline.
 - Phase 5 has no remaining implementation or acceptance blocker.
-- No implementation task is currently approved. Phase 6 and later remain
-  unauthorized pending separate explicit user approval.
+- Phase 6 implementation is approved under `docs/phase6-plan.md`; Gate 0 passed
+  without requiring an installation and Gates 2 and 3 are in progress. Phase 7 and all
+  later phases remain unauthorized.
 - Terminal/source-build launches may be denied GlobalShortcuts identity and
   correctly retain the application button fallback.

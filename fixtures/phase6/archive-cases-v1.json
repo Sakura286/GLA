@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "limits": {
+    "max_members": 8,
+    "max_member_bytes": 1024,
+    "max_total_expanded_bytes": 4096
+  },
+  "valid_minimal": {
+    "members": [
+      {"path": "manifest.json", "kind": "manifest"},
+      {"path": "database/gla.sqlite3", "kind": "database"}
+    ],
+    "expected": "accepted"
+  },
+  "hostile_cases": [
+    {"id": "parent-traversal", "paths": ["../escape"], "expected_error": "unsafe_path"},
+    {"id": "absolute-path", "paths": ["/tmp/escape"], "expected_error": "unsafe_path"},
+    {"id": "backslash-ambiguity", "paths": ["media\\asset.png"], "expected_error": "unsafe_path"},
+    {"id": "duplicate-name", "paths": ["manifest.json", "manifest.json"], "expected_error": "duplicate_path"},
+    {"id": "unicode-collision", "paths": ["config/caf\u00e9.json", "config/cafe\u0301.json"], "expected_error": "ambiguous_path"},
+    {"id": "case-collision", "paths": ["media/A.png", "media/a.png"], "expected_error": "ambiguous_path"},
+    {"id": "symlink", "entry_kind": "symlink", "expected_error": "non_regular_member"},
+    {"id": "directory-entry", "entry_kind": "directory", "expected_error": "non_regular_member"},
+    {"id": "oversized-member", "declared_bytes": 1025, "expected_error": "member_too_large"},
+    {"id": "excessive-count", "member_count": 9, "expected_error": "too_many_members"},
+    {"id": "total-expanded-limit", "member_sizes": [900, 900, 900, 900, 900], "expected_error": "archive_too_large"},
+    {"id": "truncated-data", "truncate_last_bytes": 1, "expected_error": "truncated_archive"},
+    {"id": "malformed-manifest", "manifest": "not-json", "expected_error": "invalid_manifest"},
+    {"id": "unlisted-member", "paths": ["manifest.json", "database/gla.sqlite3", "extra.bin"], "expected_error": "unlisted_member"},
+    {"id": "checksum-mismatch", "mutate_member_after_manifest": true, "expected_error": "checksum_mismatch"},
+    {"id": "encrypted-entry", "encrypted": true, "expected_error": "encrypted_member"}
+  ]
+}
