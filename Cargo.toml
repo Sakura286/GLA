@@ -9,6 +9,7 @@ members = [
     "crates/gla-ffi",
     "crates/gla-japanese",
     "crates/gla-ocr",
+    "crates/gla-srs",
     "crates/gla-storage-sqlite",
 ]
 

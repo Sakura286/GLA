@@ -1,7 +1,7 @@
 use gla_domain::{
     AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType, LexemeNote,
-    LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, Timestamp,
-    Token, UsageSource, Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId,
+    LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, ReviewStateId,
+    Timestamp, Token, UsageSource, Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId,
     validate_token_sequence,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
@@ -286,6 +286,22 @@ impl SqliteCardRepository {
             )?;
             id
         };
+        transaction.execute(
+            "INSERT INTO review_states(
+                 id,card_id,scheduler_config_id,state_revision,last_reviewed_at,
+                 due_at,stability,difficulty,elapsed_days,scheduled_days,
+                 review_count,lapse_count,updated_at
+             )
+             SELECT ?1,?2,active_scheduler_config_id,0,NULL,?3,NULL,NULL,0,0,0,0,?3
+             FROM review_settings
+             WHERE id=1
+               AND NOT EXISTS (SELECT 1 FROM review_states WHERE card_id=?2)",
+            params![
+                ReviewStateId::new().to_string(),
+                card_id.to_string(),
+                created_at.to_storage_string(),
+            ],
+        )?;
         Self::get_by_id(transaction, card_id, true)?.ok_or(StorageError::Conflict)
     }
 

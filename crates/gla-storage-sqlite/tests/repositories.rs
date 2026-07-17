@@ -189,6 +189,63 @@ fn collecting_a_soft_deleted_card_restores_the_original_id() {
             .unwrap()
             .is_some()
     );
+    let states: i64 = connection
+        .query_row(
+            "SELECT COUNT(*) FROM review_states WHERE card_id=?1",
+            [card_id.to_string()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(states, 1);
+}
+
+#[test]
+fn collecting_a_new_card_creates_an_immediately_due_unreviewed_state() {
+    let (_directory, mut connection) = database();
+    let note = LexemeNoteId::new();
+    let sense = LexemeSenseId::new();
+    let now = Timestamp::now();
+    connection
+        .execute(
+            "INSERT INTO lexeme_notes VALUES (?1,'猫','ねこ',?2)",
+            [note.to_string(), now.to_storage_string()],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO lexeme_senses(
+                 id,lexeme_note_id,sense_label,dictionary_entry_id,
+                 definition_snapshot,created_at
+             ) VALUES (?1,?2,'',NULL,'cat',?3)",
+            [sense.to_string(), note.to_string(), now.to_storage_string()],
+        )
+        .unwrap();
+
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let card =
+        SqliteCardRepository::collect(&transaction, sense, CardType::Recognition, "cat", now)
+            .unwrap();
+    transaction.commit().unwrap();
+
+    let state: (String, Option<String>, i64, String) = connection
+        .query_row(
+            "SELECT due_at,last_reviewed_at,review_count,scheduler_config_id
+             FROM review_states WHERE card_id=?1",
+            [card.id().to_string()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )
+        .unwrap();
+    assert_eq!(state.0, now.to_storage_string());
+    assert_eq!(state.1, None);
+    assert_eq!(state.2, 0);
+    let active_config: String = connection
+        .query_row(
+            "SELECT active_scheduler_config_id FROM review_settings WHERE id=1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(state.3, active_config);
 }
 
 #[test]

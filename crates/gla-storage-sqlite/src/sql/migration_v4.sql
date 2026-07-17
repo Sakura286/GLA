@@ -88,6 +88,55 @@ CREATE UNIQUE INDEX idx_lexeme_senses_note_key
     ON lexeme_senses(lexeme_note_id, sense_key)
     WHERE sense_key IS NOT NULL;
 
+CREATE TRIGGER trg_lexeme_senses_validate_source_insert
+BEFORE INSERT ON lexeme_senses
+WHEN NEW.user_modified = 0 AND NOT (
+    NEW.sense_key IS NOT NULL AND NEW.sense_key <> ''
+    AND NEW.source_dictionary_id IS NOT NULL AND NEW.source_dictionary_id <> ''
+    AND NEW.source_dictionary_version IS NOT NULL AND NEW.source_dictionary_version <> ''
+    AND NEW.source_entry_key IS NOT NULL AND NEW.source_entry_key <> ''
+    AND NEW.source_sense_ordinal IS NOT NULL
+    AND NEW.original_definition_snapshot IS NOT NULL
+        AND NEW.original_definition_snapshot <> ''
+    AND NEW.displayed_definition_snapshot IS NOT NULL
+        AND NEW.displayed_definition_snapshot <> ''
+    AND NEW.source_title IS NOT NULL AND NEW.source_title <> ''
+    AND NEW.source_license IS NOT NULL AND NEW.source_license <> ''
+    AND NEW.attribution_url IS NOT NULL AND NEW.attribution_url <> ''
+    AND NEW.transform_metadata_json IS NOT NULL
+        AND json_valid(NEW.transform_metadata_json)
+        AND json_type(NEW.transform_metadata_json) = 'object'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'source-backed sense requires complete provenance snapshots');
+END;
+
+CREATE TRIGGER trg_lexeme_senses_validate_source_update
+BEFORE UPDATE OF sense_key, source_dictionary_id, source_dictionary_version,
+    source_entry_key, source_sense_ordinal, original_definition_snapshot,
+    displayed_definition_snapshot, source_title, source_license, attribution_url,
+    transform_metadata_json, user_modified ON lexeme_senses
+WHEN NEW.user_modified = 0 AND NOT (
+    NEW.sense_key IS NOT NULL AND NEW.sense_key <> ''
+    AND NEW.source_dictionary_id IS NOT NULL AND NEW.source_dictionary_id <> ''
+    AND NEW.source_dictionary_version IS NOT NULL AND NEW.source_dictionary_version <> ''
+    AND NEW.source_entry_key IS NOT NULL AND NEW.source_entry_key <> ''
+    AND NEW.source_sense_ordinal IS NOT NULL
+    AND NEW.original_definition_snapshot IS NOT NULL
+        AND NEW.original_definition_snapshot <> ''
+    AND NEW.displayed_definition_snapshot IS NOT NULL
+        AND NEW.displayed_definition_snapshot <> ''
+    AND NEW.source_title IS NOT NULL AND NEW.source_title <> ''
+    AND NEW.source_license IS NOT NULL AND NEW.source_license <> ''
+    AND NEW.attribution_url IS NOT NULL AND NEW.attribution_url <> ''
+    AND NEW.transform_metadata_json IS NOT NULL
+        AND json_valid(NEW.transform_metadata_json)
+        AND json_type(NEW.transform_metadata_json) = 'object'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'source-backed sense requires complete provenance snapshots');
+END;
+
 ALTER TABLE examples ADD COLUMN token_id TEXT
     REFERENCES tokens(id) ON DELETE RESTRICT;
 ALTER TABLE examples ADD COLUMN media_asset_id TEXT

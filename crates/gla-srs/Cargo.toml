@@ -1,0 +1,10 @@
+[package]
+name = "gla-srs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+fsrs = { version = "=6.6.1", default-features = false }
+thiserror = "=2.0.18"

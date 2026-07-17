@@ -59,6 +59,8 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
         vec![
             "trg_ai_usage_no_delete",
             "trg_ai_usage_no_update",
+            "trg_lexeme_senses_validate_source_insert",
+            "trg_lexeme_senses_validate_source_update",
             "trg_media_assets_validate_insert",
             "trg_media_assets_validate_update",
             "trg_review_logs_no_delete",
@@ -210,6 +212,38 @@ fn phase6_schema_rejects_non_content_addressed_media() {
             ],
         )
         .unwrap();
+}
+
+#[test]
+fn phase6_schema_rejects_source_senses_without_complete_provenance_snapshots() {
+    let (_directory, connection) = migrated_database();
+    let now = "2026-07-17T00:00:00.000Z";
+    let note_id = "40000000-0000-4000-8000-000000000001";
+    connection
+        .execute(
+            "INSERT INTO lexeme_notes(id,lemma,reading,created_at) VALUES (?1,'猫','ねこ',?2)",
+            [note_id, now],
+        )
+        .unwrap();
+
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO lexeme_senses(
+                 id,lexeme_note_id,sense_label,dictionary_entry_id,definition_snapshot,
+                 created_at,sense_key,source_dictionary_id,source_dictionary_version,
+                 source_entry_key,source_sense_ordinal,original_definition_snapshot,
+                 displayed_definition_snapshot,source_title,source_license,attribution_url,
+                 transform_metadata_json,user_modified
+             ) VALUES (
+                 ?1,?2,'',NULL,'猫',?3,'source:dictionary:3:猫:0',
+                 'dictionary','2026.07','猫',0,'貓','猫','',
+                 'CC-BY-SA-4.0','https://example.invalid/猫','{}',0
+             )",
+                ["40000000-0000-4000-8000-000000000002", note_id, now],
+            )
+            .is_err()
+    );
 }
 
 fn seed_append_only_graph(connection: &Connection) {
