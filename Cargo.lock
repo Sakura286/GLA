@@ -1067,6 +1067,8 @@ name = "gla-srs"
 version = "0.1.0"
 dependencies = [
  "fsrs",
+ "serde_json",
+ "sha2",
  "thiserror 2.0.18",
 ]
 

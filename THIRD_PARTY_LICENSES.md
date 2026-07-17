@@ -119,7 +119,9 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Version: `=1.0.140`
 - Upstream: https://github.com/serde-rs/json
 - License: MIT OR Apache-2.0
-- Purpose: validate and persist versioned JSON object/array fields at the SQLite boundary
+- Purpose: validate and persist versioned JSON object/array fields at the
+  SQLite boundary and parse the frozen Phase 6 FSRS conformance fixtures in
+  `gla-srs` tests
 - Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
 - Rationale: canonical Serde JSON implementation with strict parse errors
 - Alternatives considered: unchecked JSON strings; `simd-json` (unnecessary complexity and mutable-input API)
@@ -168,8 +170,9 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Upstream: https://github.com/RustCrypto/hashes
 - License: MIT OR Apache-2.0
 - Purpose: streaming SHA-256 verification of analyzer and dictionary resources
-  before parsing or activation, plus Phase 6 content-addressed retained-media
-  promotion in `gla-application`
+  before parsing or activation, Phase 6 content-addressed retained-media
+  promotion in `gla-application` and Phase 6 scheduler-configuration identity
+  hashing in `gla-srs`
 - Distribution: compiled into the Rust core and app; source from crates.io,
   locked in `Cargo.lock`
 - Rationale: established pure-Rust implementation already present in the locked
