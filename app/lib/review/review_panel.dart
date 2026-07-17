@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../src/rust/api/review.dart';
+import '../app_shell.dart' show AppShellScope;
 import 'review_api.dart';
 
 enum _ReviewPhase {
@@ -19,9 +21,17 @@ enum _ReviewPhase {
 }
 
 class ReviewPanel extends StatefulWidget {
-  const ReviewPanel({super.key, this.api = const RustReviewApi()});
+  const ReviewPanel({
+    super.key,
+    this.api = const RustReviewApi(),
+    this.tabIndex = 1,
+  });
 
   final ReviewApi api;
+
+  /// Index of this panel inside the app shell's navigation, used to refresh
+  /// the session when the tab becomes visible again.
+  final int tabIndex;
 
   @override
   State<ReviewPanel> createState() => _ReviewPanelState();
@@ -29,6 +39,7 @@ class ReviewPanel extends StatefulWidget {
 
 class _ReviewPanelState extends State<ReviewPanel> {
   final _shortcutFocus = FocusNode();
+  ValueListenable<int>? _activeTab;
 
   _ReviewPhase _phase = _ReviewPhase.loading;
   ReviewProgressDto? _progress;
@@ -43,6 +54,25 @@ class _ReviewPanelState extends State<ReviewPanel> {
   void initState() {
     super.initState();
     _startSession();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tab = AppShellScope.maybeOf(context);
+    if (tab != _activeTab) {
+      _activeTab?.removeListener(_onTabActivated);
+      _activeTab = tab;
+      _activeTab?.addListener(_onTabActivated);
+    }
+  }
+
+  /// The shell keeps this panel alive while hidden; rebuild the session when
+  /// the tab becomes visible so newly collected cards and restores show up.
+  void _onTabActivated() {
+    if (_activeTab?.value == widget.tabIndex && mounted) {
+      _startSession();
+    }
   }
 
   Future<void> _startSession() async {
@@ -184,6 +214,7 @@ class _ReviewPanelState extends State<ReviewPanel> {
 
   @override
   void dispose() {
+    _activeTab?.removeListener(_onTabActivated);
     _shortcutFocus.dispose();
     super.dispose();
   }

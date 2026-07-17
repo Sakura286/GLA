@@ -143,6 +143,28 @@ fn copy_validate_and_publish(
     Ok(std::fs::metadata(final_path)?.len())
 }
 
+/// Writes one validated online snapshot of `source` to exactly
+/// `destination`: private temporary file in the same directory, step-based
+/// copy with cancellation, integrity/foreign-key validation, mode 0600,
+/// fsync and atomic rename. Used by archive export, which needs a snapshot
+/// at a staging path rather than a rotated backup name.
+pub fn snapshot_database_to(
+    source: &Connection,
+    destination: &Path,
+    cancel: Option<&AtomicBool>,
+) -> Result<u64, BackupError> {
+    let file_name = destination
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "snapshot.sqlite3".to_owned());
+    let temp_path = destination.with_file_name(format!(".{file_name}{TEMP_FILE_SUFFIX}"));
+    let result = copy_validate_and_publish(source, &temp_path, destination, cancel);
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temp_path);
+    }
+    result
+}
+
 /// Step-based copy with bounded progress and cancellation: every step copies
 /// a bounded number of pages, busy/locked destinations are retried for a
 /// bounded time, and the cancel flag is polled between steps.
@@ -184,6 +206,12 @@ fn copy_database(
 
 /// Runs `integrity_check` and `foreign_key_check` on a closed backup file.
 pub fn validate_backup_file(path: &Path) -> Result<(), BackupError> {
+    let result = validate_backup_file_inner(path);
+    remove_empty_wal_sidecars(path);
+    result
+}
+
+fn validate_backup_file_inner(path: &Path) -> Result<(), BackupError> {
     let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let integrity: String = connection.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
     if integrity != "ok" {
@@ -199,6 +227,56 @@ pub fn validate_backup_file(path: &Path) -> Result<(), BackupError> {
         )));
     }
     Ok(())
+}
+
+/// Reads the schema version of a closed database file from the project's
+/// `schema_migrations` table (0 when absent) without modifying the file.
+pub fn database_file_schema_version(path: &Path) -> Result<i64, BackupError> {
+    let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let version = (|| -> rusqlite::Result<i64> {
+        let has_table: bool = connection.query_row(
+            "SELECT COUNT(*) > 0 FROM sqlite_master WHERE type='table' AND name='schema_migrations'",
+            [],
+            |row| row.get(0),
+        )?;
+        if !has_table {
+            return Ok(0);
+        }
+        connection.query_row(
+            "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
+            [],
+            |row| row.get(0),
+        )
+    })();
+    let version = version?;
+    drop(connection);
+    remove_empty_wal_sidecars(path);
+    Ok(version)
+}
+
+/// A read-only open of a WAL-mode database leaves `-shm`/`-wal` sidecars
+/// behind; rotation would ignore them, leaving stale files next to every
+/// validated backup. Removes them when the WAL is empty (a clean close
+/// checkpoints everything, so an empty WAL holds no data); a non-empty WAL
+/// is an operator-visible anomaly and is left alone.
+fn remove_empty_wal_sidecars(path: &Path) {
+    let wal = sidecar_path(path, "-wal");
+    let empty = std::fs::metadata(&wal)
+        .map(|metadata| metadata.len() == 0)
+        .unwrap_or(true);
+    if empty {
+        let _ = std::fs::remove_file(&wal);
+        let _ = std::fs::remove_file(sidecar_path(path, "-shm"));
+    }
+}
+
+fn sidecar_path(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path
+        .file_name()
+        .map(std::ffi::OsString::from)
+        .unwrap_or_default();
+    name.push(suffix);
+    path.with_file_name(name)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -336,6 +414,31 @@ pub fn record_backup_run(connection: &Connection, run: &NewBackupRun) -> Result<
         ],
     )?;
     Ok(())
+}
+
+/// Finish instant and reason of the newest failed backup run, surfaced by
+/// the Data tab so a failed backup is visible.
+pub fn latest_failed_backup(
+    connection: &Connection,
+) -> Result<Option<(Timestamp, String)>, StorageError> {
+    let mut statement = connection.prepare(
+        "SELECT finished_at, failure_reason FROM backup_runs
+         WHERE outcome = 'failed'
+         ORDER BY finished_at DESC, id DESC
+         LIMIT 1",
+    )?;
+    let mut rows = statement.query([])?;
+    match rows.next()? {
+        Some(row) => {
+            let finished_at: String = row.get(0)?;
+            let reason: Option<String> = row.get(1)?;
+            Ok(Some((
+                crate::codec::parse_timestamp(&finished_at, "backup_runs.finished_at")?,
+                reason.unwrap_or_default(),
+            )))
+        }
+        None => Ok(None),
+    }
 }
 
 /// Finish instant of the newest successful backup run, used to decide whether

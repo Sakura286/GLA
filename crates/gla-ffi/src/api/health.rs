@@ -18,7 +18,9 @@ pub struct HealthReport {
 pub fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
     if let Ok(paths) = gla_application::AppPaths::current() {
+        crate::api::backup::recover_interrupted_restore(&paths);
         crate::api::backup::cleanup_stale_backup_temps(&paths);
+        crate::api::collection::reconcile_media_on_startup(&paths);
     }
 }
 

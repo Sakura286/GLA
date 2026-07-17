@@ -205,6 +205,7 @@ async fn start_reader_capture_inner(
         None => AppPaths::current().map_err(|error| error.to_string())?,
     };
     paths.prepare_private().map_err(|error| error.to_string())?;
+    crate::api::collection::expire_retained_crops(&paths);
     let mut connection = match connection {
         Some(connection) => connection,
         None => {
@@ -835,6 +836,21 @@ fn set_private_file_permissions(path: &Path) -> std::io::Result<()> {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
     }
+    Ok(())
+}
+
+/// Restore precondition: the reader must be fully stopped (no active capture,
+/// no in-flight operation), and its long-lived database connection is
+/// dropped so a restored database file is reopened from disk next time.
+pub(crate) fn prepare_for_restore() -> Result<(), String> {
+    let mut state = lock_state();
+    if state.operation_in_progress {
+        return Err("reader 操作仍在进行，请稍后再试".into());
+    }
+    if state.active.is_some() {
+        return Err("请先停止学习会话再恢复数据".into());
+    }
+    state.connection = None;
     Ok(())
 }
 

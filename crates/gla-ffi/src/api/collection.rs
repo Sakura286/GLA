@@ -149,6 +149,40 @@ pub fn uncollect_vocabulary_card(card_id: String) -> Result<(), String> {
         .map_err(collection_error_message)
 }
 
+/// Startup hook: removes orphan media left by collections whose SQLite
+/// transaction failed after the crop was promoted. Best effort — a failure
+/// must not block app startup.
+pub(crate) fn reconcile_media_on_startup(paths: &AppPaths) {
+    match gla_application::reconcile_orphan_media(&paths.data, &paths.data.join("gla.sqlite3")) {
+        Ok(report) if report.removed_orphans > 0 || report.removed_temporary > 0 => {
+            eprintln!(
+                "gla: media reconciliation removed {} orphan and {} temporary files",
+                report.removed_orphans, report.removed_temporary
+            );
+        }
+        Ok(_) => {}
+        Err(error) => eprintln!("gla: media reconciliation failed: {error}"),
+    }
+    expire_retained_crops(paths);
+}
+
+/// Bounded cleanup of retained crops older than the one-day collection
+/// window. Runs at startup and when a reader session starts (the periodic
+/// point); best effort in both places.
+pub(crate) fn expire_retained_crops(paths: &AppPaths) {
+    match RetainedCropCache::new(&paths.cache).cleanup_expired(
+        std::time::SystemTime::now(),
+        gla_application::RETAINED_CROP_MAXIMUM_AGE,
+        gla_application::RETAINED_CROP_CLEANUP_MAXIMUM_ENTRIES,
+    ) {
+        Ok(report) if report.removed > 0 => {
+            eprintln!("gla: expired {} retained crops", report.removed);
+        }
+        Ok(_) => {}
+        Err(error) => eprintln!("gla: retained crop cleanup failed: {error}"),
+    }
+}
+
 fn parse_uuid(value: &str, message: &str) -> Result<Uuid, String> {
     Uuid::parse_str(value).map_err(|_| message.to_owned())
 }

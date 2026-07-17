@@ -344,4 +344,98 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewImageUnavailable => '截图不可用';
+
+  @override
+  String get dataTabLabel => '数据';
+
+  @override
+  String get backupSectionTitle => '自动备份';
+
+  @override
+  String get backupNeverRun => '尚未创建备份；首次收藏或复习后会自动备份';
+
+  @override
+  String backupLastSuccess(String time) {
+    return '最近备份：$time';
+  }
+
+  @override
+  String backupRetained(int count) {
+    return '已保留 $count 份备份';
+  }
+
+  @override
+  String backupLastFailure(String time, String reason) {
+    return '最近备份失败：$time · $reason';
+  }
+
+  @override
+  String get exportSectionTitle => '导出数据档案';
+
+  @override
+  String get exportDescription => '把全部学习数据（数据库、收藏截图、游戏配置与个人词典）打包成一个 ZIP 档案。';
+
+  @override
+  String get exportButton => '导出档案';
+
+  @override
+  String get exportWarningTitle => '导出前请注意';
+
+  @override
+  String get exportWarningMessage =>
+      '导出的档案未加密，其中可能包含游戏对话文本、截图、学习历史和个人词典内容。请妥善保管。';
+
+  @override
+  String get exportConfirm => '继续导出';
+
+  @override
+  String get exportRunning => '正在导出…';
+
+  @override
+  String exportCompleted(int members, int sizeKb, String path) {
+    return '已导出 $members 个条目（$sizeKb KB）到：\n$path';
+  }
+
+  @override
+  String exportMediaMissing(int count) {
+    return '注意：$count 张截图文件缺失，未包含在档案中';
+  }
+
+  @override
+  String get restoreSectionTitle => '从档案恢复';
+
+  @override
+  String get restoreDescription => '用之前导出的档案替换当前全部学习数据。恢复前会自动创建安全备份。';
+
+  @override
+  String get restoreButton => '选择档案并恢复';
+
+  @override
+  String get restoreWarningTitle => '恢复前请注意';
+
+  @override
+  String get restoreWarningMessage =>
+      '恢复将用档案内容替换当前的全部学习数据，档案本身未加密。恢复期间请勿进行其他操作；恢复前会自动创建安全备份。';
+
+  @override
+  String get restoreConfirm => '继续恢复';
+
+  @override
+  String get restoreRunning => '正在恢复…';
+
+  @override
+  String restoreCompleted(int members, int media, String backup) {
+    return '恢复完成：$members 个条目、$media 张截图。安全备份：$backup';
+  }
+
+  @override
+  String restoreReinstallRequired(String resources) {
+    return '以下内置语言资源需要重新安装：$resources';
+  }
+
+  @override
+  String get restoreRestartHint => '恢复已生效；进行中的阅读与复习会话已重置。';
+
+  @override
+  String get cancelDataJob => '取消任务';
 }

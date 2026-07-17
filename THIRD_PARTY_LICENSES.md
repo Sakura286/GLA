@@ -231,6 +231,25 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
   system `unzip` (external process and extraction surface); hand-written ZIP
   central-directory parsing
 
+### unicode-normalization (Rust crate)
+
+- Version: `=0.1.24`
+- Upstream: https://github.com/unicode-rs/unicode-normalization
+- License: MIT OR Apache-2.0 (manifest writes the deprecated `MIT/Apache-2.0`
+  separator); pulls transitive `tinyvec 1.12.0` + `tinyvec_macros 0.1.1`
+  (Zlib OR Apache-2.0 OR MIT), locked in `Cargo.lock`
+- Purpose: NFC folding for Phase 6 archive v1 ambiguous-path detection, as
+  frozen in `fixtures/phase6/archive-cases-v1.json` (Unicode/case collision
+  cases); no other normalization use
+- Distribution: compiled into the Rust core and app; source from crates.io,
+  locked in `Cargo.lock`
+- Rationale: canonical unicode-rs implementation of UAX #15; the frozen
+  hostile-archive fixtures require real NFC semantics, which cannot be
+  approximated safely with ASCII-only folding
+- Alternatives considered: rejecting non-ASCII member paths outright (cannot
+  distinguish the frozen NFC/NFD collision pair as `ambiguous_path`);
+  hand-written decomposition tables (error-prone duplication of UAX #15 data)
+
 ### fsrs (Rust crate)
 
 - Version: `=6.6.1`, release source commit

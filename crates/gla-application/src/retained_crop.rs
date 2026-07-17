@@ -14,6 +14,14 @@ use thiserror::Error;
 
 const MAX_RETAINED_CROP_BYTES: u64 = 64 * 1024 * 1024;
 
+/// A retained crop stays eligible for collection for at most one day after
+/// recognition (Phase 6 plan); startup and session-start cleanup remove
+/// older entries.
+pub const RETAINED_CROP_MAXIMUM_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+
+/// Bounded cleanup work per pass.
+pub const RETAINED_CROP_CLEANUP_MAXIMUM_ENTRIES: usize = 256;
+
 #[derive(Debug, Error)]
 pub enum RetainedCropError {
     #[error("cannot store retained crop: {0}")]

@@ -40,6 +40,9 @@ dependencies:
   # Pinned to exactly match the flutter_rust_bridge_codegen version used to
   # generate lib/src/rust (see THIRD_PARTY_LICENSES.md).
   flutter_rust_bridge: 2.12.0
+  # Native save/open dialogs for the Phase 6 data tab (see
+  # THIRD_PARTY_LICENSES.md).
+  file_selector: 1.1.0
 
 dev_dependencies:
   flutter_test:

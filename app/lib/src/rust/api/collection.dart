@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `collection_error_message`, `outcome_name`, `parse_uuid`
+// These functions are ignored because they are not marked as `pub`: `collection_error_message`, `expire_retained_crops`, `outcome_name`, `parse_uuid`, `reconcile_media_on_startup`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
 
 Future<CollectionStateDto> collectionState({

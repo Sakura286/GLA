@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `app_state`, `capture_start_dto`, `default_app_state`, `history_dto`, `lock_state`, `profile_dto`, `set_private_file_permissions`, `start_reader_capture_inner`, `status_event`, `write_private_atomic`
+// These functions are ignored because they are not marked as `pub`: `app_state`, `capture_start_dto`, `default_app_state`, `history_dto`, `lock_state`, `prepare_for_restore`, `profile_dto`, `set_private_file_permissions`, `start_reader_capture_inner`, `status_event`, `write_private_atomic`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ActiveCapture`, `AppState`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 

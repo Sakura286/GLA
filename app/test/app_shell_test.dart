@@ -45,7 +45,17 @@ class EmptyReviewApi implements ReviewApi {
   }) => throw UnimplementedError();
 }
 
-Widget shellApp() => MaterialApp(
+class CountingReviewApi extends EmptyReviewApi {
+  int starts = 0;
+
+  @override
+  Future<ReviewSessionDto> startReviewSession() async {
+    starts++;
+    return super.startReviewSession();
+  }
+}
+
+Widget shellApp({CountingReviewApi? reviewApi}) => MaterialApp(
   locale: const Locale('zh'),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -55,21 +65,24 @@ Widget shellApp() => MaterialApp(
       languageApi: EmptyLanguageApi(),
       resourceApi: ReadyResourceApi(),
     ),
-    reviewPanel: ReviewPanel(api: EmptyReviewApi()),
+    reviewPanel: ReviewPanel(api: reviewApi ?? EmptyReviewApi()),
+    dataPanel: const Text('数据面板'),
   ),
 );
 
 void main() {
-  testWidgets('renders reader and review destinations with reader first', (
-    tester,
-  ) async {
-    await tester.pumpWidget(shellApp());
-    await tester.pump();
+  testWidgets(
+    'renders reader, review and data destinations with reader first',
+    (tester) async {
+      await tester.pumpWidget(shellApp());
+      await tester.pump();
 
-    expect(find.text('阅读'), findsOneWidget);
-    expect(find.text('复习'), findsOneWidget);
-    expect(find.text('选择游戏窗口'), findsOneWidget);
-  });
+      expect(find.text('阅读'), findsOneWidget);
+      expect(find.text('复习'), findsOneWidget);
+      expect(find.text('数据'), findsOneWidget);
+      expect(find.text('选择游戏窗口'), findsOneWidget);
+    },
+  );
 
   testWidgets('switching tabs preserves the reader tab state', (tester) async {
     await tester.pumpWidget(shellApp());
@@ -85,10 +98,35 @@ void main() {
     expect(find.text('选择游戏窗口'), findsNothing);
     expect(find.text('今天没有需要复习的卡片'), findsOneWidget);
 
+    await tester.tap(find.text('数据'));
+    await tester.pump();
+
+    expect(find.text('数据面板'), findsOneWidget);
+    expect(find.text('选择游戏窗口'), findsNothing);
+
     await tester.tap(find.text('阅读'));
     await tester.pump();
 
     expect(find.text('选择游戏窗口'), findsOneWidget);
     expect(tester.state(find.byType(ReaderPanel)), same(readerStateBefore));
+  });
+
+  testWidgets('entering the review tab rebuilds its session', (tester) async {
+    final reviewApi = CountingReviewApi();
+    await tester.pumpWidget(shellApp(reviewApi: reviewApi));
+    await tester.pump();
+    expect(reviewApi.starts, 1);
+
+    await tester.tap(find.text('复习'));
+    await tester.pump();
+    await tester.pump();
+    expect(reviewApi.starts, 2);
+
+    await tester.tap(find.text('阅读'));
+    await tester.pump();
+    await tester.tap(find.text('复习'));
+    await tester.pump();
+    await tester.pump();
+    expect(reviewApi.starts, 3);
   });
 }

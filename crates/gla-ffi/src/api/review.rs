@@ -121,10 +121,17 @@ pub fn review_prompt(card_id: String, utc_offset_minutes: i32) -> Result<ReviewP
     let mut state = review_ui_state()
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    let session = state
-        .session
-        .as_ref()
-        .ok_or_else(|| "复习会话尚未开始".to_owned())?;
+    let session = match state.session.as_ref() {
+        Some(session) => session,
+        // A cleared session (for example right after a restore) reads as
+        // expired so the UI rebuilds instead of surfacing an error.
+        None => {
+            return Ok(ReviewPromptDto {
+                session_expired: true,
+                card: None,
+            });
+        }
+    };
     let prompt = match session.prompt(card_id, &clock) {
         Ok(prompt) => prompt,
         Err(ReviewError::SessionExpired) => {
@@ -199,9 +206,13 @@ pub fn submit_review_rating(
         session,
         prompt: prompt_slot,
     } = &mut *state;
-    let session = session
-        .as_mut()
-        .ok_or_else(|| "复习会话尚未开始".to_owned())?;
+    let Some(session) = session.as_mut() else {
+        // See review_prompt: a cleared session reads as expired.
+        return Ok(ReviewSubmitDto {
+            session_expired: true,
+            applied: None,
+        });
+    };
     if prompt_slot
         .as_ref()
         .is_some_and(|prompt| !prompt.revealed())
@@ -249,6 +260,17 @@ pub fn get_review_limits() -> Result<ReviewLimitsDto, String> {
         new_limit: settings.new_limit(),
         review_limit: settings.review_limit(),
     })
+}
+
+/// Restore invalidates every in-memory review artifact: the restored
+/// database is a different file, so the queued session and prompt must not
+/// survive it. The UI rebuilds a session afterwards.
+pub(crate) fn clear_session_for_restore() {
+    let mut state = review_ui_state()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    state.session = None;
+    state.prompt = None;
 }
 
 pub fn update_review_limits(new_limit: u32, review_limit: u32) -> Result<ReviewLimitsDto, String> {
@@ -356,5 +378,18 @@ mod tests {
             review_error_message(ReviewError::StateConflict),
             "卡片状态已变化，请重新开始复习会话"
         );
+    }
+
+    #[test]
+    fn a_cleared_session_reads_as_expired_so_the_ui_rebuilds() {
+        clear_session_for_restore();
+
+        let prompt = review_prompt("123e4567-e89b-42d3-a456-426614174000".to_owned(), 480).unwrap();
+        assert!(prompt.session_expired);
+        assert!(prompt.card.is_none());
+
+        let submit = submit_review_rating("good".to_owned(), 480).unwrap();
+        assert!(submit.session_expired);
+        assert!(submit.applied.is_none());
     }
 }

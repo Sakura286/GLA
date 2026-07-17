@@ -11,7 +11,8 @@ mod schema;
 pub use backup::{
     BackupError, BackupOutcome, BackupTrigger, CreatedBackup, NewBackupRun, RotationReport,
     backup_database, backup_file_name, cleanup_stale_temp_files, create_rotating_backup,
-    latest_successful_backup_finished_at, record_backup_run, rotate_backups, validate_backup_file,
+    database_file_schema_version, latest_failed_backup, latest_successful_backup_finished_at,
+    record_backup_run, rotate_backups, snapshot_database_to, validate_backup_file,
 };
 pub use basic_repositories::*;
 pub use connection::{begin_write_transaction, open_connection};

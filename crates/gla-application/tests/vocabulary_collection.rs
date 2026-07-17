@@ -684,6 +684,81 @@ fn a_promoted_crop_attaches_content_addressed_media_and_deduplicates_equal_conte
 }
 
 #[test]
+fn reconciliation_removes_orphans_from_failed_collections_but_keeps_shared_media() {
+    let setup = setup();
+    let data_root = setup.database_path.parent().unwrap().join("data");
+    let cache = RetainedCropCache::new(&setup.database_path.parent().unwrap().join("cache"));
+    let (first_revision, first_token, first_utterance) =
+        add_analyzed_utterance_with_id(&setup.database_path, setup.session, "学ぶ");
+    let (second_revision, second_token, second_utterance) =
+        add_analyzed_utterance_with_id(&setup.database_path, setup.session, "学ぶ");
+    let png_bytes = b"\x89PNG\r\n\x1a\nsynthetic-crop-payload";
+    cache.store(first_utterance, png_bytes).unwrap();
+    cache.store(second_utterance, png_bytes).unwrap();
+    let first_crop = cache.promote(first_utterance, &data_root).unwrap();
+    let second_crop = cache.promote(second_utterance, &data_root).unwrap();
+    let first = collect_vocabulary(
+        &setup.database_path,
+        &setup.index,
+        &source_info(),
+        &request(first_token, first_revision, &setup.entry_key, 0),
+        Some(&first_crop),
+        Timestamp::now(),
+    )
+    .unwrap();
+    collect_vocabulary(
+        &setup.database_path,
+        &setup.index,
+        &source_info(),
+        &request(second_token, second_revision, &setup.entry_key, 0),
+        Some(&second_crop),
+        Timestamp::now(),
+    )
+    .unwrap();
+    // A failure after promotion (here: the persisted token/revision check
+    // rejects the attempt) orphans the already-promoted third file.
+    let (_third_revision, _third_token, third_utterance) =
+        add_analyzed_utterance_with_id(&setup.database_path, setup.session, "学ぶ");
+    cache
+        .store(third_utterance, b"\x89PNG\r\n\x1a\nother-crop")
+        .unwrap();
+    let orphan_crop = cache.promote(third_utterance, &data_root).unwrap();
+    let failed = collect_vocabulary(
+        &setup.database_path,
+        &setup.index,
+        &source_info(),
+        &request(first_token, second_revision, &setup.entry_key, 0),
+        Some(&orphan_crop),
+        Timestamp::now(),
+    );
+    assert!(matches!(
+        failed,
+        Err(gla_application::CollectionError::RevisionMismatch)
+    ));
+    assert!(orphan_crop.absolute_path.exists());
+
+    let report = gla_application::reconcile_orphan_media(&data_root, &setup.database_path).unwrap();
+
+    assert_eq!(report.removed_orphans, 1);
+    assert!(
+        !orphan_crop.absolute_path.exists(),
+        "the orphan left by the failed collection is removed"
+    );
+    assert!(
+        first_crop.absolute_path.exists(),
+        "media shared by two examples is never removed"
+    );
+    assert_eq!(first_crop.content_hash, second_crop.content_hash);
+
+    // Uncollect soft-deletes the card but keeps its media references, so
+    // reconciliation still must not delete the shared file.
+    uncollect_vocabulary(&setup.database_path, first.card_id, Timestamp::now()).unwrap();
+    let report = gla_application::reconcile_orphan_media(&data_root, &setup.database_path).unwrap();
+    assert_eq!(report.removed_orphans, 0);
+    assert!(first_crop.absolute_path.exists());
+}
+
+#[test]
 fn a_missing_or_reanalyzed_token_fails_with_an_actionable_error_and_writes_nothing() {
     let setup = setup();
     let (revision_id, _token_id) =

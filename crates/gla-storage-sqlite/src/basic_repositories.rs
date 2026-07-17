@@ -265,6 +265,18 @@ impl SqliteMediaRepository {
         })
         .transpose()
     }
+    /// Every content hash with a `media_assets` row. Reconciliation treats
+    /// these as referenced and never removes their files, no matter how many
+    /// cards or examples share one asset.
+    pub fn list_content_hashes(connection: &Connection) -> Result<Vec<String>, StorageError> {
+        let mut statement = connection.prepare("SELECT content_hash FROM media_assets")?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        let mut hashes = Vec::new();
+        for row in rows {
+            hashes.push(row?);
+        }
+        Ok(hashes)
+    }
 }
 
 pub struct SqliteResourceRepository;
@@ -302,6 +314,21 @@ impl SqliteResourceRepository {
             .map_err(Into::into)
         })
         .transpose()
+    }
+    /// IDs of user-imported personal resource packages. Archive export
+    /// includes only these; built-in rebuildable resources are excluded.
+    pub fn list_user_imported_personal_ids(
+        connection: &Connection,
+    ) -> Result<Vec<String>, StorageError> {
+        let mut statement = connection.prepare(
+            "SELECT id FROM resource_packages WHERE origin='user_imported_personal' ORDER BY id",
+        )?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        let mut ids = Vec::new();
+        for row in rows {
+            ids.push(row?);
+        }
+        Ok(ids)
     }
 }
 

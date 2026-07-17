@@ -7,6 +7,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/collection.dart';
+import 'api/data.dart';
 import 'api/health.dart';
 import 'api/language.dart';
 import 'api/reader.dart';
@@ -30,6 +31,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AppliedReviewDto dco_decode_applied_review_dto(dynamic raw);
+
+  @protected
+  BackupStatusDto dco_decode_backup_status_dto(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
@@ -65,6 +69,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CollectionStateDto dco_decode_collection_state_dto(dynamic raw);
 
   @protected
+  DataJobStateDto dco_decode_data_job_state_dto(dynamic raw);
+
+  @protected
   DictionaryLookupDto dco_decode_dictionary_lookup_dto(dynamic raw);
 
   @protected
@@ -72,6 +79,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DictionarySenseDto dco_decode_dictionary_sense_dto(dynamic raw);
+
+  @protected
+  ExportReportDto dco_decode_export_report_dto(dynamic raw);
 
   @protected
   double dco_decode_f_64(dynamic raw);
@@ -158,6 +168,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ResourceStatusDto dco_decode_resource_status_dto(dynamic raw);
 
   @protected
+  RestoreReportDto dco_decode_restore_report_dto(dynamic raw);
+
+  @protected
   ReviewCardDto dco_decode_review_card_dto(dynamic raw);
 
   @protected
@@ -195,6 +208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AppliedReviewDto sse_decode_applied_review_dto(SseDeserializer deserializer);
+
+  @protected
+  BackupStatusDto sse_decode_backup_status_dto(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -242,6 +258,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DataJobStateDto sse_decode_data_job_state_dto(SseDeserializer deserializer);
+
+  @protected
   DictionaryLookupDto sse_decode_dictionary_lookup_dto(
     SseDeserializer deserializer,
   );
@@ -255,6 +274,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DictionarySenseDto sse_decode_dictionary_sense_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ExportReportDto sse_decode_export_report_dto(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -367,6 +389,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RestoreReportDto sse_decode_restore_report_dto(SseDeserializer deserializer);
+
+  @protected
   ReviewCardDto sse_decode_review_card_dto(SseDeserializer deserializer);
 
   @protected
@@ -409,6 +434,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_applied_review_dto(
     AppliedReviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_backup_status_dto(
+    BackupStatusDto self,
     SseSerializer serializer,
   );
 
@@ -467,6 +498,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_data_job_state_dto(
+    DataJobStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_dictionary_lookup_dto(
     DictionaryLookupDto self,
     SseSerializer serializer,
@@ -481,6 +518,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_dictionary_sense_dto(
     DictionarySenseDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_export_report_dto(
+    ExportReportDto self,
     SseSerializer serializer,
   );
 
@@ -625,6 +668,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_resource_status_dto(
     ResourceStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_restore_report_dto(
+    RestoreReportDto self,
     SseSerializer serializer,
   );
 

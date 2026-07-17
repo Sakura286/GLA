@@ -23,6 +23,17 @@ pub(crate) fn cleanup_stale_backup_temps(paths: &AppPaths) {
     }
 }
 
+/// Startup hook: finishes or rolls back an interrupted archive restore
+/// according to its journal. Must run before any database connection is
+/// opened; best effort beyond that guarantee.
+pub(crate) fn recover_interrupted_restore(paths: &AppPaths) {
+    match gla_application::recover_interrupted_restore(paths) {
+        Ok(gla_application::RestoreRecovery::Clean) => {}
+        Ok(recovery) => eprintln!("gla: restore recovery finished: {recovery:?}"),
+        Err(error) => eprintln!("gla: restore recovery failed: {error}"),
+    }
+}
+
 /// Fires one daily backup on a background thread. Concurrent or repeated
 /// triggers are harmless: the service serializes runs and skips a day that
 /// already has a successful backup.

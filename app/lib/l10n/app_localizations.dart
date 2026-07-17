@@ -728,6 +728,162 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'截图不可用'**
   String get reviewImageUnavailable;
+
+  /// No description provided for @dataTabLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据'**
+  String get dataTabLabel;
+
+  /// No description provided for @backupSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动备份'**
+  String get backupSectionTitle;
+
+  /// No description provided for @backupNeverRun.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未创建备份；首次收藏或复习后会自动备份'**
+  String get backupNeverRun;
+
+  /// No description provided for @backupLastSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近备份：{time}'**
+  String backupLastSuccess(String time);
+
+  /// No description provided for @backupRetained.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保留 {count} 份备份'**
+  String backupRetained(int count);
+
+  /// No description provided for @backupLastFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近备份失败：{time} · {reason}'**
+  String backupLastFailure(String time, String reason);
+
+  /// No description provided for @exportSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出数据档案'**
+  String get exportSectionTitle;
+
+  /// No description provided for @exportDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'把全部学习数据（数据库、收藏截图、游戏配置与个人词典）打包成一个 ZIP 档案。'**
+  String get exportDescription;
+
+  /// No description provided for @exportButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出档案'**
+  String get exportButton;
+
+  /// No description provided for @exportWarningTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出前请注意'**
+  String get exportWarningTitle;
+
+  /// No description provided for @exportWarningMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出的档案未加密，其中可能包含游戏对话文本、截图、学习历史和个人词典内容。请妥善保管。'**
+  String get exportWarningMessage;
+
+  /// No description provided for @exportConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续导出'**
+  String get exportConfirm;
+
+  /// No description provided for @exportRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导出…'**
+  String get exportRunning;
+
+  /// No description provided for @exportCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导出 {members} 个条目（{sizeKb} KB）到：\n{path}'**
+  String exportCompleted(int members, int sizeKb, String path);
+
+  /// No description provided for @exportMediaMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'注意：{count} 张截图文件缺失，未包含在档案中'**
+  String exportMediaMissing(int count);
+
+  /// No description provided for @restoreSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'从档案恢复'**
+  String get restoreSectionTitle;
+
+  /// No description provided for @restoreDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'用之前导出的档案替换当前全部学习数据。恢复前会自动创建安全备份。'**
+  String get restoreDescription;
+
+  /// No description provided for @restoreButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择档案并恢复'**
+  String get restoreButton;
+
+  /// No description provided for @restoreWarningTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复前请注意'**
+  String get restoreWarningTitle;
+
+  /// No description provided for @restoreWarningMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复将用档案内容替换当前的全部学习数据，档案本身未加密。恢复期间请勿进行其他操作；恢复前会自动创建安全备份。'**
+  String get restoreWarningMessage;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续恢复'**
+  String get restoreConfirm;
+
+  /// No description provided for @restoreRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在恢复…'**
+  String get restoreRunning;
+
+  /// No description provided for @restoreCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复完成：{members} 个条目、{media} 张截图。安全备份：{backup}'**
+  String restoreCompleted(int members, int media, String backup);
+
+  /// No description provided for @restoreReinstallRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'以下内置语言资源需要重新安装：{resources}'**
+  String restoreReinstallRequired(String resources);
+
+  /// No description provided for @restoreRestartHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复已生效；进行中的阅读与复习会话已重置。'**
+  String get restoreRestartHint;
+
+  /// No description provided for @cancelDataJob.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消任务'**
+  String get cancelDataJob;
 }
 
 class _AppLocalizationsDelegate
