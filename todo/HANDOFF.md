@@ -38,9 +38,13 @@ Immediate task: `todo/NEXT_TASK.md`
 - **Phase 6 implementation was authorized on 2026-07-17 and is in progress:
   Gates 0-2 are complete, Gate 3 is mostly complete, and Gate 4 atomic
   collection/uncollect services, Gate 5 FSRS wrapper conformance, Gate 6
-  queue/quota/atomic review service and Gate 7 generated FFI plus the
-  localized collection/review Flutter UI are implemented and tested; the
-  Gate 3 media-reconciliation leftovers and Phase 6B Gates 8-10 remain.**
+  queue/quota/atomic review service, Gate 7 generated FFI plus the localized
+  collection/review Flutter UI and Gate 8 rotating SQLite backups (migration
+  v5 `backup_runs`, validated/0600/fsync-renamed snapshots, retention of the
+  newest 7 valid copies, serialized daily triggers wired into collect/review
+  actions) are implemented and tested; the Gate 3 media-reconciliation
+  leftovers and Phase 6B Gates 9-10 (archive export/restore, Data tab)
+  remain.**
   Exact per-gate status and the recommended continuation order are
   recorded in `todo/NEXT_TASK.md` ("Phase 6 progress and handoff").
   `docs/phase6-plan.md` freezes exact sense identity,

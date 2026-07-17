@@ -2,9 +2,10 @@
 
 Status: **Implementation authorized and in progress (2026-07-17): Gates 0-2
 complete, Gate 3 mostly complete, Gate 4 collection services, Gate 5 FSRS
-conformance, Gate 6 queue/quota/atomic review and Gate 7 FFI plus localized
-collection/review UI implemented and tested; the Data tab ships with Gates
-8-10; per-gate detail in `todo/NEXT_TASK.md`**
+conformance, Gate 6 queue/quota/atomic review, Gate 7 FFI plus localized
+collection/review UI and Gate 8 rotating SQLite backups implemented and
+tested; the Data tab ships with Gates 9-10; per-gate detail in
+`todo/NEXT_TASK.md`**
 
 ## Outcome
 

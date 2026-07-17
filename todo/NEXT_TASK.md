@@ -278,20 +278,51 @@ Done and verified:
     to Phase 6B;
   - coverage: 5 storage, 2 application and 4 FFI unit tests plus 37 new
     Flutter widget tests (16 collection, 19 review, 2 shell).
+- **Gate 8**: rotating SQLite backups are complete and tested:
+  - migration v5 adds the append-only `backup_runs` table (trigger kind,
+    outcome, file name, size, start/finish instants, failure reason, with
+    outcome-shaped CHECKs and no-update/no-delete triggers);
+  - `gla-storage-sqlite` (`src/backup.rs`): `create_rotating_backup` — private
+    temp file in the state backup dir, step-based Backup-API copy (16 pages
+    per step, bounded busy/locked retries, cancel flag polled between steps),
+    `integrity_check` + `foreign_key_check` on the closed copy, mode 0600,
+    file fsync, atomic rename to a `gla-backup-<UTC timestamp>.sqlite3` name
+    (fixed-width UTC, lexicographic = chronological order), parent-dir fsync,
+    duplicate timestamps rejected instead of overwritten, and temp cleanup on
+    every failure path; `rotate_backups` keeps the newest 7 *valid* backups
+    (corrupt priors removed where encountered) with deterministic ordering;
+    `cleanup_stale_temp_files` for startup recovery; `record_backup_run` /
+    `latest_successful_backup_finished_at` metadata accessors;
+  - `gla-application` (`src/backup.rs`): `BackupService` serializes jobs with
+    a try-lock guard (contenders get `SkippedBusy`), fires daily backups at
+    most once per UTC day (`SkippedUpToDate`), records succeeded/failed/
+    cancelled runs, rotates only after a success — a failed attempt never
+    deletes the only valid backup — and surfaces errors to the caller without
+    touching the triggering user action;
+  - `gla-ffi` (`src/backup.rs`, no new bridge API): `init_app` drops stale
+    temp files at startup; successful `collect_vocabulary_sense` and
+    `submit_review_rating` spawn the detached daily backup thread, logging
+    failures. Manual-trigger and status bridge endpoints ship with the Data
+    tab in Gates 9-10;
+  - coverage: 7 engine + 5 rotation/cleanup + 2 metadata storage tests, 1
+    busy-destination unit test and 6 service tests (daily dedup, manual
+    override, failure preserves the sole valid backup, 4-way concurrent
+    serialization, retention limit, startup cleanup).
 
 Not done, in recommended order:
 
 1. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
    failure and reference-aware media deletion (plan items 9-10).
-2. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
-   crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen),
-   including the Gate 7 Data-tab UI that surfaces them.
+2. **Phase 6B Gates 9-10**: archive v1 export and restore with crash-recovery
+   journal (`fixtures/phase6/archive-cases-v1.json` is frozen), including the
+   Data-tab UI that surfaces backup/archive/restore status (Gate 7 left a
+   placeholder in `app_shell.dart`).
 3. Full verification matrix and the real Fate + isolated-restore acceptance.
 
-Verification at handoff: `cargo test --workspace` 200 passed / 0 failed / 9
+Verification at handoff: `cargo test --workspace` 224 passed / 0 failed / 9
 ignored; `cargo fmt --all --check` and `cargo clippy --workspace
---all-targets -- -D warnings` clean; `just test` (including 57 Flutter widget
-tests), `just analyze` and `just build` pass.
+--all-targets -- -D warnings` clean; `just generate` ran twice with no diff;
+`just test` (57 Flutter widget tests), `just analyze` and `just build` pass.
 
 ## Current authorization
 
