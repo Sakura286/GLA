@@ -10,7 +10,11 @@ mod resources;
 mod retained_crop;
 
 pub use analysis::{AnalysisLimits, AnalysisServiceError, CompletedAnalysis, analyze_revision};
-pub use collection::{CollectionInputError, validate_collection_token_revision};
+pub use collection::{
+    CollectionError, CollectionInputError, CollectionOutcome, CollectionRequest, CollectionResult,
+    DictionarySourceInfo, collect_vocabulary, uncollect_vocabulary,
+    validate_collection_token_revision,
+};
 pub use language::{InstalledLanguageError, load_phase5_analyzer, open_phase5_dictionary};
 pub use lookup::build_lookup_candidates;
 pub use paths::{AppPaths, PathError};

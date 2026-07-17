@@ -5,10 +5,10 @@ use gla_domain::{
     UtteranceId, UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
-    SqliteAiRepository, SqliteCardRepository, SqliteCompleteAnalysisRepository,
+    CollectionWrite, SqliteAiRepository, SqliteCardRepository, SqliteCompleteAnalysisRepository,
     SqliteLexemeRepository, SqliteReviewRepository, SqliteTokenRepository,
-    SqliteUtteranceRepository, StorageError, TokenTotals, begin_write_transaction, open_connection,
-    run_migrations,
+    SqliteUtteranceRepository, SqliteVocabularyCollectionRepository, StorageError, TokenTotals,
+    begin_write_transaction, open_connection, run_migrations,
 };
 use rusqlite::Connection;
 
@@ -663,4 +663,144 @@ fn revision_append_returns_typed_busy_while_an_immediate_writer_is_active() {
     )
     .unwrap();
     assert_eq!(revision.revision_number(), 1);
+}
+
+fn seed_analyzed_token(
+    connection: &mut Connection,
+    session: CaptureSessionId,
+    text: &str,
+) -> (UtteranceRevisionId, TokenId) {
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        text.to_owned(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(connection).unwrap();
+    let revision = SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+    let analysis = AnalysisRun::new(
+        AnalysisRunId::new(),
+        revision.id(),
+        "engine".into(),
+        "resource".into(),
+        "config".into(),
+        Timestamp::now(),
+    )
+    .unwrap();
+    let token = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        0,
+        text.to_owned(),
+        text.to_owned(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(0, text.len()).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    SqliteCompleteAnalysisRepository::record(connection, &analysis, std::slice::from_ref(&token))
+        .unwrap();
+    (revision.id(), token.id())
+}
+
+fn collection_snapshot() -> DictionarySenseSnapshot {
+    DictionarySenseSnapshot::new(
+        "dict-ja-zh-wiktionary".into(),
+        "v1".into(),
+        "entry-key".into(),
+        0,
+        "學習".into(),
+        "学习".into(),
+        "Chinese Wiktionary".into(),
+        "CC-BY-SA-4.0".into(),
+        "https://example.invalid/entry".into(),
+        "{}".into(),
+    )
+    .unwrap()
+}
+
+fn vocabulary_graph_row_count(connection: &Connection) -> i64 {
+    connection
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM lexeme_notes)
+                  + (SELECT COUNT(*) FROM lexeme_senses)
+                  + (SELECT COUNT(*) FROM examples)
+                  + (SELECT COUNT(*) FROM cards)
+                  + (SELECT COUNT(*) FROM review_states)
+                  + (SELECT COUNT(*) FROM media_assets)",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+#[test]
+fn collection_persist_returns_typed_busy_without_leaking_a_partial_graph() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("collection-busy.db");
+    let mut first = open_connection(&path).unwrap();
+    run_migrations(&mut first).unwrap();
+    let session = seed_session(&first);
+    let (revision_id, token_id) = seed_analyzed_token(&mut first, session, "学ぶ");
+    let snapshot = collection_snapshot();
+
+    let held_writer = begin_write_transaction(&mut first).unwrap();
+    let mut second = open_connection(&path).unwrap();
+    second
+        .busy_timeout(std::time::Duration::from_millis(10))
+        .unwrap();
+    let result = SqliteVocabularyCollectionRepository::persist(
+        &mut second,
+        &CollectionWrite {
+            token_id,
+            revision_id,
+            lemma: "学ぶ",
+            reading: "まなぶ",
+            snapshot: &snapshot,
+            user_sense: None,
+            card_definition: "学习",
+            media_content_hash: None,
+            created_at: Timestamp::now(),
+        },
+    );
+    assert!(matches!(result, Err(StorageError::Busy)));
+    drop(held_writer);
+
+    assert_eq!(vocabulary_graph_row_count(&second), 0);
+}
+
+#[test]
+fn collection_persist_rolls_back_the_whole_graph_on_a_token_revision_conflict() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let (_first_revision, token_id) = seed_analyzed_token(&mut connection, session, "学ぶ");
+    let (other_revision, _other_token) = seed_analyzed_token(&mut connection, session, "読む");
+    let snapshot = collection_snapshot();
+
+    let result = SqliteVocabularyCollectionRepository::persist(
+        &mut connection,
+        &CollectionWrite {
+            token_id,
+            revision_id: other_revision,
+            lemma: "学ぶ",
+            reading: "まなぶ",
+            snapshot: &snapshot,
+            user_sense: None,
+            card_definition: "学习",
+            media_content_hash: Some(
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            ),
+            created_at: Timestamp::now(),
+        },
+    );
+
+    assert!(matches!(result, Err(StorageError::Conflict)));
+    assert_eq!(vocabulary_graph_row_count(&connection), 0);
 }

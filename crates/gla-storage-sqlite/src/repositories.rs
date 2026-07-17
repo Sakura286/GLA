@@ -1,8 +1,9 @@
 use gla_domain::{
     AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType,
-    DictionarySenseSnapshot, LexemeNote, LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog,
-    ReviewLogId, ReviewRating, ReviewStateId, Timestamp, Token, UsageSource, Utterance,
-    UtteranceId, UtteranceRevision, UtteranceRevisionId, validate_token_sequence,
+    DictionarySenseSnapshot, Example, ExampleId, LexemeNote, LexemeNoteId, LexemeSense,
+    LexemeSenseId, MediaAsset, MediaAssetId, ReviewLog, ReviewLogId, ReviewRating, ReviewStateId,
+    Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevision,
+    UtteranceRevisionId, validate_token_sequence,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
@@ -206,6 +207,79 @@ impl SqliteLexemeRepository {
         Ok(sense)
     }
 
+    pub fn find_or_create_user_sense(
+        transaction: &Transaction<'_>,
+        lexeme_note_id: LexemeNoteId,
+        sense_key: &str,
+        definition: &str,
+        snapshot: &DictionarySenseSnapshot,
+        created_at: Timestamp,
+    ) -> Result<LexemeSense, StorageError> {
+        if let Some(row) = transaction
+            .query_row(
+                "SELECT id,definition_snapshot,created_at
+                 FROM lexeme_senses
+                 WHERE lexeme_note_id=?1 AND sense_key=?2",
+                params![lexeme_note_id.to_string(), sense_key],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
+                },
+            )
+            .optional()?
+        {
+            return LexemeSense::new(
+                parse_id(&row.0, "lexeme_senses.id", LexemeSenseId::from_uuid)?,
+                lexeme_note_id,
+                sense_key.to_owned(),
+                None,
+                row.1,
+                parse_timestamp(&row.2, "lexeme_senses.created_at")?,
+            )
+            .map_err(Into::into);
+        }
+        let sense = LexemeSense::new(
+            LexemeSenseId::new(),
+            lexeme_note_id,
+            sense_key.to_owned(),
+            None,
+            definition.to_owned(),
+            created_at,
+        )?;
+        transaction.execute(
+            "INSERT INTO lexeme_senses(
+                 id,lexeme_note_id,sense_label,dictionary_entry_id,definition_snapshot,created_at,
+                 sense_key,source_dictionary_id,source_dictionary_version,source_entry_key,
+                 source_sense_ordinal,original_definition_snapshot,displayed_definition_snapshot,
+                 source_title,source_license,attribution_url,transform_metadata_json,user_modified
+             ) VALUES (
+                 ?1,?2,?3,NULL,?4,?5,
+                 ?3,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,1
+             )",
+            params![
+                sense.id().to_string(),
+                sense.lexeme_note_id().to_string(),
+                sense.sense_label(),
+                sense.definition_snapshot(),
+                sense.created_at().to_storage_string(),
+                snapshot.dictionary_id(),
+                snapshot.dictionary_version(),
+                snapshot.entry_key(),
+                i64::from(snapshot.sense_ordinal()),
+                snapshot.original_definition(),
+                snapshot.displayed_definition(),
+                snapshot.source_title(),
+                snapshot.source_license(),
+                snapshot.attribution_url(),
+                snapshot.transform_metadata_json(),
+            ],
+        )?;
+        Ok(sense)
+    }
+
     pub fn find_or_create_source_sense(
         transaction: &Transaction<'_>,
         lexeme_note_id: LexemeNoteId,
@@ -356,6 +430,43 @@ impl SqliteCompleteAnalysisRepository {
 pub struct SqliteCardRepository;
 
 impl SqliteCardRepository {
+    pub fn set_primary_example_if_missing(
+        transaction: &Transaction<'_>,
+        card_id: CardId,
+        example_id: gla_domain::ExampleId,
+        media_asset_id: Option<gla_domain::MediaAssetId>,
+    ) -> Result<(), StorageError> {
+        let matching_note: bool = transaction.query_row(
+            "SELECT EXISTS(
+                 SELECT 1
+                 FROM cards c
+                 JOIN lexeme_senses s ON s.id=c.lexeme_sense_id
+                 JOIN examples e ON e.lexeme_note_id=s.lexeme_note_id
+                 WHERE c.id=?1 AND e.id=?2
+             )",
+            params![card_id.to_string(), example_id.to_string()],
+            |row| row.get(0),
+        )?;
+        if !matching_note {
+            return Err(StorageError::Conflict);
+        }
+        transaction.execute(
+            "UPDATE cards
+             SET media_asset_id=CASE
+                     WHEN primary_example_id IS NULL THEN COALESCE(media_asset_id, ?3)
+                     ELSE media_asset_id
+                 END,
+                 primary_example_id=COALESCE(primary_example_id, ?2)
+             WHERE id=?1",
+            params![
+                card_id.to_string(),
+                example_id.to_string(),
+                media_asset_id.map(|id| id.to_string()),
+            ],
+        )?;
+        Ok(())
+    }
+
     pub fn collect(
         transaction: &Transaction<'_>,
         lexeme_sense_id: LexemeSenseId,
@@ -486,6 +597,179 @@ impl SqliteCardRepository {
             .map_err(Into::into)
         })
         .transpose()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CollectedCardOutcome {
+    Created,
+    Restored,
+    ExampleAdded,
+    AlreadyCollected,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UserSenseWrite<'a> {
+    pub sense_key: &'a str,
+    pub definition: &'a str,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CollectionWrite<'a> {
+    pub token_id: TokenId,
+    pub revision_id: UtteranceRevisionId,
+    pub lemma: &'a str,
+    pub reading: &'a str,
+    pub snapshot: &'a DictionarySenseSnapshot,
+    pub user_sense: Option<UserSenseWrite<'a>>,
+    pub card_definition: &'a str,
+    pub media_content_hash: Option<&'a str>,
+    pub created_at: Timestamp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PersistedCollection {
+    pub outcome: CollectedCardOutcome,
+    pub note_id: LexemeNoteId,
+    pub sense_id: LexemeSenseId,
+    pub card_id: CardId,
+    pub example_id: ExampleId,
+    pub media_asset_id: Option<MediaAssetId>,
+}
+
+pub struct SqliteVocabularyCollectionRepository;
+
+impl SqliteVocabularyCollectionRepository {
+    pub fn persist(
+        connection: &mut Connection,
+        write: &CollectionWrite<'_>,
+    ) -> Result<PersistedCollection, StorageError> {
+        let transaction = begin_write_transaction(connection)?;
+        let note = SqliteLexemeRepository::find_or_create_note(
+            &transaction,
+            write.lemma,
+            write.reading,
+            write.created_at,
+        )?;
+        let sense = match write.user_sense {
+            Some(user_sense) => SqliteLexemeRepository::find_or_create_user_sense(
+                &transaction,
+                note.id(),
+                user_sense.sense_key,
+                user_sense.definition,
+                write.snapshot,
+                write.created_at,
+            )?,
+            None => SqliteLexemeRepository::find_or_create_source_sense(
+                &transaction,
+                note.id(),
+                write.snapshot,
+                write.created_at,
+            )?,
+        };
+        let card_before: Option<Option<String>> = transaction
+            .query_row(
+                "SELECT deleted_at FROM cards WHERE lexeme_sense_id=?1 AND card_type=?2",
+                params![sense.id().to_string(), CardType::Recognition.as_str()],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let card = SqliteCardRepository::collect(
+            &transaction,
+            sense.id(),
+            CardType::Recognition,
+            write.card_definition,
+            write.created_at,
+        )?;
+        let existing_example: Option<String> = transaction
+            .query_row(
+                "SELECT id FROM examples WHERE lexeme_note_id=?1 AND revision_id=?2",
+                params![note.id().to_string(), write.revision_id.to_string()],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let (example_id, example_created, media_asset_id) = if let Some(id) = existing_example {
+            (
+                parse_id(&id, "examples.id", ExampleId::from_uuid)?,
+                false,
+                None,
+            )
+        } else {
+            let media_asset_id = write
+                .media_content_hash
+                .map(|hash| Self::find_or_create_media(&transaction, hash, write.created_at))
+                .transpose()?;
+            let example = Example::new(
+                ExampleId::new(),
+                note.id(),
+                write.revision_id,
+                write.created_at,
+            );
+            crate::SqliteExampleRepository::add_collected(
+                &transaction,
+                &example,
+                Some(write.token_id),
+                media_asset_id,
+            )?;
+            (example.id(), true, media_asset_id)
+        };
+        SqliteCardRepository::set_primary_example_if_missing(
+            &transaction,
+            card.id(),
+            example_id,
+            media_asset_id,
+        )?;
+        let outcome = match card_before {
+            None => CollectedCardOutcome::Created,
+            Some(Some(_)) => CollectedCardOutcome::Restored,
+            Some(None) if example_created => CollectedCardOutcome::ExampleAdded,
+            Some(None) => CollectedCardOutcome::AlreadyCollected,
+        };
+        transaction.commit().map_err(StorageError::from_sqlite)?;
+        Ok(PersistedCollection {
+            outcome,
+            note_id: note.id(),
+            sense_id: sense.id(),
+            card_id: card.id(),
+            example_id,
+            media_asset_id,
+        })
+    }
+
+    pub fn uncollect(
+        connection: &mut Connection,
+        card_id: CardId,
+        deleted_at: Timestamp,
+    ) -> Result<(), StorageError> {
+        let transaction = begin_write_transaction(connection)?;
+        SqliteCardRepository::soft_delete(&transaction, card_id, deleted_at)?;
+        transaction.commit().map_err(StorageError::from_sqlite)
+    }
+
+    fn find_or_create_media(
+        transaction: &Transaction<'_>,
+        content_hash: &str,
+        created_at: Timestamp,
+    ) -> Result<MediaAssetId, StorageError> {
+        if let Some(id) = transaction
+            .query_row(
+                "SELECT id FROM media_assets WHERE content_hash=?1",
+                [content_hash],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?
+        {
+            return parse_id(&id, "media_assets.id", MediaAssetId::from_uuid);
+        }
+        let asset = MediaAsset::new(
+            MediaAssetId::new(),
+            content_hash.to_owned(),
+            format!("media/sha256/{content_hash}.png"),
+            "image/png".to_owned(),
+            created_at,
+        )?;
+        crate::SqliteMediaRepository::create(transaction, &asset)?;
+        Ok(asset.id())
     }
 }
 

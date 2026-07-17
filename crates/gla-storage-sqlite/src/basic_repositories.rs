@@ -523,6 +523,43 @@ impl SqliteAiRequestRepository {
 
 pub struct SqliteExampleRepository;
 impl SqliteExampleRepository {
+    pub fn add_collected(
+        transaction: &Transaction<'_>,
+        example: &Example,
+        token_id: Option<gla_domain::TokenId>,
+        media_asset_id: Option<gla_domain::MediaAssetId>,
+    ) -> Result<(), StorageError> {
+        if let Some(token_id) = token_id {
+            let token_matches_revision: bool = transaction.query_row(
+                "SELECT EXISTS(
+                     SELECT 1
+                     FROM tokens t
+                     JOIN analysis_runs a ON a.id=t.analysis_run_id
+                     WHERE t.id=?1 AND a.revision_id=?2
+                 )",
+                params![token_id.to_string(), example.revision_id().to_string()],
+                |row| row.get(0),
+            )?;
+            if !token_matches_revision {
+                return Err(StorageError::Conflict);
+            }
+        }
+        transaction.execute(
+            "INSERT INTO examples(
+                 id,lexeme_note_id,revision_id,created_at,token_id,media_asset_id
+             ) VALUES (?1,?2,?3,?4,?5,?6)",
+            params![
+                example.id().to_string(),
+                example.lexeme_note_id().to_string(),
+                example.revision_id().to_string(),
+                example.created_at().to_storage_string(),
+                token_id.map(|id| id.to_string()),
+                media_asset_id.map(|id| id.to_string()),
+            ],
+        )?;
+        Ok(())
+    }
+
     pub fn add(transaction: &Transaction<'_>, example: &Example) -> Result<(), StorageError> {
         transaction.execute(
             "INSERT INTO examples(id,lexeme_note_id,revision_id,created_at) VALUES (?1,?2,?3,?4)",

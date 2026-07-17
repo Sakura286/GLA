@@ -3,16 +3,16 @@ use gla_domain::{
     CaptureSessionId, Dictionary, DictionaryEntry, DictionaryEntryId, DictionaryId, Example,
     ExampleId, Game, GameId, GameProfile, GameProfileId, LexemeNoteId, MediaAsset, MediaAssetId,
     NormalizedRegion, ResourcePackage, ResourcePackageId, ResourceState, ReviewState,
-    ReviewStateId, Timestamp, UserReadingOverride, UserReadingOverrideId, UtteranceId,
-    UtteranceRevisionId,
+    ReviewStateId, TextRange, Timestamp, Token, TokenId, UserReadingOverride,
+    UserReadingOverrideId, UtteranceId, UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
     SqliteAiProviderRepository, SqliteAiRequestRepository, SqliteAnalysisRepository,
-    SqliteCaptureSessionRepository, SqliteDictionaryEntryRepository, SqliteDictionaryRepository,
-    SqliteExampleRepository, SqliteGameProfileRepository, SqliteGameRepository,
-    SqliteMediaRepository, SqliteReadingOverrideRepository, SqliteResourceRepository,
-    SqliteReviewStateRepository, StorageError, begin_write_transaction, open_connection,
-    run_migrations,
+    SqliteCaptureSessionRepository, SqliteCardRepository, SqliteDictionaryEntryRepository,
+    SqliteDictionaryRepository, SqliteExampleRepository, SqliteGameProfileRepository,
+    SqliteGameRepository, SqliteMediaRepository, SqliteReadingOverrideRepository,
+    SqliteResourceRepository, SqliteReviewStateRepository, SqliteTokenRepository, StorageError,
+    begin_write_transaction, open_connection, run_migrations,
 };
 
 fn database() -> (tempfile::TempDir, rusqlite::Connection) {
@@ -135,6 +135,21 @@ fn analysis_examples_review_state_and_ai_request_round_trip() {
     )
     .unwrap();
     let example = Example::new(ExampleId::new(), note_id, revision_id, now);
+    let token = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        0,
+        "原".into(),
+        "原".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(0, 3).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
     let state = ReviewState::new(
         ReviewStateId::new(),
         card_id,
@@ -169,7 +184,10 @@ fn analysis_examples_review_state_and_ai_request_round_trip() {
     .unwrap();
     let transaction = begin_write_transaction(&mut connection).unwrap();
     SqliteAnalysisRepository::create(&transaction, &analysis).unwrap();
-    SqliteExampleRepository::add(&transaction, &example).unwrap();
+    SqliteTokenRepository::create(&transaction, &token).unwrap();
+    SqliteExampleRepository::add_collected(&transaction, &example, Some(token.id()), None).unwrap();
+    SqliteCardRepository::set_primary_example_if_missing(&transaction, card_id, example.id(), None)
+        .unwrap();
     SqliteReviewStateRepository::upsert(&transaction, &state).unwrap();
     SqliteAiProviderRepository::create(&transaction, &provider).unwrap();
     SqliteAiRequestRepository::create(&transaction, &request).unwrap();
@@ -180,7 +198,27 @@ fn analysis_examples_review_state_and_ai_request_round_trip() {
     );
     assert_eq!(
         SqliteExampleRepository::list_for_note(&connection, note_id).unwrap(),
-        vec![example]
+        vec![example.clone()]
+    );
+    assert_eq!(
+        connection
+            .query_row(
+                "SELECT token_id FROM examples WHERE id=?1",
+                [example.id().to_string()],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap(),
+        Some(token.id().to_string())
+    );
+    assert_eq!(
+        connection
+            .query_row(
+                "SELECT primary_example_id FROM cards WHERE id=?1",
+                [card_id.to_string()],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap(),
+        Some(example.id().to_string())
     );
     assert_eq!(
         SqliteReviewStateRepository::get_for_card(&connection, card_id).unwrap(),
