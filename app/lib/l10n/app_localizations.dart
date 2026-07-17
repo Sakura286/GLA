@@ -519,6 +519,215 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已修改'**
   String get modified;
+
+  /// No description provided for @collectSense.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏此释义'**
+  String get collectSense;
+
+  /// No description provided for @collectDialogTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏词汇'**
+  String get collectDialogTitle;
+
+  /// No description provided for @collectLemmaLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'词元'**
+  String get collectLemmaLabel;
+
+  /// No description provided for @collectReadingLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'读音'**
+  String get collectReadingLabel;
+
+  /// No description provided for @collectDefinitionLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'释义'**
+  String get collectDefinitionLabel;
+
+  /// No description provided for @collectionSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源：{dictionary} · 第 {ordinal} 条释义'**
+  String collectionSource(String dictionary, int ordinal);
+
+  /// No description provided for @screenshotAttached.
+  ///
+  /// In zh, this message translates to:
+  /// **'将附带截图'**
+  String get screenshotAttached;
+
+  /// No description provided for @screenshotUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无可用截图'**
+  String get screenshotUnavailable;
+
+  /// No description provided for @confirmCollect.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认收藏'**
+  String get confirmCollect;
+
+  /// No description provided for @collected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收藏'**
+  String get collected;
+
+  /// No description provided for @collectionRestored.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复收藏'**
+  String get collectionRestored;
+
+  /// No description provided for @collectionExampleAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已添加例句'**
+  String get collectionExampleAdded;
+
+  /// No description provided for @collectionAlreadyCollected.
+  ///
+  /// In zh, this message translates to:
+  /// **'此前已收藏'**
+  String get collectionAlreadyCollected;
+
+  /// No description provided for @uncollect.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏'**
+  String get uncollect;
+
+  /// No description provided for @uncollectConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏'**
+  String get uncollectConfirmTitle;
+
+  /// No description provided for @uncollectConfirmMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏将移除这张词汇卡片。'**
+  String get uncollectConfirmMessage;
+
+  /// No description provided for @readerTabLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读'**
+  String get readerTabLabel;
+
+  /// No description provided for @reviewTabLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'复习'**
+  String get reviewTabLabel;
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天没有需要复习的卡片'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewQuotaExhausted.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日新卡与复习配额均已用完，明天继续'**
+  String get reviewQuotaExhausted;
+
+  /// No description provided for @reviewCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日复习完成，共复习 {count} 张卡片'**
+  String reviewCompleted(int count);
+
+  /// No description provided for @dailyProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'新卡 {newUsed}/{newLimit} · 复习 {reviewUsed}/{reviewLimit}'**
+  String dailyProgress(
+    int newUsed,
+    int newLimit,
+    int reviewUsed,
+    int reviewLimit,
+  );
+
+  /// No description provided for @revealAnswer.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示答案'**
+  String get revealAnswer;
+
+  /// No description provided for @ratingAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'忘记'**
+  String get ratingAgain;
+
+  /// No description provided for @ratingHard.
+  ///
+  /// In zh, this message translates to:
+  /// **'困难'**
+  String get ratingHard;
+
+  /// No description provided for @ratingGood.
+  ///
+  /// In zh, this message translates to:
+  /// **'良好'**
+  String get ratingGood;
+
+  /// No description provided for @ratingEasy.
+  ///
+  /// In zh, this message translates to:
+  /// **'简单'**
+  String get ratingEasy;
+
+  /// No description provided for @reviewIntervalDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'{days} 天'**
+  String reviewIntervalDays(int days);
+
+  /// No description provided for @reviewLimitsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日上限'**
+  String get reviewLimitsTitle;
+
+  /// No description provided for @reviewNewLimitLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'新卡上限'**
+  String get reviewNewLimitLabel;
+
+  /// No description provided for @reviewDueLimitLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'复习上限'**
+  String get reviewDueLimitLabel;
+
+  /// No description provided for @reviewLimitInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入 0–9999 的整数'**
+  String get reviewLimitInvalid;
+
+  /// No description provided for @saveLimits.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get saveLimits;
+
+  /// No description provided for @reviewImageUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图不可用'**
+  String get reviewImageUnavailable;
 }
 
 class _AppLocalizationsDelegate

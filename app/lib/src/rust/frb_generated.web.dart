@@ -6,10 +6,12 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/collection.dart';
 import 'api/health.dart';
 import 'api/language.dart';
 import 'api/reader.dart';
 import 'api/resources.dart';
+import 'api/review.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -27,7 +29,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AppliedReviewDto dco_decode_applied_review_dto(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  AppliedReviewDto dco_decode_box_autoadd_applied_review_dto(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -39,6 +47,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReaderEventDto dco_decode_box_autoadd_reader_event_dto(dynamic raw);
 
   @protected
+  ReviewCardDto dco_decode_box_autoadd_review_card_dto(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -46,6 +57,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CaptureStartDto dco_decode_capture_start_dto(dynamic raw);
+
+  @protected
+  CollectionResultDto dco_decode_collection_result_dto(dynamic raw);
+
+  @protected
+  CollectionStateDto dco_decode_collection_state_dto(dynamic raw);
 
   @protected
   DictionaryLookupDto dco_decode_dictionary_lookup_dto(dynamic raw);
@@ -70,6 +87,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HealthReport dco_decode_health_report(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
 
   @protected
   JapaneseAnalysisDto dco_decode_japanese_analysis_dto(dynamic raw);
@@ -99,7 +119,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReaderHistoryDto> dco_decode_list_reader_history_dto(dynamic raw);
 
   @protected
+  List<ReviewQueueEntryDto> dco_decode_list_review_queue_entry_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  AppliedReviewDto? dco_decode_opt_box_autoadd_applied_review_dto(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
@@ -109,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReaderEventDto? dco_decode_opt_box_autoadd_reader_event_dto(dynamic raw);
+
+  @protected
+  ReviewCardDto? dco_decode_opt_box_autoadd_review_card_dto(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
@@ -129,6 +158,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ResourceStatusDto dco_decode_resource_status_dto(dynamic raw);
 
   @protected
+  ReviewCardDto dco_decode_review_card_dto(dynamic raw);
+
+  @protected
+  ReviewLimitsDto dco_decode_review_limits_dto(dynamic raw);
+
+  @protected
+  ReviewProgressDto dco_decode_review_progress_dto(dynamic raw);
+
+  @protected
+  ReviewPromptDto dco_decode_review_prompt_dto(dynamic raw);
+
+  @protected
+  ReviewQueueEntryDto dco_decode_review_queue_entry_dto(dynamic raw);
+
+  @protected
+  ReviewSessionDto dco_decode_review_session_dto(dynamic raw);
+
+  @protected
+  ReviewSubmitDto dco_decode_review_submit_dto(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -144,7 +194,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AppliedReviewDto sse_decode_applied_review_dto(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  AppliedReviewDto sse_decode_box_autoadd_applied_review_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
@@ -160,6 +218,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ReviewCardDto sse_decode_box_autoadd_review_card_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -167,6 +230,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CaptureStartDto sse_decode_capture_start_dto(SseDeserializer deserializer);
+
+  @protected
+  CollectionResultDto sse_decode_collection_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CollectionStateDto sse_decode_collection_state_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   DictionaryLookupDto sse_decode_dictionary_lookup_dto(
@@ -199,6 +272,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HealthReport sse_decode_health_report(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   JapaneseAnalysisDto sse_decode_japanese_analysis_dto(
@@ -240,7 +316,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ReviewQueueEntryDto> sse_decode_list_review_queue_entry_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  AppliedReviewDto? sse_decode_opt_box_autoadd_applied_review_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
@@ -252,6 +338,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReaderEventDto? sse_decode_opt_box_autoadd_reader_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReviewCardDto? sse_decode_opt_box_autoadd_review_card_dto(
     SseDeserializer deserializer,
   );
 
@@ -276,6 +367,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ReviewCardDto sse_decode_review_card_dto(SseDeserializer deserializer);
+
+  @protected
+  ReviewLimitsDto sse_decode_review_limits_dto(SseDeserializer deserializer);
+
+  @protected
+  ReviewProgressDto sse_decode_review_progress_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReviewPromptDto sse_decode_review_prompt_dto(SseDeserializer deserializer);
+
+  @protected
+  ReviewQueueEntryDto sse_decode_review_queue_entry_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReviewSessionDto sse_decode_review_session_dto(SseDeserializer deserializer);
+
+  @protected
+  ReviewSubmitDto sse_decode_review_submit_dto(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -288,13 +404,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
-
-  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_applied_review_dto(
+    AppliedReviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_applied_review_dto(
+    AppliedReviewDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
@@ -312,6 +437,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_review_card_dto(
+    ReviewCardDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -320,6 +451,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_capture_start_dto(
     CaptureStartDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_collection_result_dto(
+    CollectionResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_collection_state_dto(
+    CollectionStateDto self,
     SseSerializer serializer,
   );
 
@@ -364,6 +507,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_health_report(HealthReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_japanese_analysis_dto(
@@ -417,7 +563,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_review_queue_entry_dto(
+    List<ReviewQueueEntryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_applied_review_dto(
+    AppliedReviewDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
@@ -431,6 +589,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_reader_event_dto(
     ReaderEventDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_review_card_dto(
+    ReviewCardDto? self,
     SseSerializer serializer,
   );
 
@@ -465,6 +629,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_review_card_dto(ReviewCardDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_review_limits_dto(
+    ReviewLimitsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_progress_dto(
+    ReviewProgressDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_prompt_dto(
+    ReviewPromptDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_queue_entry_dto(
+    ReviewQueueEntryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_session_dto(
+    ReviewSessionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_submit_dto(
+    ReviewSubmitDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -475,9 +678,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 }
 
 // Section: wire_class

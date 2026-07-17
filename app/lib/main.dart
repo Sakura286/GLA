@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'app_shell.dart';
 import 'l10n/app_localizations.dart';
-import 'reader/reader_panel.dart';
 import 'src/rust/frb_generated.dart';
 
 Future<void> main() async {
@@ -31,7 +31,7 @@ class GlaApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const ReaderPanel(),
+      home: const AppShell(),
     );
   }
 }

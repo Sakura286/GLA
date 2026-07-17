@@ -85,5 +85,63 @@
   "japaneseDictionary": "日文",
   "dictionaryNotInstalled": "尚未安装这个语种的词典",
   "noDictionaryMatch": "没有找到匹配词条",
-  "modified": "已修改"
+  "modified": "已修改",
+  "collectSense": "收藏此释义",
+  "collectDialogTitle": "收藏词汇",
+  "collectLemmaLabel": "词元",
+  "collectReadingLabel": "读音",
+  "collectDefinitionLabel": "释义",
+  "collectionSource": "来源：{dictionary} · 第 {ordinal} 条释义",
+  "@collectionSource": {
+    "placeholders": {
+      "dictionary": {"type": "String"},
+      "ordinal": {"type": "int"}
+    }
+  },
+  "screenshotAttached": "将附带截图",
+  "screenshotUnavailable": "无可用截图",
+  "confirmCollect": "确认收藏",
+  "collected": "已收藏",
+  "collectionRestored": "已恢复收藏",
+  "collectionExampleAdded": "已添加例句",
+  "collectionAlreadyCollected": "此前已收藏",
+  "uncollect": "取消收藏",
+  "uncollectConfirmTitle": "取消收藏",
+  "uncollectConfirmMessage": "取消收藏将移除这张词汇卡片。",
+  "readerTabLabel": "阅读",
+  "reviewTabLabel": "复习",
+  "reviewEmpty": "今天没有需要复习的卡片",
+  "reviewQuotaExhausted": "今日新卡与复习配额均已用完，明天继续",
+  "reviewCompleted": "今日复习完成，共复习 {count} 张卡片",
+  "@reviewCompleted": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "dailyProgress": "新卡 {newUsed}/{newLimit} · 复习 {reviewUsed}/{reviewLimit}",
+  "@dailyProgress": {
+    "placeholders": {
+      "newUsed": {"type": "int"},
+      "newLimit": {"type": "int"},
+      "reviewUsed": {"type": "int"},
+      "reviewLimit": {"type": "int"}
+    }
+  },
+  "revealAnswer": "显示答案",
+  "ratingAgain": "忘记",
+  "ratingHard": "困难",
+  "ratingGood": "良好",
+  "ratingEasy": "简单",
+  "reviewIntervalDays": "{days} 天",
+  "@reviewIntervalDays": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "reviewLimitsTitle": "每日上限",
+  "reviewNewLimitLabel": "新卡上限",
+  "reviewDueLimitLabel": "复习上限",
+  "reviewLimitInvalid": "请输入 0–9999 的整数",
+  "saveLimits": "保存",
+  "reviewImageUnavailable": "截图不可用"
 }

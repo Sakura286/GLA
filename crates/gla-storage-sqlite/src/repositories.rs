@@ -426,6 +426,24 @@ impl SqliteCompleteAnalysisRepository {
     }
 }
 
+/// Presentation snapshot for one active card: the note lemma/reading, the
+/// card's definition snapshot, provenance kept for attribution, and the
+/// optional primary-example sentence, game, speaker and crop path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CardPresentation {
+    pub lemma: String,
+    pub reading: String,
+    pub definition: String,
+    pub user_modified: bool,
+    pub source_title: Option<String>,
+    pub source_license: Option<String>,
+    pub attribution_url: Option<String>,
+    pub sentence: Option<String>,
+    pub game_title: Option<String>,
+    pub speaker: Option<String>,
+    pub media_relative_path: Option<String>,
+}
+
 pub struct SqliteCardRepository;
 
 impl SqliteCardRepository {
@@ -534,6 +552,50 @@ impl SqliteCardRepository {
         card_id: CardId,
     ) -> Result<Option<Card>, StorageError> {
         Self::get_by_id(connection, card_id, false)
+    }
+
+    /// Loads everything the review UI shows for one active card. Snapshot
+    /// columns keep the card reviewable after a dictionary removal or upgrade;
+    /// the example sentence, game, speaker and media are optional because
+    /// legacy cards may lack a primary example or crop.
+    pub fn presentation(
+        connection: &Connection,
+        card_id: CardId,
+    ) -> Result<Option<CardPresentation>, StorageError> {
+        connection
+            .query_row(
+                "SELECT n.lemma,n.reading,c.definition_snapshot,s.user_modified,
+                        s.source_title,s.source_license,s.attribution_url,
+                        r.corrected_text,g.title,u.speaker,m.relative_path
+                 FROM cards c
+                 JOIN lexeme_senses s ON s.id = c.lexeme_sense_id
+                 JOIN lexeme_notes n ON n.id = s.lexeme_note_id
+                 LEFT JOIN examples e ON e.id = c.primary_example_id
+                 LEFT JOIN utterance_revisions r ON r.id = e.revision_id
+                 LEFT JOIN utterances u ON u.id = r.utterance_id
+                 LEFT JOIN capture_sessions cs ON cs.id = u.capture_session_id
+                 LEFT JOIN games g ON g.id = cs.game_id
+                 LEFT JOIN media_assets m ON m.id = c.media_asset_id
+                 WHERE c.id = ?1 AND c.deleted_at IS NULL",
+                [card_id.to_string()],
+                |row| {
+                    Ok(CardPresentation {
+                        lemma: row.get(0)?,
+                        reading: row.get(1)?,
+                        definition: row.get(2)?,
+                        user_modified: row.get(3)?,
+                        source_title: row.get(4)?,
+                        source_license: row.get(5)?,
+                        attribution_url: row.get(6)?,
+                        sentence: row.get(7)?,
+                        game_title: row.get(8)?,
+                        speaker: row.get(9)?,
+                        media_relative_path: row.get(10)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(Into::into)
     }
 
     fn get_by_id(
@@ -743,6 +805,31 @@ impl SqliteVocabularyCollectionRepository {
         let transaction = begin_write_transaction(connection)?;
         SqliteCardRepository::soft_delete(&transaction, card_id, deleted_at)?;
         transaction.commit().map_err(StorageError::from_sqlite)
+    }
+
+    /// Returns the oldest active recognition card under the note identity
+    /// `lemma + reading`, so the reader can show collected state and target an
+    /// uncollect without trusting Flutter-held card ids.
+    pub fn find_active_card(
+        connection: &Connection,
+        lemma: &str,
+        reading: &str,
+    ) -> Result<Option<CardId>, StorageError> {
+        connection
+            .query_row(
+                "SELECT c.id
+                 FROM cards c
+                 JOIN lexeme_senses s ON s.id = c.lexeme_sense_id
+                 JOIN lexeme_notes n ON n.id = s.lexeme_note_id
+                 WHERE n.lemma = ?1 AND n.reading = ?2 AND c.deleted_at IS NULL
+                 ORDER BY c.created_at, c.id
+                 LIMIT 1",
+                params![lemma, reading],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?
+            .map(|id| parse_id(&id, "cards.id", CardId::from_uuid))
+            .transpose()
     }
 
     fn find_or_create_media(

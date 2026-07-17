@@ -14,7 +14,7 @@ use gla_japanese::{
 };
 use thiserror::Error;
 
-use crate::AppPaths;
+use crate::{AppPaths, DictionarySourceInfo};
 
 const ANALYZER_ARCHIVE_SHA: &str =
     "4764f983b7c3a9e1cb6a5ee945e00558efd812980e0dad61224f63ee3b0475d9";
@@ -28,7 +28,23 @@ const WIKTIONARY_COMBINED_SHA: &str =
     "e4399ccbf35bfbc782adc6b87c4f111a19520132e50c2ee9fabffbdf0e3a4e9a";
 const WIKTIONARY_TRANSFORM_SHA: &str =
     "228508db8fe2fcca8fd0fa05fb512caa7dfd225a0f7256b983ec8fe708f17676";
+const PHASE5_DICTIONARY_LICENSE: &str = "CC-BY-SA-4.0";
+const PHASE5_DICTIONARY_FALLBACK_ATTRIBUTION_URL: &str = "https://zh.wiktionary.org/";
 static ACTIVE_SET_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+
+/// Provenance stamped onto every sense snapshot collected from the embedded
+/// Phase 5 dictionary. The transform hash pins the exact import and
+/// normalization pipeline also recorded in the installed index metadata.
+pub fn phase5_dictionary_source_info() -> DictionarySourceInfo {
+    DictionarySourceInfo {
+        source_license: PHASE5_DICTIONARY_LICENSE.to_owned(),
+        fallback_attribution_url: PHASE5_DICTIONARY_FALLBACK_ATTRIBUTION_URL.to_owned(),
+        transform_metadata_json: serde_json::json!({
+            "transform_config_hash": WIKTIONARY_TRANSFORM_SHA,
+        })
+        .to_string(),
+    }
+}
 
 pub fn phase5_analyzer_spec() -> AnalyzerInstallSpec {
     AnalyzerInstallSpec::new(
@@ -280,7 +296,7 @@ impl Phase5ResourceInstaller {
         });
         let dictionary_spec = phase5_dictionary_spec();
         let legal = DictionaryLegalMaterial::new(
-            "CC-BY-SA-4.0".to_owned(),
+            PHASE5_DICTIONARY_LICENSE.to_owned(),
             WIKTIONARY_CC_BY_SA_4_0.to_vec(),
             "Chinese Wiktionary contributors; extracted by wiktextract/kaikki.org; modified by GLA"
                 .to_owned(),
@@ -444,5 +460,20 @@ mod tests {
                 & 0o777,
             0o600
         );
+    }
+
+    #[test]
+    fn phase5_dictionary_source_info_matches_the_installed_dictionary_identity() {
+        let info = phase5_dictionary_source_info();
+
+        assert_eq!(info.source_license, "CC-BY-SA-4.0");
+        assert_eq!(info.fallback_attribution_url, "https://zh.wiktionary.org/");
+        let metadata: serde_json::Value =
+            serde_json::from_str(&info.transform_metadata_json).unwrap();
+        assert_eq!(
+            metadata["transform_config_hash"],
+            serde_json::Value::String(WIKTIONARY_TRANSFORM_SHA.to_owned())
+        );
+        assert_eq!(phase5_dictionary_source_info(), info);
     }
 }

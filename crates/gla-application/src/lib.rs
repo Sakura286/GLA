@@ -24,7 +24,8 @@ pub use reader::{ReaderEvent, ReaderWorker, ReaderWorkerError};
 pub use recognition_dedup::RecognitionDeduplicator;
 pub use resources::{
     Phase5InstallResult, Phase5ResourceError, Phase5ResourceInstaller, ResourceInstallProgress,
-    ResourceInstallStage, phase5_active_versions, phase5_analyzer_spec, phase5_dictionary_spec,
+    ResourceInstallStage, phase5_active_versions, phase5_analyzer_spec,
+    phase5_dictionary_source_info, phase5_dictionary_spec,
 };
 pub use retained_crop::{CropCleanupReport, PromotedCrop, RetainedCropCache, RetainedCropError};
-pub use review::{ReviewError, ReviewSession, StudyClock};
+pub use review::{AppliedReview, ReviewError, ReviewPrompt, ReviewSession, StudyClock};

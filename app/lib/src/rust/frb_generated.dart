@@ -3,10 +3,12 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/collection.dart';
 import 'api/health.dart';
 import 'api/language.dart';
 import 'api/reader.dart';
 import 'api/resources.dart';
+import 'api/review.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -69,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => -1122742839;
+  int get rustContentHash => -1084392521;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -87,6 +89,28 @@ abstract class RustLibApi extends BaseApi {
 
   Future<bool> crateApiResourcesCancelPhase5ResourceInstall();
 
+  Future<CollectionResultDto> crateApiCollectionCollectVocabularySense({
+    required String utteranceId,
+    required String tokenId,
+    required String revisionId,
+    required String dictionaryId,
+    required String dictionaryVersion,
+    required String entryKey,
+    required int senseOrdinal,
+    required String confirmedLemma,
+    required String confirmedReading,
+    String? userDefinition,
+  });
+
+  Future<bool> crateApiCollectionCollectionScreenshotAvailable({
+    required String utteranceId,
+  });
+
+  Future<CollectionStateDto> crateApiCollectionCollectionState({
+    required String lemma,
+    String? reading,
+  });
+
   Future<void> crateApiReaderConfigureReaderRegion({
     required double regionX,
     required double regionY,
@@ -99,6 +123,8 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<String> crateApiReaderExportActiveGameProfile();
+
+  Future<ReviewLimitsDto> crateApiReviewGetReviewLimits();
 
   Future<HealthReport> crateApiHealthHealthCheck();
 
@@ -133,6 +159,13 @@ abstract class RustLibApi extends BaseApi {
 
   Future<BigInt> crateApiReaderRequestReaderRecognition();
 
+  Future<void> crateApiReviewRevealReviewPrompt();
+
+  Future<ReviewPromptDto> crateApiReviewReviewPrompt({
+    required String cardId,
+    required int utcOffsetMinutes,
+  });
+
   Future<ReaderHistoryDto> crateApiReaderSaveReaderCorrection({
     required String utteranceId,
     required String correctedText,
@@ -152,7 +185,25 @@ abstract class RustLibApi extends BaseApi {
     String? restoreToken,
   });
 
+  Future<ReviewSessionDto> crateApiReviewStartReviewSession({
+    required int utcOffsetMinutes,
+  });
+
   Future<void> crateApiReaderStopReaderCapture();
+
+  Future<ReviewSubmitDto> crateApiReviewSubmitReviewRating({
+    required String rating,
+    required int utcOffsetMinutes,
+  });
+
+  Future<void> crateApiCollectionUncollectVocabularyCard({
+    required String cardId,
+  });
+
+  Future<ReviewLimitsDto> crateApiReviewUpdateReviewLimits({
+    required int newLimit,
+    required int reviewLimit,
+  });
 
   Future<GameProfileDto> crateApiReaderValidateGameProfileJson({
     required String json,
@@ -233,6 +284,147 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<CollectionResultDto> crateApiCollectionCollectVocabularySense({
+    required String utteranceId,
+    required String tokenId,
+    required String revisionId,
+    required String dictionaryId,
+    required String dictionaryVersion,
+    required String entryKey,
+    required int senseOrdinal,
+    required String confirmedLemma,
+    required String confirmedReading,
+    String? userDefinition,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(utteranceId, serializer);
+          sse_encode_String(tokenId, serializer);
+          sse_encode_String(revisionId, serializer);
+          sse_encode_String(dictionaryId, serializer);
+          sse_encode_String(dictionaryVersion, serializer);
+          sse_encode_String(entryKey, serializer);
+          sse_encode_u_32(senseOrdinal, serializer);
+          sse_encode_String(confirmedLemma, serializer);
+          sse_encode_String(confirmedReading, serializer);
+          sse_encode_opt_String(userDefinition, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_collection_result_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiCollectionCollectVocabularySenseConstMeta,
+        argValues: [
+          utteranceId,
+          tokenId,
+          revisionId,
+          dictionaryId,
+          dictionaryVersion,
+          entryKey,
+          senseOrdinal,
+          confirmedLemma,
+          confirmedReading,
+          userDefinition,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCollectionCollectVocabularySenseConstMeta =>
+      const TaskConstMeta(
+        debugName: "collect_vocabulary_sense",
+        argNames: [
+          "utteranceId",
+          "tokenId",
+          "revisionId",
+          "dictionaryId",
+          "dictionaryVersion",
+          "entryKey",
+          "senseOrdinal",
+          "confirmedLemma",
+          "confirmedReading",
+          "userDefinition",
+        ],
+      );
+
+  @override
+  Future<bool> crateApiCollectionCollectionScreenshotAvailable({
+    required String utteranceId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(utteranceId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiCollectionCollectionScreenshotAvailableConstMeta,
+        argValues: [utteranceId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCollectionCollectionScreenshotAvailableConstMeta =>
+      const TaskConstMeta(
+        debugName: "collection_screenshot_available",
+        argNames: ["utteranceId"],
+      );
+
+  @override
+  Future<CollectionStateDto> crateApiCollectionCollectionState({
+    required String lemma,
+    String? reading,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(lemma, serializer);
+          sse_encode_opt_String(reading, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_collection_state_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiCollectionCollectionStateConstMeta,
+        argValues: [lemma, reading],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCollectionCollectionStateConstMeta =>
+      const TaskConstMeta(
+        debugName: "collection_state",
+        argNames: ["lemma", "reading"],
+      );
+
+  @override
   Future<void> crateApiReaderConfigureReaderRegion({
     required double regionX,
     required double regionY,
@@ -258,7 +450,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 6,
             port: port_,
           );
         },
@@ -306,7 +498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 7,
             port: port_,
           );
         },
@@ -328,6 +520,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ReviewLimitsDto> crateApiReviewGetReviewLimits() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_review_limits_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewGetReviewLimitsConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewGetReviewLimitsConstMeta =>
+      const TaskConstMeta(debugName: "get_review_limits", argNames: []);
+
+  @override
   Future<HealthReport> crateApiHealthHealthCheck() {
     return handler.executeNormal(
       NormalTask(
@@ -336,7 +555,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 9,
             port: port_,
           );
         },
@@ -363,7 +582,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 10,
             port: port_,
           );
         },
@@ -390,7 +609,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 11,
             port: port_,
           );
         },
@@ -424,7 +643,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 12,
             port: port_,
           );
         },
@@ -454,7 +673,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 13,
             port: port_,
           );
         },
@@ -481,7 +700,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 14,
             port: port_,
           );
         },
@@ -508,7 +727,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 15,
             port: port_,
           );
         },
@@ -535,7 +754,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 16,
             port: port_,
           );
         },
@@ -567,7 +786,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 17,
             port: port_,
           );
         },
@@ -604,7 +823,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 18,
             port: port_,
           );
         },
@@ -634,7 +853,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 19,
             port: port_,
           );
         },
@@ -656,6 +875,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiReviewRevealReviewPrompt() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewRevealReviewPromptConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewRevealReviewPromptConstMeta =>
+      const TaskConstMeta(debugName: "reveal_review_prompt", argNames: []);
+
+  @override
+  Future<ReviewPromptDto> crateApiReviewReviewPrompt({
+    required String cardId,
+    required int utcOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(cardId, serializer);
+          sse_encode_i_32(utcOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_review_prompt_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewReviewPromptConstMeta,
+        argValues: [cardId, utcOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewReviewPromptConstMeta => const TaskConstMeta(
+    debugName: "review_prompt",
+    argNames: ["cardId", "utcOffsetMinutes"],
+  );
+
+  @override
   Future<ReaderHistoryDto> crateApiReaderSaveReaderCorrection({
     required String utteranceId,
     required String correctedText,
@@ -669,7 +949,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 22,
             port: port_,
           );
         },
@@ -699,7 +979,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 23,
             port: port_,
           );
         },
@@ -736,7 +1016,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 24,
             port: port_,
           );
         },
@@ -782,7 +1062,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 25,
             port: port_,
           );
         },
@@ -804,6 +1084,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ReviewSessionDto> crateApiReviewStartReviewSession({
+    required int utcOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_32(utcOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_review_session_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewStartReviewSessionConstMeta,
+        argValues: [utcOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewStartReviewSessionConstMeta =>
+      const TaskConstMeta(
+        debugName: "start_review_session",
+        argNames: ["utcOffsetMinutes"],
+      );
+
+  @override
   Future<void> crateApiReaderStopReaderCapture() {
     return handler.executeNormal(
       NormalTask(
@@ -812,7 +1125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 27,
             port: port_,
           );
         },
@@ -831,6 +1144,109 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "stop_reader_capture", argNames: []);
 
   @override
+  Future<ReviewSubmitDto> crateApiReviewSubmitReviewRating({
+    required String rating,
+    required int utcOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(rating, serializer);
+          sse_encode_i_32(utcOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 28,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_review_submit_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewSubmitReviewRatingConstMeta,
+        argValues: [rating, utcOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewSubmitReviewRatingConstMeta =>
+      const TaskConstMeta(
+        debugName: "submit_review_rating",
+        argNames: ["rating", "utcOffsetMinutes"],
+      );
+
+  @override
+  Future<void> crateApiCollectionUncollectVocabularyCard({
+    required String cardId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(cardId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiCollectionUncollectVocabularyCardConstMeta,
+        argValues: [cardId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCollectionUncollectVocabularyCardConstMeta =>
+      const TaskConstMeta(
+        debugName: "uncollect_vocabulary_card",
+        argNames: ["cardId"],
+      );
+
+  @override
+  Future<ReviewLimitsDto> crateApiReviewUpdateReviewLimits({
+    required int newLimit,
+    required int reviewLimit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(newLimit, serializer);
+          sse_encode_u_32(reviewLimit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_review_limits_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiReviewUpdateReviewLimitsConstMeta,
+        argValues: [newLimit, reviewLimit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReviewUpdateReviewLimitsConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_review_limits",
+        argNames: ["newLimit", "reviewLimit"],
+      );
+
+  @override
   Future<GameProfileDto> crateApiReaderValidateGameProfileJson({
     required String json,
   }) {
@@ -842,7 +1258,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 31,
             port: port_,
           );
         },
@@ -872,7 +1288,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 32,
             port: port_,
           );
         },
@@ -897,9 +1313,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AppliedReviewDto dco_decode_applied_review_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return AppliedReviewDto(
+      nextDueAt: dco_decode_String(arr[0]),
+      idempotentReplay: dco_decode_bool(arr[1]),
+      progress: dco_decode_review_progress_dto(arr[2]),
+    );
+  }
+
+  @protected
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  AppliedReviewDto dco_decode_box_autoadd_applied_review_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_applied_review_dto(raw);
   }
 
   @protected
@@ -918,6 +1353,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ReaderEventDto dco_decode_box_autoadd_reader_event_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_reader_event_dto(raw);
+  }
+
+  @protected
+  ReviewCardDto dco_decode_box_autoadd_review_card_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_review_card_dto(raw);
   }
 
   @protected
@@ -946,6 +1387,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       restoreToken: dco_decode_opt_String(arr[4]),
       logicalWidth: dco_decode_opt_box_autoadd_u_32(arr[5]),
       logicalHeight: dco_decode_opt_box_autoadd_u_32(arr[6]),
+    );
+  }
+
+  @protected
+  CollectionResultDto dco_decode_collection_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return CollectionResultDto(
+      outcome: dco_decode_String(arr[0]),
+      cardId: dco_decode_String(arr[1]),
+      noteId: dco_decode_String(arr[2]),
+      senseId: dco_decode_String(arr[3]),
+      exampleId: dco_decode_String(arr[4]),
+      mediaAttached: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  CollectionStateDto dco_decode_collection_state_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return CollectionStateDto(
+      collected: dco_decode_bool(arr[0]),
+      cardId: dco_decode_opt_String(arr[1]),
     );
   }
 
@@ -1060,6 +1529,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   JapaneseAnalysisDto dco_decode_japanese_analysis_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1137,9 +1612,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ReviewQueueEntryDto> dco_decode_list_review_queue_entry_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_review_queue_entry_dto)
+        .toList();
+  }
+
+  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  AppliedReviewDto? dco_decode_opt_box_autoadd_applied_review_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_applied_review_dto(raw);
   }
 
   @protected
@@ -1158,6 +1649,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ReaderEventDto? dco_decode_opt_box_autoadd_reader_event_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_reader_event_dto(raw);
+  }
+
+  @protected
+  ReviewCardDto? dco_decode_opt_box_autoadd_review_card_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_review_card_dto(raw);
   }
 
   @protected
@@ -1239,6 +1736,108 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ReviewCardDto dco_decode_review_card_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 17)
+      throw Exception('unexpected arr length: expect 17 but see ${arr.length}');
+    return ReviewCardDto(
+      cardId: dco_decode_String(arr[0]),
+      queueClass: dco_decode_String(arr[1]),
+      lemma: dco_decode_String(arr[2]),
+      reading: dco_decode_String(arr[3]),
+      definition: dco_decode_String(arr[4]),
+      userModified: dco_decode_bool(arr[5]),
+      sentence: dco_decode_opt_String(arr[6]),
+      gameTitle: dco_decode_opt_String(arr[7]),
+      speaker: dco_decode_opt_String(arr[8]),
+      sourceTitle: dco_decode_opt_String(arr[9]),
+      sourceLicense: dco_decode_opt_String(arr[10]),
+      attributionUrl: dco_decode_opt_String(arr[11]),
+      mediaPath: dco_decode_opt_String(arr[12]),
+      againDays: dco_decode_u_32(arr[13]),
+      hardDays: dco_decode_u_32(arr[14]),
+      goodDays: dco_decode_u_32(arr[15]),
+      easyDays: dco_decode_u_32(arr[16]),
+    );
+  }
+
+  @protected
+  ReviewLimitsDto dco_decode_review_limits_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReviewLimitsDto(
+      newLimit: dco_decode_u_32(arr[0]),
+      reviewLimit: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
+  ReviewProgressDto dco_decode_review_progress_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ReviewProgressDto(
+      studyDay: dco_decode_String(arr[0]),
+      newUsed: dco_decode_u_32(arr[1]),
+      newLimit: dco_decode_u_32(arr[2]),
+      reviewUsed: dco_decode_u_32(arr[3]),
+      reviewLimit: dco_decode_u_32(arr[4]),
+    );
+  }
+
+  @protected
+  ReviewPromptDto dco_decode_review_prompt_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReviewPromptDto(
+      sessionExpired: dco_decode_bool(arr[0]),
+      card: dco_decode_opt_box_autoadd_review_card_dto(arr[1]),
+    );
+  }
+
+  @protected
+  ReviewQueueEntryDto dco_decode_review_queue_entry_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReviewQueueEntryDto(
+      cardId: dco_decode_String(arr[0]),
+      queueClass: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  ReviewSessionDto dco_decode_review_session_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReviewSessionDto(
+      progress: dco_decode_review_progress_dto(arr[0]),
+      entries: dco_decode_list_review_queue_entry_dto(arr[1]),
+    );
+  }
+
+  @protected
+  ReviewSubmitDto dco_decode_review_submit_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ReviewSubmitDto(
+      sessionExpired: dco_decode_bool(arr[0]),
+      applied: dco_decode_opt_box_autoadd_applied_review_dto(arr[1]),
+    );
+  }
+
+  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -1270,9 +1869,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AppliedReviewDto sse_decode_applied_review_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_nextDueAt = sse_decode_String(deserializer);
+    var var_idempotentReplay = sse_decode_bool(deserializer);
+    var var_progress = sse_decode_review_progress_dto(deserializer);
+    return AppliedReviewDto(
+      nextDueAt: var_nextDueAt,
+      idempotentReplay: var_idempotentReplay,
+      progress: var_progress,
+    );
+  }
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  AppliedReviewDto sse_decode_box_autoadd_applied_review_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_applied_review_dto(deserializer));
   }
 
   @protected
@@ -1295,6 +1915,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_reader_event_dto(deserializer));
+  }
+
+  @protected
+  ReviewCardDto sse_decode_box_autoadd_review_card_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_review_card_dto(deserializer));
   }
 
   @protected
@@ -1328,6 +1956,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       logicalWidth: var_logicalWidth,
       logicalHeight: var_logicalHeight,
     );
+  }
+
+  @protected
+  CollectionResultDto sse_decode_collection_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_outcome = sse_decode_String(deserializer);
+    var var_cardId = sse_decode_String(deserializer);
+    var var_noteId = sse_decode_String(deserializer);
+    var var_senseId = sse_decode_String(deserializer);
+    var var_exampleId = sse_decode_String(deserializer);
+    var var_mediaAttached = sse_decode_bool(deserializer);
+    return CollectionResultDto(
+      outcome: var_outcome,
+      cardId: var_cardId,
+      noteId: var_noteId,
+      senseId: var_senseId,
+      exampleId: var_exampleId,
+      mediaAttached: var_mediaAttached,
+    );
+  }
+
+  @protected
+  CollectionStateDto sse_decode_collection_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_collected = sse_decode_bool(deserializer);
+    var var_cardId = sse_decode_opt_String(deserializer);
+    return CollectionStateDto(collected: var_collected, cardId: var_cardId);
   }
 
   @protected
@@ -1453,6 +2112,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       message: var_message,
       ffiCrateVersion: var_ffiCrateVersion,
     );
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
   }
 
   @protected
@@ -1589,11 +2254,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ReviewQueueEntryDto> sse_decode_list_review_queue_entry_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ReviewQueueEntryDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_review_queue_entry_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  AppliedReviewDto? sse_decode_opt_box_autoadd_applied_review_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_applied_review_dto(deserializer));
     } else {
       return null;
     }
@@ -1631,6 +2323,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_reader_event_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ReviewCardDto? sse_decode_opt_box_autoadd_review_card_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_review_card_dto(deserializer));
     } else {
       return null;
     }
@@ -1738,6 +2443,116 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ReviewCardDto sse_decode_review_card_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_cardId = sse_decode_String(deserializer);
+    var var_queueClass = sse_decode_String(deserializer);
+    var var_lemma = sse_decode_String(deserializer);
+    var var_reading = sse_decode_String(deserializer);
+    var var_definition = sse_decode_String(deserializer);
+    var var_userModified = sse_decode_bool(deserializer);
+    var var_sentence = sse_decode_opt_String(deserializer);
+    var var_gameTitle = sse_decode_opt_String(deserializer);
+    var var_speaker = sse_decode_opt_String(deserializer);
+    var var_sourceTitle = sse_decode_opt_String(deserializer);
+    var var_sourceLicense = sse_decode_opt_String(deserializer);
+    var var_attributionUrl = sse_decode_opt_String(deserializer);
+    var var_mediaPath = sse_decode_opt_String(deserializer);
+    var var_againDays = sse_decode_u_32(deserializer);
+    var var_hardDays = sse_decode_u_32(deserializer);
+    var var_goodDays = sse_decode_u_32(deserializer);
+    var var_easyDays = sse_decode_u_32(deserializer);
+    return ReviewCardDto(
+      cardId: var_cardId,
+      queueClass: var_queueClass,
+      lemma: var_lemma,
+      reading: var_reading,
+      definition: var_definition,
+      userModified: var_userModified,
+      sentence: var_sentence,
+      gameTitle: var_gameTitle,
+      speaker: var_speaker,
+      sourceTitle: var_sourceTitle,
+      sourceLicense: var_sourceLicense,
+      attributionUrl: var_attributionUrl,
+      mediaPath: var_mediaPath,
+      againDays: var_againDays,
+      hardDays: var_hardDays,
+      goodDays: var_goodDays,
+      easyDays: var_easyDays,
+    );
+  }
+
+  @protected
+  ReviewLimitsDto sse_decode_review_limits_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_newLimit = sse_decode_u_32(deserializer);
+    var var_reviewLimit = sse_decode_u_32(deserializer);
+    return ReviewLimitsDto(
+      newLimit: var_newLimit,
+      reviewLimit: var_reviewLimit,
+    );
+  }
+
+  @protected
+  ReviewProgressDto sse_decode_review_progress_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_studyDay = sse_decode_String(deserializer);
+    var var_newUsed = sse_decode_u_32(deserializer);
+    var var_newLimit = sse_decode_u_32(deserializer);
+    var var_reviewUsed = sse_decode_u_32(deserializer);
+    var var_reviewLimit = sse_decode_u_32(deserializer);
+    return ReviewProgressDto(
+      studyDay: var_studyDay,
+      newUsed: var_newUsed,
+      newLimit: var_newLimit,
+      reviewUsed: var_reviewUsed,
+      reviewLimit: var_reviewLimit,
+    );
+  }
+
+  @protected
+  ReviewPromptDto sse_decode_review_prompt_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sessionExpired = sse_decode_bool(deserializer);
+    var var_card = sse_decode_opt_box_autoadd_review_card_dto(deserializer);
+    return ReviewPromptDto(sessionExpired: var_sessionExpired, card: var_card);
+  }
+
+  @protected
+  ReviewQueueEntryDto sse_decode_review_queue_entry_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_cardId = sse_decode_String(deserializer);
+    var var_queueClass = sse_decode_String(deserializer);
+    return ReviewQueueEntryDto(cardId: var_cardId, queueClass: var_queueClass);
+  }
+
+  @protected
+  ReviewSessionDto sse_decode_review_session_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_progress = sse_decode_review_progress_dto(deserializer);
+    var var_entries = sse_decode_list_review_queue_entry_dto(deserializer);
+    return ReviewSessionDto(progress: var_progress, entries: var_entries);
+  }
+
+  @protected
+  ReviewSubmitDto sse_decode_review_submit_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sessionExpired = sse_decode_bool(deserializer);
+    var var_applied = sse_decode_opt_box_autoadd_applied_review_dto(
+      deserializer,
+    );
+    return ReviewSubmitDto(
+      sessionExpired: var_sessionExpired,
+      applied: var_applied,
+    );
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -1761,21 +2576,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
-  }
-
-  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
   }
 
   @protected
+  void sse_encode_applied_review_dto(
+    AppliedReviewDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.nextDueAt, serializer);
+    sse_encode_bool(self.idempotentReplay, serializer);
+    sse_encode_review_progress_dto(self.progress, serializer);
+  }
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_applied_review_dto(
+    AppliedReviewDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_applied_review_dto(self, serializer);
   }
 
   @protected
@@ -1803,6 +2632,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_review_card_dto(
+    ReviewCardDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_review_card_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self, serializer);
@@ -1827,6 +2665,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.restoreToken, serializer);
     sse_encode_opt_box_autoadd_u_32(self.logicalWidth, serializer);
     sse_encode_opt_box_autoadd_u_32(self.logicalHeight, serializer);
+  }
+
+  @protected
+  void sse_encode_collection_result_dto(
+    CollectionResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.outcome, serializer);
+    sse_encode_String(self.cardId, serializer);
+    sse_encode_String(self.noteId, serializer);
+    sse_encode_String(self.senseId, serializer);
+    sse_encode_String(self.exampleId, serializer);
+    sse_encode_bool(self.mediaAttached, serializer);
+  }
+
+  @protected
+  void sse_encode_collection_state_dto(
+    CollectionStateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.collected, serializer);
+    sse_encode_opt_String(self.cardId, serializer);
   }
 
   @protected
@@ -1920,6 +2782,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.healthy, serializer);
     sse_encode_String(self.message, serializer);
     sse_encode_String(self.ffiCrateVersion, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
   }
 
   @protected
@@ -2031,12 +2899,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_review_queue_entry_dto(
+    List<ReviewQueueEntryDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_review_queue_entry_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_applied_review_dto(
+    AppliedReviewDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_applied_review_dto(self, serializer);
     }
   }
 
@@ -2073,6 +2966,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_reader_event_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_review_card_dto(
+    ReviewCardDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_review_card_dto(self, serializer);
     }
   }
 
@@ -2155,6 +3061,94 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_review_card_dto(
+    ReviewCardDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.cardId, serializer);
+    sse_encode_String(self.queueClass, serializer);
+    sse_encode_String(self.lemma, serializer);
+    sse_encode_String(self.reading, serializer);
+    sse_encode_String(self.definition, serializer);
+    sse_encode_bool(self.userModified, serializer);
+    sse_encode_opt_String(self.sentence, serializer);
+    sse_encode_opt_String(self.gameTitle, serializer);
+    sse_encode_opt_String(self.speaker, serializer);
+    sse_encode_opt_String(self.sourceTitle, serializer);
+    sse_encode_opt_String(self.sourceLicense, serializer);
+    sse_encode_opt_String(self.attributionUrl, serializer);
+    sse_encode_opt_String(self.mediaPath, serializer);
+    sse_encode_u_32(self.againDays, serializer);
+    sse_encode_u_32(self.hardDays, serializer);
+    sse_encode_u_32(self.goodDays, serializer);
+    sse_encode_u_32(self.easyDays, serializer);
+  }
+
+  @protected
+  void sse_encode_review_limits_dto(
+    ReviewLimitsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.newLimit, serializer);
+    sse_encode_u_32(self.reviewLimit, serializer);
+  }
+
+  @protected
+  void sse_encode_review_progress_dto(
+    ReviewProgressDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.studyDay, serializer);
+    sse_encode_u_32(self.newUsed, serializer);
+    sse_encode_u_32(self.newLimit, serializer);
+    sse_encode_u_32(self.reviewUsed, serializer);
+    sse_encode_u_32(self.reviewLimit, serializer);
+  }
+
+  @protected
+  void sse_encode_review_prompt_dto(
+    ReviewPromptDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.sessionExpired, serializer);
+    sse_encode_opt_box_autoadd_review_card_dto(self.card, serializer);
+  }
+
+  @protected
+  void sse_encode_review_queue_entry_dto(
+    ReviewQueueEntryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.cardId, serializer);
+    sse_encode_String(self.queueClass, serializer);
+  }
+
+  @protected
+  void sse_encode_review_session_dto(
+    ReviewSessionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_review_progress_dto(self.progress, serializer);
+    sse_encode_list_review_queue_entry_dto(self.entries, serializer);
+  }
+
+  @protected
+  void sse_encode_review_submit_dto(
+    ReviewSubmitDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.sessionExpired, serializer);
+    sse_encode_opt_box_autoadd_applied_review_dto(self.applied, serializer);
+  }
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint32(self);
@@ -2175,11 +3169,5 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
   }
 }

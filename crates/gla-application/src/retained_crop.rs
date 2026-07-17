@@ -128,6 +128,13 @@ impl RetainedCropCache {
         })
     }
 
+    /// True while a retained crop for this utterance still waits in the
+    /// private cache. The collection UI uses it to show screenshot
+    /// availability before the user confirms.
+    pub fn contains(&self, utterance_id: UtteranceId) -> bool {
+        self.root.join(format!("{utterance_id}.png")).is_file()
+    }
+
     pub fn promote(
         &self,
         utterance_id: UtteranceId,
@@ -305,6 +312,23 @@ mod tests {
         assert_eq!(second_pass.removed, 1);
         assert!(!first.exists());
         assert!(!second.exists());
+    }
+
+    #[test]
+    fn contains_reports_only_stored_crops() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache = RetainedCropCache::new(directory.path());
+        let stored = UtteranceId::new();
+        let other = UtteranceId::new();
+
+        assert!(!cache.contains(stored));
+        cache.store(stored, b"synthetic-png-fixture").unwrap();
+        assert!(cache.contains(stored));
+        assert!(!cache.contains(other));
+
+        let data_root = directory.path().join("data");
+        cache.promote(stored, &data_root).unwrap();
+        assert!(!cache.contains(stored));
     }
 
     #[test]

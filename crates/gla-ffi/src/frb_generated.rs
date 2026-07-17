@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1122742839;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1084392521;
 
 // Section: executor
 
@@ -107,6 +107,128 @@ fn wire__crate__api__resources__cancel_phase5_resource_install_impl(
                     let output_ok = Result::<_, ()>::Ok(
                         crate::api::resources::cancel_phase5_resource_install(),
                     )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__collection__collect_vocabulary_sense_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "collect_vocabulary_sense",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_utterance_id = <String>::sse_decode(&mut deserializer);
+            let api_token_id = <String>::sse_decode(&mut deserializer);
+            let api_revision_id = <String>::sse_decode(&mut deserializer);
+            let api_dictionary_id = <String>::sse_decode(&mut deserializer);
+            let api_dictionary_version = <String>::sse_decode(&mut deserializer);
+            let api_entry_key = <String>::sse_decode(&mut deserializer);
+            let api_sense_ordinal = <u32>::sse_decode(&mut deserializer);
+            let api_confirmed_lemma = <String>::sse_decode(&mut deserializer);
+            let api_confirmed_reading = <String>::sse_decode(&mut deserializer);
+            let api_user_definition = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::collection::collect_vocabulary_sense(
+                        api_utterance_id,
+                        api_token_id,
+                        api_revision_id,
+                        api_dictionary_id,
+                        api_dictionary_version,
+                        api_entry_key,
+                        api_sense_ordinal,
+                        api_confirmed_lemma,
+                        api_confirmed_reading,
+                        api_user_definition,
+                    )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__collection__collection_screenshot_available_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "collection_screenshot_available",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_utterance_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::collection::collection_screenshot_available(api_utterance_id)?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__collection__collection_state_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "collection_state",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_lemma = <String>::sse_decode(&mut deserializer);
+            let api_reading = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::collection::collection_state(api_lemma, api_reading)?;
                     Ok(output_ok)
                 })())
             }
@@ -192,6 +314,38 @@ fn wire__crate__api__reader__export_active_game_profile_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::reader::export_active_game_profile()?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__review__get_review_limits_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_review_limits",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::review::get_review_limits()?;
                     Ok(output_ok)
                 })())
             }
@@ -570,6 +724,73 @@ fn wire__crate__api__reader__request_reader_recognition_impl(
         },
     )
 }
+fn wire__crate__api__review__reveal_review_prompt_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "reveal_review_prompt",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::review::reveal_review_prompt()?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__review__review_prompt_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "review_prompt",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_card_id = <String>::sse_decode(&mut deserializer);
+            let api_utc_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::review::review_prompt(api_card_id, api_utc_offset_minutes)?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__reader__save_reader_correction_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -721,6 +942,40 @@ fn wire__crate__api__reader__start_reader_capture_impl(
         },
     )
 }
+fn wire__crate__api__review__start_review_session_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "start_review_session",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_utc_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::review::start_review_session(api_utc_offset_minutes)?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__reader__stop_reader_capture_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -752,6 +1007,111 @@ fn wire__crate__api__reader__stop_reader_capture_impl(
                     })()
                     .await,
                 )
+            }
+        },
+    )
+}
+fn wire__crate__api__review__submit_review_rating_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "submit_review_rating",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_rating = <String>::sse_decode(&mut deserializer);
+            let api_utc_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::review::submit_review_rating(
+                        api_rating,
+                        api_utc_offset_minutes,
+                    )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__collection__uncollect_vocabulary_card_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "uncollect_vocabulary_card",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_card_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::collection::uncollect_vocabulary_card(api_card_id)?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__review__update_review_limits_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "update_review_limits",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_new_limit = <u32>::sse_decode(&mut deserializer);
+            let api_review_limit = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::review::update_review_limits(api_new_limit, api_review_limit)?;
+                    Ok(output_ok)
+                })())
             }
         },
     )
@@ -835,6 +1195,20 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for crate::api::review::AppliedReviewDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_nextDueAt = <String>::sse_decode(deserializer);
+        let mut var_idempotentReplay = <bool>::sse_decode(deserializer);
+        let mut var_progress = <crate::api::review::ReviewProgressDto>::sse_decode(deserializer);
+        return crate::api::review::AppliedReviewDto {
+            next_due_at: var_nextDueAt,
+            idempotent_replay: var_idempotentReplay,
+            progress: var_progress,
+        };
+    }
+}
+
 impl SseDecode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -860,6 +1234,38 @@ impl SseDecode for crate::api::reader::CaptureStartDto {
             restore_token: var_restoreToken,
             logical_width: var_logicalWidth,
             logical_height: var_logicalHeight,
+        };
+    }
+}
+
+impl SseDecode for crate::api::collection::CollectionResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_outcome = <String>::sse_decode(deserializer);
+        let mut var_cardId = <String>::sse_decode(deserializer);
+        let mut var_noteId = <String>::sse_decode(deserializer);
+        let mut var_senseId = <String>::sse_decode(deserializer);
+        let mut var_exampleId = <String>::sse_decode(deserializer);
+        let mut var_mediaAttached = <bool>::sse_decode(deserializer);
+        return crate::api::collection::CollectionResultDto {
+            outcome: var_outcome,
+            card_id: var_cardId,
+            note_id: var_noteId,
+            sense_id: var_senseId,
+            example_id: var_exampleId,
+            media_attached: var_mediaAttached,
+        };
+    }
+}
+
+impl SseDecode for crate::api::collection::CollectionStateDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_collected = <bool>::sse_decode(deserializer);
+        let mut var_cardId = <Option<String>>::sse_decode(deserializer);
+        return crate::api::collection::CollectionStateDto {
+            collected: var_collected,
+            card_id: var_cardId,
         };
     }
 }
@@ -994,6 +1400,13 @@ impl SseDecode for crate::api::health::HealthReport {
             message: var_message,
             ffi_crate_version: var_ffiCrateVersion,
         };
+    }
+}
+
+impl SseDecode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
     }
 }
 
@@ -1135,11 +1548,38 @@ impl SseDecode for Vec<crate::api::reader::ReaderHistoryDto> {
     }
 }
 
+impl SseDecode for Vec<crate::api::review::ReviewQueueEntryDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::review::ReviewQueueEntryDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::review::AppliedReviewDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::review::AppliedReviewDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -1175,6 +1615,19 @@ impl SseDecode for Option<crate::api::reader::ReaderEventDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::reader::ReaderEventDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::review::ReviewCardDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::review::ReviewCardDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -1289,6 +1742,128 @@ impl SseDecode for crate::api::resources::ResourceStatusDto {
     }
 }
 
+impl SseDecode for crate::api::review::ReviewCardDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_cardId = <String>::sse_decode(deserializer);
+        let mut var_queueClass = <String>::sse_decode(deserializer);
+        let mut var_lemma = <String>::sse_decode(deserializer);
+        let mut var_reading = <String>::sse_decode(deserializer);
+        let mut var_definition = <String>::sse_decode(deserializer);
+        let mut var_userModified = <bool>::sse_decode(deserializer);
+        let mut var_sentence = <Option<String>>::sse_decode(deserializer);
+        let mut var_gameTitle = <Option<String>>::sse_decode(deserializer);
+        let mut var_speaker = <Option<String>>::sse_decode(deserializer);
+        let mut var_sourceTitle = <Option<String>>::sse_decode(deserializer);
+        let mut var_sourceLicense = <Option<String>>::sse_decode(deserializer);
+        let mut var_attributionUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_mediaPath = <Option<String>>::sse_decode(deserializer);
+        let mut var_againDays = <u32>::sse_decode(deserializer);
+        let mut var_hardDays = <u32>::sse_decode(deserializer);
+        let mut var_goodDays = <u32>::sse_decode(deserializer);
+        let mut var_easyDays = <u32>::sse_decode(deserializer);
+        return crate::api::review::ReviewCardDto {
+            card_id: var_cardId,
+            queue_class: var_queueClass,
+            lemma: var_lemma,
+            reading: var_reading,
+            definition: var_definition,
+            user_modified: var_userModified,
+            sentence: var_sentence,
+            game_title: var_gameTitle,
+            speaker: var_speaker,
+            source_title: var_sourceTitle,
+            source_license: var_sourceLicense,
+            attribution_url: var_attributionUrl,
+            media_path: var_mediaPath,
+            again_days: var_againDays,
+            hard_days: var_hardDays,
+            good_days: var_goodDays,
+            easy_days: var_easyDays,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewLimitsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_newLimit = <u32>::sse_decode(deserializer);
+        let mut var_reviewLimit = <u32>::sse_decode(deserializer);
+        return crate::api::review::ReviewLimitsDto {
+            new_limit: var_newLimit,
+            review_limit: var_reviewLimit,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewProgressDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_studyDay = <String>::sse_decode(deserializer);
+        let mut var_newUsed = <u32>::sse_decode(deserializer);
+        let mut var_newLimit = <u32>::sse_decode(deserializer);
+        let mut var_reviewUsed = <u32>::sse_decode(deserializer);
+        let mut var_reviewLimit = <u32>::sse_decode(deserializer);
+        return crate::api::review::ReviewProgressDto {
+            study_day: var_studyDay,
+            new_used: var_newUsed,
+            new_limit: var_newLimit,
+            review_used: var_reviewUsed,
+            review_limit: var_reviewLimit,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewPromptDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_sessionExpired = <bool>::sse_decode(deserializer);
+        let mut var_card = <Option<crate::api::review::ReviewCardDto>>::sse_decode(deserializer);
+        return crate::api::review::ReviewPromptDto {
+            session_expired: var_sessionExpired,
+            card: var_card,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewQueueEntryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_cardId = <String>::sse_decode(deserializer);
+        let mut var_queueClass = <String>::sse_decode(deserializer);
+        return crate::api::review::ReviewQueueEntryDto {
+            card_id: var_cardId,
+            queue_class: var_queueClass,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewSessionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_progress = <crate::api::review::ReviewProgressDto>::sse_decode(deserializer);
+        let mut var_entries =
+            <Vec<crate::api::review::ReviewQueueEntryDto>>::sse_decode(deserializer);
+        return crate::api::review::ReviewSessionDto {
+            progress: var_progress,
+            entries: var_entries,
+        };
+    }
+}
+
+impl SseDecode for crate::api::review::ReviewSubmitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_sessionExpired = <bool>::sse_decode(deserializer);
+        let mut var_applied =
+            <Option<crate::api::review::AppliedReviewDto>>::sse_decode(deserializer);
+        return crate::api::review::ReviewSubmitDto {
+            session_expired: var_sessionExpired,
+            applied: var_applied,
+        };
+    }
+}
+
 impl SseDecode for u32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1315,13 +1890,6 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
-impl SseDecode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
-    }
-}
-
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -1338,80 +1906,113 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        3 => wire__crate__api__reader__configure_reader_region_impl(
+        3 => wire__crate__api__collection__collect_vocabulary_sense_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        4 => wire__crate__api__reader__export_active_game_profile_impl(
+        4 => wire__crate__api__collection__collection_screenshot_available_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__health__health_check_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__health__init_app_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__reader__list_reader_history_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__language__lookup_japanese_token_impl(
+        5 => wire__crate__api__collection__collection_state_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__reader__configure_reader_region_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__resources__phase5_resource_status_impl(
+        7 => wire__crate__api__reader__export_active_game_profile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__reader__poll_reader_event_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__reader__reader_preview_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__reader__reader_status_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__language__remove_reading_override_impl(
+        8 => wire__crate__api__review__get_review_limits_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__health__health_check_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__health__init_app_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__reader__list_reader_history_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__language__lookup_japanese_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__language__replace_reading_override_impl(
+        13 => wire__crate__api__resources__phase5_resource_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__reader__request_reader_recognition_impl(
+        14 => wire__crate__api__reader__poll_reader_event_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__reader__reader_preview_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__reader__reader_status_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__language__remove_reading_override_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => {
+        18 => wire__crate__api__language__replace_reading_override_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        19 => wire__crate__api__reader__request_reader_recognition_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        20 => {
+            wire__crate__api__review__reveal_review_prompt_impl(port, ptr, rust_vec_len, data_len)
+        }
+        21 => wire__crate__api__review__review_prompt_impl(port, ptr, rust_vec_len, data_len),
+        22 => {
             wire__crate__api__reader__save_reader_correction_impl(port, ptr, rust_vec_len, data_len)
         }
-        17 => wire__crate__api__resources__start_phase5_resource_download_impl(
+        23 => wire__crate__api__resources__start_phase5_resource_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__resources__start_phase5_resource_offline_install_impl(
+        24 => wire__crate__api__resources__start_phase5_resource_offline_install_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => {
+        25 => {
             wire__crate__api__reader__start_reader_capture_impl(port, ptr, rust_vec_len, data_len)
         }
-        20 => wire__crate__api__reader__stop_reader_capture_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__reader__validate_game_profile_json_impl(
+        26 => {
+            wire__crate__api__review__start_review_session_impl(port, ptr, rust_vec_len, data_len)
+        }
+        27 => wire__crate__api__reader__stop_reader_capture_impl(port, ptr, rust_vec_len, data_len),
+        28 => {
+            wire__crate__api__review__submit_review_rating_impl(port, ptr, rust_vec_len, data_len)
+        }
+        29 => wire__crate__api__collection__uncollect_vocabulary_card_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__reader__wait_for_reader_shortcut_impl(
+        30 => {
+            wire__crate__api__review__update_review_limits_impl(port, ptr, rust_vec_len, data_len)
+        }
+        31 => wire__crate__api__reader__validate_game_profile_json_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        32 => wire__crate__api__reader__wait_for_reader_shortcut_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1436,6 +2037,28 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::AppliedReviewDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.next_due_at.into_into_dart().into_dart(),
+            self.idempotent_replay.into_into_dart().into_dart(),
+            self.progress.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::AppliedReviewDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::AppliedReviewDto>
+    for crate::api::review::AppliedReviewDto
+{
+    fn into_into_dart(self) -> crate::api::review::AppliedReviewDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::reader::CaptureStartDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1458,6 +2081,52 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reader::CaptureStartDto>
     for crate::api::reader::CaptureStartDto
 {
     fn into_into_dart(self) -> crate::api::reader::CaptureStartDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::collection::CollectionResultDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.outcome.into_into_dart().into_dart(),
+            self.card_id.into_into_dart().into_dart(),
+            self.note_id.into_into_dart().into_dart(),
+            self.sense_id.into_into_dart().into_dart(),
+            self.example_id.into_into_dart().into_dart(),
+            self.media_attached.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::collection::CollectionResultDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::collection::CollectionResultDto>
+    for crate::api::collection::CollectionResultDto
+{
+    fn into_into_dart(self) -> crate::api::collection::CollectionResultDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::collection::CollectionStateDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.collected.into_into_dart().into_dart(),
+            self.card_id.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::collection::CollectionStateDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::collection::CollectionStateDto>
+    for crate::api::collection::CollectionStateDto
+{
+    fn into_into_dart(self) -> crate::api::collection::CollectionStateDto {
         self
     }
 }
@@ -1781,11 +2450,185 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::resources::ResourceStatusDto>
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewCardDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.card_id.into_into_dart().into_dart(),
+            self.queue_class.into_into_dart().into_dart(),
+            self.lemma.into_into_dart().into_dart(),
+            self.reading.into_into_dart().into_dart(),
+            self.definition.into_into_dart().into_dart(),
+            self.user_modified.into_into_dart().into_dart(),
+            self.sentence.into_into_dart().into_dart(),
+            self.game_title.into_into_dart().into_dart(),
+            self.speaker.into_into_dart().into_dart(),
+            self.source_title.into_into_dart().into_dart(),
+            self.source_license.into_into_dart().into_dart(),
+            self.attribution_url.into_into_dart().into_dart(),
+            self.media_path.into_into_dart().into_dart(),
+            self.again_days.into_into_dart().into_dart(),
+            self.hard_days.into_into_dart().into_dart(),
+            self.good_days.into_into_dart().into_dart(),
+            self.easy_days.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewCardDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewCardDto>
+    for crate::api::review::ReviewCardDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewCardDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewLimitsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.new_limit.into_into_dart().into_dart(),
+            self.review_limit.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewLimitsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewLimitsDto>
+    for crate::api::review::ReviewLimitsDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewLimitsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewProgressDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.study_day.into_into_dart().into_dart(),
+            self.new_used.into_into_dart().into_dart(),
+            self.new_limit.into_into_dart().into_dart(),
+            self.review_used.into_into_dart().into_dart(),
+            self.review_limit.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewProgressDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewProgressDto>
+    for crate::api::review::ReviewProgressDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewProgressDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewPromptDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.session_expired.into_into_dart().into_dart(),
+            self.card.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewPromptDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewPromptDto>
+    for crate::api::review::ReviewPromptDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewPromptDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewQueueEntryDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.card_id.into_into_dart().into_dart(),
+            self.queue_class.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewQueueEntryDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewQueueEntryDto>
+    for crate::api::review::ReviewQueueEntryDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewQueueEntryDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewSessionDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.progress.into_into_dart().into_dart(),
+            self.entries.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewSessionDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewSessionDto>
+    for crate::api::review::ReviewSessionDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewSessionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::review::ReviewSubmitDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.session_expired.into_into_dart().into_dart(),
+            self.applied.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::review::ReviewSubmitDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::review::ReviewSubmitDto>
+    for crate::api::review::ReviewSubmitDto
+{
+    fn into_into_dart(self) -> crate::api::review::ReviewSubmitDto {
+        self
+    }
+}
 
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::AppliedReviewDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.next_due_at, serializer);
+        <bool>::sse_encode(self.idempotent_replay, serializer);
+        <crate::api::review::ReviewProgressDto>::sse_encode(self.progress, serializer);
     }
 }
 
@@ -1806,6 +2649,26 @@ impl SseEncode for crate::api::reader::CaptureStartDto {
         <Option<String>>::sse_encode(self.restore_token, serializer);
         <Option<u32>>::sse_encode(self.logical_width, serializer);
         <Option<u32>>::sse_encode(self.logical_height, serializer);
+    }
+}
+
+impl SseEncode for crate::api::collection::CollectionResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.outcome, serializer);
+        <String>::sse_encode(self.card_id, serializer);
+        <String>::sse_encode(self.note_id, serializer);
+        <String>::sse_encode(self.sense_id, serializer);
+        <String>::sse_encode(self.example_id, serializer);
+        <bool>::sse_encode(self.media_attached, serializer);
+    }
+}
+
+impl SseEncode for crate::api::collection::CollectionStateDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.collected, serializer);
+        <Option<String>>::sse_encode(self.card_id, serializer);
     }
 }
 
@@ -1889,6 +2752,13 @@ impl SseEncode for crate::api::health::HealthReport {
         <bool>::sse_encode(self.healthy, serializer);
         <String>::sse_encode(self.message, serializer);
         <String>::sse_encode(self.ffi_crate_version, serializer);
+    }
+}
+
+impl SseEncode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
     }
 }
 
@@ -1990,12 +2860,32 @@ impl SseEncode for Vec<crate::api::reader::ReaderHistoryDto> {
     }
 }
 
+impl SseEncode for Vec<crate::api::review::ReviewQueueEntryDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::review::ReviewQueueEntryDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::review::AppliedReviewDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::review::AppliedReviewDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -2026,6 +2916,16 @@ impl SseEncode for Option<crate::api::reader::ReaderEventDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::reader::ReaderEventDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::review::ReviewCardDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::review::ReviewCardDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -2100,6 +3000,80 @@ impl SseEncode for crate::api::resources::ResourceStatusDto {
     }
 }
 
+impl SseEncode for crate::api::review::ReviewCardDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.card_id, serializer);
+        <String>::sse_encode(self.queue_class, serializer);
+        <String>::sse_encode(self.lemma, serializer);
+        <String>::sse_encode(self.reading, serializer);
+        <String>::sse_encode(self.definition, serializer);
+        <bool>::sse_encode(self.user_modified, serializer);
+        <Option<String>>::sse_encode(self.sentence, serializer);
+        <Option<String>>::sse_encode(self.game_title, serializer);
+        <Option<String>>::sse_encode(self.speaker, serializer);
+        <Option<String>>::sse_encode(self.source_title, serializer);
+        <Option<String>>::sse_encode(self.source_license, serializer);
+        <Option<String>>::sse_encode(self.attribution_url, serializer);
+        <Option<String>>::sse_encode(self.media_path, serializer);
+        <u32>::sse_encode(self.again_days, serializer);
+        <u32>::sse_encode(self.hard_days, serializer);
+        <u32>::sse_encode(self.good_days, serializer);
+        <u32>::sse_encode(self.easy_days, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewLimitsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.new_limit, serializer);
+        <u32>::sse_encode(self.review_limit, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewProgressDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.study_day, serializer);
+        <u32>::sse_encode(self.new_used, serializer);
+        <u32>::sse_encode(self.new_limit, serializer);
+        <u32>::sse_encode(self.review_used, serializer);
+        <u32>::sse_encode(self.review_limit, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewPromptDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.session_expired, serializer);
+        <Option<crate::api::review::ReviewCardDto>>::sse_encode(self.card, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewQueueEntryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.card_id, serializer);
+        <String>::sse_encode(self.queue_class, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewSessionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::review::ReviewProgressDto>::sse_encode(self.progress, serializer);
+        <Vec<crate::api::review::ReviewQueueEntryDto>>::sse_encode(self.entries, serializer);
+    }
+}
+
+impl SseEncode for crate::api::review::ReviewSubmitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.session_expired, serializer);
+        <Option<crate::api::review::AppliedReviewDto>>::sse_encode(self.applied, serializer);
+    }
+}
+
 impl SseEncode for u32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2124,13 +3098,6 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
-}
-
-impl SseEncode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
-    }
 }
 
 #[cfg(not(target_family = "wasm"))]

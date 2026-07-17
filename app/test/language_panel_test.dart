@@ -1,18 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gla_app/collection/collection_api.dart';
 import 'package:gla_app/l10n/app_localizations.dart';
 import 'package:gla_app/language/language_api.dart';
 import 'package:gla_app/language/language_panel.dart';
+import 'package:gla_app/src/rust/api/collection.dart';
 import 'package:gla_app/src/rust/api/language.dart';
 
 const dictionaryResultText =
     '今日【きょう】\n'
-    '今天；今日\n'
+    '\uFFFC 今天；今日\n'
     '本日\n'
-    '现在这一天\n'
+    '\uFFFC 现在这一天\n'
     'Chinese Wiktionary · 2026-07-06 · CC BY-SA 4.0 · 已修改\n'
     'https://zh.wiktionary.org/wiki/%E4%BB%8A%E6%97%A5';
+
+const dictionaryClipboardText =
+    '今日【きょう】\n'
+    ' 今天；今日\n'
+    '本日\n'
+    ' 现在这一天\n'
+    'Chinese Wiktionary · 2026-07-06 · CC BY-SA 4.0 · 已修改\n'
+    'https://zh.wiktionary.org/wiki/%E4%BB%8A%E6%97%A5';
+
+class FakeCollectionApi implements CollectionApi {
+  @override
+  Future<CollectionStateDto> collectionState({
+    required String lemma,
+    String? reading,
+  }) async => const CollectionStateDto(collected: false);
+
+  @override
+  Future<bool> screenshotAvailable({required String utteranceId}) async =>
+      false;
+
+  @override
+  Future<CollectionResultDto> collect({
+    required String utteranceId,
+    required String tokenId,
+    required String revisionId,
+    required String dictionaryId,
+    required String dictionaryVersion,
+    required String entryKey,
+    required int senseOrdinal,
+    required String confirmedLemma,
+    required String confirmedReading,
+    String? userDefinition,
+  }) async => const CollectionResultDto(
+    outcome: 'created',
+    cardId: 'card-1',
+    noteId: 'note-1',
+    senseId: 'sense-1',
+    exampleId: 'example-1',
+    mediaAttached: false,
+  );
+
+  @override
+  Future<void> uncollect({required String cardId}) async {}
+}
 
 class FakeLanguageApi implements LanguageApi {
   int analyzeCalls = 0;
@@ -99,7 +145,11 @@ class FakeLanguageApi implements LanguageApi {
   }
 }
 
-Widget app(FakeLanguageApi api, {int revision = 0}) => MaterialApp(
+Widget app(
+  FakeLanguageApi api, {
+  FakeCollectionApi? collectionApi,
+  int revision = 0,
+}) => MaterialApp(
   locale: const Locale('zh'),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -107,6 +157,7 @@ Widget app(FakeLanguageApi api, {int revision = 0}) => MaterialApp(
     body: SingleChildScrollView(
       child: LanguagePanel(
         api: api,
+        collectionApi: collectionApi ?? FakeCollectionApi(),
         utteranceId: 'utterance-1',
         revisionNumber: revision,
       ),
@@ -203,7 +254,11 @@ void main() {
     await tester.tap(find.byKey(const Key('token-token-1')));
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('dictionary-result-selection-area')));
+    final selectionArea = find.byKey(
+      const Key('dictionary-result-selection-area'),
+    );
+    expect(selectionArea, findsOneWidget);
+    await tester.tapAt(tester.getTopLeft(selectionArea) + const Offset(8, 8));
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -211,7 +266,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
 
-    expect(clipboardText, dictionaryResultText);
+    expect(clipboardText, dictionaryClipboardText);
   });
 
   testWidgets('reading override is saved and forces reanalysis', (
@@ -243,10 +298,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('token-token-1')));
     await tester.pump();
-    expect(find.text(dictionaryResultText, findRichText: true), findsOneWidget);
+    expect(find.byKey(const Key('sense-row-entry-1-0')), findsOneWidget);
 
     await tester.pumpWidget(app(api, revision: 1));
-    expect(find.text(dictionaryResultText, findRichText: true), findsNothing);
+    expect(find.byKey(const Key('sense-row-entry-1-0')), findsNothing);
     await tester.pump();
     expect(api.analyzeCalls, 2);
   });

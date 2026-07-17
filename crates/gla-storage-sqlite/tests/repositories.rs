@@ -773,3 +773,168 @@ fn collection_persist_rolls_back_the_whole_graph_on_a_token_revision_conflict() 
     assert!(matches!(result, Err(StorageError::Conflict)));
     assert_eq!(vocabulary_graph_row_count(&connection), 0);
 }
+
+#[test]
+fn presentation_returns_the_collected_card_content() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let (revision_id, token_id) = seed_analyzed_token(&mut connection, session, "学ぶ");
+    let snapshot = collection_snapshot();
+    let media_hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    let persisted = SqliteVocabularyCollectionRepository::persist(
+        &mut connection,
+        &CollectionWrite {
+            token_id,
+            revision_id,
+            lemma: "学ぶ",
+            reading: "まなぶ",
+            snapshot: &snapshot,
+            user_sense: None,
+            card_definition: "学习",
+            media_content_hash: Some(media_hash),
+            created_at: Timestamp::now(),
+        },
+    )
+    .unwrap();
+
+    let presentation = SqliteCardRepository::presentation(&connection, persisted.card_id)
+        .unwrap()
+        .expect("an active collected card has a presentation");
+
+    assert_eq!(presentation.lemma, "学ぶ");
+    assert_eq!(presentation.reading, "まなぶ");
+    assert_eq!(presentation.definition, "学习");
+    assert!(!presentation.user_modified);
+    assert_eq!(
+        presentation.source_title.as_deref(),
+        Some("Chinese Wiktionary")
+    );
+    assert_eq!(presentation.source_license.as_deref(), Some("CC-BY-SA-4.0"));
+    assert_eq!(
+        presentation.attribution_url.as_deref(),
+        Some("https://example.invalid/entry")
+    );
+    assert_eq!(presentation.sentence.as_deref(), Some("学ぶ"));
+    assert_eq!(presentation.game_title.as_deref(), Some("game"));
+    assert_eq!(presentation.speaker, None);
+    assert_eq!(
+        presentation.media_relative_path.as_deref(),
+        Some("media/sha256/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png")
+    );
+}
+
+#[test]
+fn presentation_tolerates_legacy_cards_without_examples_or_media() {
+    let (_directory, connection) = database();
+    let (_sense, card_id) = seed_card_graph(&connection);
+
+    let presentation = SqliteCardRepository::presentation(&connection, card_id)
+        .unwrap()
+        .expect("a legacy card still has a presentation");
+
+    assert_eq!(presentation.lemma, "猫");
+    assert_eq!(presentation.reading, "ねこ");
+    assert_eq!(presentation.definition, "cat");
+    assert!(presentation.user_modified);
+    assert_eq!(presentation.source_title, None);
+    assert_eq!(presentation.source_license, None);
+    assert_eq!(presentation.attribution_url, None);
+    assert_eq!(presentation.sentence, None);
+    assert_eq!(presentation.game_title, None);
+    assert_eq!(presentation.speaker, None);
+    assert_eq!(presentation.media_relative_path, None);
+}
+
+#[test]
+fn presentation_hides_soft_deleted_and_missing_cards() {
+    let (_directory, mut connection) = database();
+    let (_sense, card_id) = seed_card_graph(&connection);
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    SqliteCardRepository::soft_delete(&transaction, card_id, Timestamp::now()).unwrap();
+    transaction.commit().unwrap();
+
+    assert!(
+        SqliteCardRepository::presentation(&connection, card_id)
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        SqliteCardRepository::presentation(&connection, CardId::new())
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn find_active_card_matches_the_confirmed_note_identity() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let (revision_id, token_id) = seed_analyzed_token(&mut connection, session, "学ぶ");
+    let snapshot = collection_snapshot();
+    let persisted = SqliteVocabularyCollectionRepository::persist(
+        &mut connection,
+        &CollectionWrite {
+            token_id,
+            revision_id,
+            lemma: "学ぶ",
+            reading: "まなぶ",
+            snapshot: &snapshot,
+            user_sense: None,
+            card_definition: "学习",
+            media_content_hash: None,
+            created_at: Timestamp::now(),
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        SqliteVocabularyCollectionRepository::find_active_card(&connection, "学ぶ", "まなぶ")
+            .unwrap(),
+        Some(persisted.card_id)
+    );
+    assert_eq!(
+        SqliteVocabularyCollectionRepository::find_active_card(&connection, "学ぶ", "まなば")
+            .unwrap(),
+        None
+    );
+    assert_eq!(
+        SqliteVocabularyCollectionRepository::find_active_card(&connection, "読む", "まなぶ")
+            .unwrap(),
+        None
+    );
+}
+
+#[test]
+fn find_active_card_ignores_soft_deleted_cards() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let (revision_id, token_id) = seed_analyzed_token(&mut connection, session, "学ぶ");
+    let snapshot = collection_snapshot();
+    let persisted = SqliteVocabularyCollectionRepository::persist(
+        &mut connection,
+        &CollectionWrite {
+            token_id,
+            revision_id,
+            lemma: "学ぶ",
+            reading: "まなぶ",
+            snapshot: &snapshot,
+            user_sense: None,
+            card_definition: "学习",
+            media_content_hash: None,
+            created_at: Timestamp::now(),
+        },
+    )
+    .unwrap();
+    SqliteVocabularyCollectionRepository::uncollect(
+        &mut connection,
+        persisted.card_id,
+        Timestamp::now(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        SqliteVocabularyCollectionRepository::find_active_card(&connection, "学ぶ", "まなぶ")
+            .unwrap(),
+        None
+    );
+}

@@ -229,4 +229,119 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modified => '已修改';
+
+  @override
+  String get collectSense => '收藏此释义';
+
+  @override
+  String get collectDialogTitle => '收藏词汇';
+
+  @override
+  String get collectLemmaLabel => '词元';
+
+  @override
+  String get collectReadingLabel => '读音';
+
+  @override
+  String get collectDefinitionLabel => '释义';
+
+  @override
+  String collectionSource(String dictionary, int ordinal) {
+    return '来源：$dictionary · 第 $ordinal 条释义';
+  }
+
+  @override
+  String get screenshotAttached => '将附带截图';
+
+  @override
+  String get screenshotUnavailable => '无可用截图';
+
+  @override
+  String get confirmCollect => '确认收藏';
+
+  @override
+  String get collected => '已收藏';
+
+  @override
+  String get collectionRestored => '已恢复收藏';
+
+  @override
+  String get collectionExampleAdded => '已添加例句';
+
+  @override
+  String get collectionAlreadyCollected => '此前已收藏';
+
+  @override
+  String get uncollect => '取消收藏';
+
+  @override
+  String get uncollectConfirmTitle => '取消收藏';
+
+  @override
+  String get uncollectConfirmMessage => '取消收藏将移除这张词汇卡片。';
+
+  @override
+  String get readerTabLabel => '阅读';
+
+  @override
+  String get reviewTabLabel => '复习';
+
+  @override
+  String get reviewEmpty => '今天没有需要复习的卡片';
+
+  @override
+  String get reviewQuotaExhausted => '今日新卡与复习配额均已用完，明天继续';
+
+  @override
+  String reviewCompleted(int count) {
+    return '今日复习完成，共复习 $count 张卡片';
+  }
+
+  @override
+  String dailyProgress(
+    int newUsed,
+    int newLimit,
+    int reviewUsed,
+    int reviewLimit,
+  ) {
+    return '新卡 $newUsed/$newLimit · 复习 $reviewUsed/$reviewLimit';
+  }
+
+  @override
+  String get revealAnswer => '显示答案';
+
+  @override
+  String get ratingAgain => '忘记';
+
+  @override
+  String get ratingHard => '困难';
+
+  @override
+  String get ratingGood => '良好';
+
+  @override
+  String get ratingEasy => '简单';
+
+  @override
+  String reviewIntervalDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get reviewLimitsTitle => '每日上限';
+
+  @override
+  String get reviewNewLimitLabel => '新卡上限';
+
+  @override
+  String get reviewDueLimitLabel => '复习上限';
+
+  @override
+  String get reviewLimitInvalid => '请输入 0–9999 的整数';
+
+  @override
+  String get saveLimits => '保存';
+
+  @override
+  String get reviewImageUnavailable => '截图不可用';
 }
