@@ -2,6 +2,7 @@
 .codex
 .claude
 .mimocode
+.vscode
 
 # Rust / Cargo build output (workspace target at repo root)
 /target/
@@ -37,3 +38,4 @@ secrets.*
 
 # Python bytecode (spike tooling)
 __pycache__/
+.empryo
