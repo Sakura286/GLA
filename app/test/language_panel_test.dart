@@ -64,8 +64,18 @@ class FakeLanguageApi implements LanguageApi {
           term: '今日',
           reading: 'きょう',
           matchKind: 'surface',
-          glosses: ['今天；今日\n本日', '现在这一天'],
-          originalGlosses: ['今天；今日\n本日', '现在这一天'],
+          senses: [
+            DictionarySenseDto(
+              ordinal: 0,
+              originalGloss: '今天；今日\n本日',
+              displayedGloss: '今天；今日\n本日',
+            ),
+            DictionarySenseDto(
+              ordinal: 1,
+              originalGloss: '现在这一天',
+              displayedGloss: '现在这一天',
+            ),
+          ],
           attributionUrl: 'https://zh.wiktionary.org/wiki/%E4%BB%8A%E6%97%A5',
         ),
       ],

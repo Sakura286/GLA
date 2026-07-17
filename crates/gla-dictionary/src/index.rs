@@ -492,6 +492,58 @@ impl LookupCandidate {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DictionarySense {
+    ordinal: u32,
+    original_gloss: String,
+    displayed_gloss: String,
+}
+
+impl DictionarySense {
+    pub const fn ordinal(&self) -> u32 {
+        self.ordinal
+    }
+
+    pub fn original_gloss(&self) -> &str {
+        &self.original_gloss
+    }
+
+    pub fn displayed_gloss(&self) -> &str {
+        &self.displayed_gloss
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedDictionarySense {
+    entry_key: String,
+    term: String,
+    reading: Option<String>,
+    sense: DictionarySense,
+    attribution_url: Option<String>,
+}
+
+impl ResolvedDictionarySense {
+    pub fn entry_key(&self) -> &str {
+        &self.entry_key
+    }
+
+    pub fn term(&self) -> &str {
+        &self.term
+    }
+
+    pub fn reading(&self) -> Option<&str> {
+        self.reading.as_deref()
+    }
+
+    pub const fn sense(&self) -> &DictionarySense {
+        &self.sense
+    }
+
+    pub fn attribution_url(&self) -> Option<&str> {
+        self.attribution_url.as_deref()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DictionaryLookupResult {
     entry_key: String,
@@ -500,8 +552,7 @@ pub struct DictionaryLookupResult {
     score: f64,
     match_kind: MatchKind,
     source_order: i64,
-    glosses: Vec<String>,
-    original_glosses: Vec<String>,
+    senses: Vec<DictionarySense>,
     attribution_url: Option<String>,
     reading_agreement: bool,
 }
@@ -527,12 +578,8 @@ impl DictionaryLookupResult {
         self.match_kind
     }
 
-    pub fn glosses(&self) -> &[String] {
-        &self.glosses
-    }
-
-    pub fn original_glosses(&self) -> &[String] {
-        &self.original_glosses
+    pub fn senses(&self) -> &[DictionarySense] {
+        &self.senses
     }
 
     pub fn attribution_url(&self) -> Option<&str> {
@@ -623,6 +670,48 @@ impl DictionaryIndex {
         self.entry_count
     }
 
+    pub fn resolve_sense(
+        &self,
+        entry_key: &str,
+        ordinal: u32,
+    ) -> Result<Option<ResolvedDictionarySense>, IndexError> {
+        let row = self
+            .connection
+            .query_row(
+                "SELECT e.term,e.reading,e.attribution_url,s.original_gloss,s.display_gloss
+                 FROM entries e
+                 JOIN senses s ON s.entry_key=e.entry_key
+                 WHERE e.entry_key=?1 AND s.ordinal=?2",
+                params![entry_key, i64::from(ordinal)],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Option<String>>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, String>(4)?,
+                    ))
+                },
+            )
+            .optional()
+            .map_err(|_| IndexError::LookupFailed)?;
+        Ok(row.map(
+            |(term, reading, attribution_url, original_gloss, displayed_gloss)| {
+                ResolvedDictionarySense {
+                    entry_key: entry_key.to_owned(),
+                    term,
+                    reading,
+                    sense: DictionarySense {
+                        ordinal,
+                        original_gloss,
+                        displayed_gloss,
+                    },
+                    attribution_url,
+                }
+            },
+        ))
+    }
+
     pub fn lookup(
         &self,
         candidates: &[LookupCandidate],
@@ -672,8 +761,7 @@ impl DictionaryIndex {
                         score,
                         match_kind: candidate.kind,
                         source_order,
-                        glosses: Vec::new(),
-                        original_glosses: Vec::new(),
+                        senses: Vec::new(),
                         attribution_url,
                         reading_agreement,
                     });
@@ -694,18 +782,26 @@ impl DictionaryIndex {
         for result in &mut results {
             let mut statement = self
                 .connection
-                .prepare("SELECT original_gloss,display_gloss FROM senses WHERE entry_key=?1 ORDER BY ordinal")
+                .prepare("SELECT ordinal,original_gloss,display_gloss FROM senses WHERE entry_key=?1 ORDER BY ordinal")
                 .map_err(|_| IndexError::LookupFailed)?;
             let glosses = statement
                 .query_map([result.entry_key.as_str()], |row| {
-                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
                 })
                 .map_err(|_| IndexError::LookupFailed)?
                 .collect::<Result<Vec<_>, _>>()
                 .map_err(|_| IndexError::LookupFailed)?;
-            for (original, display) in glosses {
-                result.original_glosses.push(original);
-                result.glosses.push(display);
+            for (ordinal, original, display) in glosses {
+                let ordinal = ordinal.try_into().map_err(|_| IndexError::LookupFailed)?;
+                result.senses.push(DictionarySense {
+                    ordinal,
+                    original_gloss: original,
+                    displayed_gloss: display,
+                });
             }
         }
         results.sort_by(|left, right| {

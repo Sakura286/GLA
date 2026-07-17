@@ -52,6 +52,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DictionaryResultDto dco_decode_dictionary_result_dto(dynamic raw);
 
   @protected
+  DictionarySenseDto dco_decode_dictionary_sense_dto(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
@@ -77,6 +80,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DictionaryResultDto> dco_decode_list_dictionary_result_dto(dynamic raw);
+
+  @protected
+  List<DictionarySenseDto> dco_decode_list_dictionary_sense_dto(dynamic raw);
 
   @protected
   List<FuriganaSegmentDto> dco_decode_list_furigana_segment_dto(dynamic raw);
@@ -171,6 +177,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DictionarySenseDto sse_decode_dictionary_sense_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
@@ -200,6 +211,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DictionaryResultDto> sse_decode_list_dictionary_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DictionarySenseDto> sse_decode_list_dictionary_sense_dto(
     SseDeserializer deserializer,
   );
 
@@ -318,6 +334,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_dictionary_sense_dto(
+    DictionarySenseDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -359,6 +381,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_dictionary_result_dto(
     List<DictionaryResultDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_dictionary_sense_dto(
+    List<DictionarySenseDto> self,
     SseSerializer serializer,
   );
 

@@ -55,6 +55,9 @@ impl RetainedCropCache {
         utterance_id: UtteranceId,
         png_bytes: &[u8],
     ) -> Result<PathBuf, RetainedCropError> {
+        if png_bytes.len() as u64 > MAX_RETAINED_CROP_BYTES {
+            return Err(RetainedCropError::CropTooLarge);
+        }
         std::fs::create_dir_all(&self.root)?;
         #[cfg(unix)]
         std::fs::set_permissions(&self.root, std::fs::Permissions::from_mode(0o700))?;
@@ -253,6 +256,26 @@ mod tests {
             0o700
         );
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+    }
+
+    #[test]
+    fn retained_crop_store_rejects_bytes_above_the_bounded_limit() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache = RetainedCropCache::new(directory.path());
+        let utterance_id = UtteranceId::new();
+        let oversized = vec![0_u8; (super::MAX_RETAINED_CROP_BYTES + 1) as usize];
+
+        assert!(matches!(
+            cache.store(utterance_id, &oversized),
+            Err(super::RetainedCropError::CropTooLarge)
+        ));
+        assert!(
+            !directory
+                .path()
+                .join("reader-crops")
+                .join(format!("{utterance_id}.png"))
+                .exists()
+        );
     }
 
     #[test]

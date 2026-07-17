@@ -965,8 +965,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DictionaryResultDto dco_decode_dictionary_result_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return DictionaryResultDto(
       dictionaryId: dco_decode_String(arr[0]),
       dictionaryTitle: dco_decode_String(arr[1]),
@@ -976,9 +976,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       term: dco_decode_String(arr[5]),
       reading: dco_decode_opt_String(arr[6]),
       matchKind: dco_decode_String(arr[7]),
-      glosses: dco_decode_list_String(arr[8]),
-      originalGlosses: dco_decode_list_String(arr[9]),
-      attributionUrl: dco_decode_opt_String(arr[10]),
+      senses: dco_decode_list_dictionary_sense_dto(arr[8]),
+      attributionUrl: dco_decode_opt_String(arr[9]),
+    );
+  }
+
+  @protected
+  DictionarySenseDto dco_decode_dictionary_sense_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return DictionarySenseDto(
+      ordinal: dco_decode_u_32(arr[0]),
+      originalGloss: dco_decode_String(arr[1]),
+      displayedGloss: dco_decode_String(arr[2]),
     );
   }
 
@@ -1092,6 +1104,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return (raw as List<dynamic>)
         .map(dco_decode_dictionary_result_dto)
         .toList();
+  }
+
+  @protected
+  List<DictionarySenseDto> dco_decode_list_dictionary_sense_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_dictionary_sense_dto).toList();
   }
 
   @protected
@@ -1335,8 +1353,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_term = sse_decode_String(deserializer);
     var var_reading = sse_decode_opt_String(deserializer);
     var var_matchKind = sse_decode_String(deserializer);
-    var var_glosses = sse_decode_list_String(deserializer);
-    var var_originalGlosses = sse_decode_list_String(deserializer);
+    var var_senses = sse_decode_list_dictionary_sense_dto(deserializer);
     var var_attributionUrl = sse_decode_opt_String(deserializer);
     return DictionaryResultDto(
       dictionaryId: var_dictionaryId,
@@ -1347,9 +1364,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       term: var_term,
       reading: var_reading,
       matchKind: var_matchKind,
-      glosses: var_glosses,
-      originalGlosses: var_originalGlosses,
+      senses: var_senses,
       attributionUrl: var_attributionUrl,
+    );
+  }
+
+  @protected
+  DictionarySenseDto sse_decode_dictionary_sense_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_ordinal = sse_decode_u_32(deserializer);
+    var var_originalGloss = sse_decode_String(deserializer);
+    var var_displayedGloss = sse_decode_String(deserializer);
+    return DictionarySenseDto(
+      ordinal: var_ordinal,
+      originalGloss: var_originalGloss,
+      displayedGloss: var_displayedGloss,
     );
   }
 
@@ -1490,6 +1521,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <DictionaryResultDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_dictionary_result_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DictionarySenseDto> sse_decode_list_dictionary_sense_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DictionarySenseDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_dictionary_sense_dto(deserializer));
     }
     return ans_;
   }
@@ -1808,9 +1853,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.term, serializer);
     sse_encode_opt_String(self.reading, serializer);
     sse_encode_String(self.matchKind, serializer);
-    sse_encode_list_String(self.glosses, serializer);
-    sse_encode_list_String(self.originalGlosses, serializer);
+    sse_encode_list_dictionary_sense_dto(self.senses, serializer);
     sse_encode_opt_String(self.attributionUrl, serializer);
+  }
+
+  @protected
+  void sse_encode_dictionary_sense_dto(
+    DictionarySenseDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.ordinal, serializer);
+    sse_encode_String(self.originalGloss, serializer);
+    sse_encode_String(self.displayedGloss, serializer);
   }
 
   @protected
@@ -1914,6 +1969,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_dictionary_result_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_dictionary_sense_dto(
+    List<DictionarySenseDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_dictionary_sense_dto(item, serializer);
     }
   }
 

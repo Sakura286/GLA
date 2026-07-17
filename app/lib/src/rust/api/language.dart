@@ -8,7 +8,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `language_state`, `match_kind_name`, `matching_override`, `parse_utterance_id`, `token_dto`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `CachedToken`, `LanguageState`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `default`
 
 Future<JapaneseAnalysisDto> analyzeUtterance({required String utteranceId}) =>
@@ -69,8 +69,7 @@ class DictionaryResultDto {
   final String term;
   final String? reading;
   final String matchKind;
-  final List<String> glosses;
-  final List<String> originalGlosses;
+  final List<DictionarySenseDto> senses;
   final String? attributionUrl;
 
   const DictionaryResultDto({
@@ -82,8 +81,7 @@ class DictionaryResultDto {
     required this.term,
     this.reading,
     required this.matchKind,
-    required this.glosses,
-    required this.originalGlosses,
+    required this.senses,
     this.attributionUrl,
   });
 
@@ -97,8 +95,7 @@ class DictionaryResultDto {
       term.hashCode ^
       reading.hashCode ^
       matchKind.hashCode ^
-      glosses.hashCode ^
-      originalGlosses.hashCode ^
+      senses.hashCode ^
       attributionUrl.hashCode;
 
   @override
@@ -114,9 +111,33 @@ class DictionaryResultDto {
           term == other.term &&
           reading == other.reading &&
           matchKind == other.matchKind &&
-          glosses == other.glosses &&
-          originalGlosses == other.originalGlosses &&
+          senses == other.senses &&
           attributionUrl == other.attributionUrl;
+}
+
+class DictionarySenseDto {
+  final int ordinal;
+  final String originalGloss;
+  final String displayedGloss;
+
+  const DictionarySenseDto({
+    required this.ordinal,
+    required this.originalGloss,
+    required this.displayedGloss,
+  });
+
+  @override
+  int get hashCode =>
+      ordinal.hashCode ^ originalGloss.hashCode ^ displayedGloss.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DictionarySenseDto &&
+          runtimeType == other.runtimeType &&
+          ordinal == other.ordinal &&
+          originalGloss == other.originalGloss &&
+          displayedGloss == other.displayedGloss;
 }
 
 class FuriganaSegmentDto {

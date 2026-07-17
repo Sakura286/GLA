@@ -273,7 +273,8 @@ class _LanguagePanelState extends State<LanguagePanel> {
                       : '${result.term}【${result.reading}】',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                for (final gloss in result.glosses) TextSpan(text: '\n$gloss'),
+                for (final sense in result.senses)
+                  TextSpan(text: '\n${sense.displayedGloss}'),
                 TextSpan(
                   text:
                       '\n${result.dictionaryTitle} · ${result.activeVersion} · CC BY-SA 4.0 · ${strings.modified}',

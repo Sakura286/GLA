@@ -257,13 +257,15 @@ fn real_resources_build_deterministic_index_without_printing_dictionary_content(
             covered += 1;
             let has_chinese = results
                 .iter()
-                .flat_map(|result| result.glosses())
+                .flat_map(|result| result.senses())
+                .map(|sense| sense.displayed_gloss())
                 .any(|gloss| gloss.chars().any(is_cjk));
             covered_with_chinese += usize::from(has_chinese);
             let all_simplified = results
                 .iter()
-                .flat_map(|result| result.glosses())
-                .all(|gloss| converter.convert(gloss).is_ok_and(|value| value == *gloss));
+                .flat_map(|result| result.senses())
+                .map(|sense| sense.displayed_gloss())
+                .all(|gloss| converter.convert(gloss).is_ok_and(|value| value == gloss));
             simplified_score += if has_chinese && all_simplified {
                 2
             } else if has_chinese {

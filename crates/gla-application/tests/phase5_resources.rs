@@ -84,7 +84,7 @@ fn real_offline_install_builds_and_activates_complete_resource_set() {
     let candidates = build_lookup_candidates(token, false, &[]).unwrap();
     let results = dictionary.lookup(&candidates, 20).unwrap();
     assert!(!results.is_empty());
-    assert!(results.iter().any(|result| !result.glosses().is_empty()));
+    assert!(results.iter().any(|result| !result.senses().is_empty()));
     assert!(
         results
             .iter()

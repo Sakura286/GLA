@@ -888,8 +888,8 @@ impl SseDecode for crate::api::language::DictionaryResultDto {
         let mut var_term = <String>::sse_decode(deserializer);
         let mut var_reading = <Option<String>>::sse_decode(deserializer);
         let mut var_matchKind = <String>::sse_decode(deserializer);
-        let mut var_glosses = <Vec<String>>::sse_decode(deserializer);
-        let mut var_originalGlosses = <Vec<String>>::sse_decode(deserializer);
+        let mut var_senses =
+            <Vec<crate::api::language::DictionarySenseDto>>::sse_decode(deserializer);
         let mut var_attributionUrl = <Option<String>>::sse_decode(deserializer);
         return crate::api::language::DictionaryResultDto {
             dictionary_id: var_dictionaryId,
@@ -900,9 +900,22 @@ impl SseDecode for crate::api::language::DictionaryResultDto {
             term: var_term,
             reading: var_reading,
             match_kind: var_matchKind,
-            glosses: var_glosses,
-            original_glosses: var_originalGlosses,
+            senses: var_senses,
             attribution_url: var_attributionUrl,
+        };
+    }
+}
+
+impl SseDecode for crate::api::language::DictionarySenseDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_ordinal = <u32>::sse_decode(deserializer);
+        let mut var_originalGloss = <String>::sse_decode(deserializer);
+        let mut var_displayedGloss = <String>::sse_decode(deserializer);
+        return crate::api::language::DictionarySenseDto {
+            ordinal: var_ordinal,
+            original_gloss: var_originalGloss,
+            displayed_gloss: var_displayedGloss,
         };
     }
 }
@@ -1047,6 +1060,20 @@ impl SseDecode for Vec<crate::api::language::DictionaryResultDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::language::DictionaryResultDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::language::DictionarySenseDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::language::DictionarySenseDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -1467,8 +1494,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::language::DictionaryResultDto
             self.term.into_into_dart().into_dart(),
             self.reading.into_into_dart().into_dart(),
             self.match_kind.into_into_dart().into_dart(),
-            self.glosses.into_into_dart().into_dart(),
-            self.original_glosses.into_into_dart().into_dart(),
+            self.senses.into_into_dart().into_dart(),
             self.attribution_url.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1482,6 +1508,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::language::DictionaryResultDto
     for crate::api::language::DictionaryResultDto
 {
     fn into_into_dart(self) -> crate::api::language::DictionaryResultDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::language::DictionarySenseDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ordinal.into_into_dart().into_dart(),
+            self.original_gloss.into_into_dart().into_dart(),
+            self.displayed_gloss.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::language::DictionarySenseDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::language::DictionarySenseDto>
+    for crate::api::language::DictionarySenseDto
+{
+    fn into_into_dart(self) -> crate::api::language::DictionarySenseDto {
         self
     }
 }
@@ -1780,9 +1828,17 @@ impl SseEncode for crate::api::language::DictionaryResultDto {
         <String>::sse_encode(self.term, serializer);
         <Option<String>>::sse_encode(self.reading, serializer);
         <String>::sse_encode(self.match_kind, serializer);
-        <Vec<String>>::sse_encode(self.glosses, serializer);
-        <Vec<String>>::sse_encode(self.original_glosses, serializer);
+        <Vec<crate::api::language::DictionarySenseDto>>::sse_encode(self.senses, serializer);
         <Option<String>>::sse_encode(self.attribution_url, serializer);
+    }
+}
+
+impl SseEncode for crate::api::language::DictionarySenseDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.ordinal, serializer);
+        <String>::sse_encode(self.original_gloss, serializer);
+        <String>::sse_encode(self.displayed_gloss, serializer);
     }
 }
 
@@ -1880,6 +1936,16 @@ impl SseEncode for Vec<crate::api::language::DictionaryResultDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::language::DictionaryResultDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::language::DictionarySenseDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::language::DictionarySenseDto>::sse_encode(item, serializer);
         }
     }
 }

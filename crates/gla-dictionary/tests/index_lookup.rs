@@ -102,7 +102,24 @@ fn immutable_index_round_trips_metadata_and_ranks_lookup_deterministically() {
     assert_eq!(results.len(), 3);
     assert_eq!(results[0].match_kind(), MatchKind::Lemma);
     assert_eq!(results[0].score(), 10.0);
-    assert_eq!(results[0].glosses(), &["食用"]);
+    assert_eq!(results[0].senses().len(), 1);
+    assert_eq!(results[0].senses()[0].ordinal(), 0);
+    assert_eq!(results[0].senses()[0].original_gloss(), "食用");
+    assert_eq!(results[0].senses()[0].displayed_gloss(), "食用");
+    let resolved = index
+        .resolve_sense(results[0].entry_key(), results[0].senses()[0].ordinal())
+        .unwrap()
+        .expect("exact lookup result should resolve its selected sense");
+    assert_eq!(resolved.entry_key(), results[0].entry_key());
+    assert_eq!(resolved.term(), "食べる");
+    assert_eq!(resolved.reading(), Some("くう"));
+    assert_eq!(resolved.sense(), &results[0].senses()[0]);
+    assert!(
+        index
+            .resolve_sense(results[0].entry_key(), 999)
+            .unwrap()
+            .is_none()
+    );
     assert_eq!(results[1].score(), 5.0);
     assert_eq!(results[2].match_kind(), MatchKind::Reading);
 
@@ -189,8 +206,10 @@ fn wiktionary_index_preserves_original_gloss_and_entry_attribution() {
         .unwrap();
 
     assert_eq!(results.len(), 1);
-    assert_eq!(results[0].glosses(), &["软体词典"]);
-    assert_eq!(results[0].original_glosses(), &["軟體詞典"]);
+    assert_eq!(results[0].senses().len(), 1);
+    assert_eq!(results[0].senses()[0].ordinal(), 0);
+    assert_eq!(results[0].senses()[0].displayed_gloss(), "软体词典");
+    assert_eq!(results[0].senses()[0].original_gloss(), "軟體詞典");
     assert_eq!(
         results[0].attribution_url(),
         Some("https://zh.wiktionary.org/wiki/%E8%BE%AD%E6%9B%B8")

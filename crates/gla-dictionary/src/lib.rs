@@ -23,7 +23,8 @@ pub use download::{
 };
 pub use index::{
     DictionaryIndex, DictionaryIndexBuilder, DictionaryIndexSpec, DictionaryLookupResult,
-    DictionarySet, DictionarySetLookupResult, IndexError, LookupCandidate, MatchKind,
+    DictionarySense, DictionarySet, DictionarySetLookupResult, IndexError, LookupCandidate,
+    MatchKind, ResolvedDictionarySense,
 };
 pub use install::{
     CancellationToken, DictionaryInstallManager, DictionaryLegalMaterial, InstallError,

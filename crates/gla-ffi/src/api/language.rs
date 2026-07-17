@@ -43,6 +43,13 @@ pub struct JapaneseAnalysisDto {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct DictionarySenseDto {
+    pub ordinal: u32,
+    pub original_gloss: String,
+    pub displayed_gloss: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct DictionaryResultDto {
     pub dictionary_id: String,
     pub dictionary_title: String,
@@ -52,8 +59,7 @@ pub struct DictionaryResultDto {
     pub term: String,
     pub reading: Option<String>,
     pub match_kind: String,
-    pub glosses: Vec<String>,
-    pub original_glosses: Vec<String>,
+    pub senses: Vec<DictionarySenseDto>,
     pub attribution_url: Option<String>,
 }
 
@@ -168,8 +174,15 @@ pub fn lookup_japanese_token(
             term: entry.term().to_owned(),
             reading: entry.reading().map(str::to_owned),
             match_kind: match_kind_name(entry.match_kind()).to_owned(),
-            glosses: entry.glosses().to_vec(),
-            original_glosses: entry.original_glosses().to_vec(),
+            senses: entry
+                .senses()
+                .iter()
+                .map(|sense| DictionarySenseDto {
+                    ordinal: sense.ordinal(),
+                    original_gloss: sense.original_gloss().to_owned(),
+                    displayed_gloss: sense.displayed_gloss().to_owned(),
+                })
+                .collect(),
             attribution_url: entry.attribution_url().map(str::to_owned),
         })
         .collect();
