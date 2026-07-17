@@ -35,8 +35,12 @@ Immediate task: `todo/NEXT_TASK.md`
   Chinese definition/attribution → selectable newline-preserving copy → stop
   loop also passed; the stopped session and SQLite integrity were verified
   without reading or printing dialogue content.
-- **Phase 6 implementation was authorized on 2026-07-17; Gate 0 passed and
-  Gates 2 and 3 are in progress.** `docs/phase6-plan.md` freezes exact sense identity,
+- **Phase 6 implementation was authorized on 2026-07-17 and is in progress:
+  Gates 0-2 are complete, Gate 3 is mostly complete, the Gate 4 atomic
+  collection/uncollect services are implemented and tested, and Gates 5-10
+  remain.** Exact per-gate status and the recommended continuation order are
+  recorded in `todo/NEXT_TASK.md` ("Phase 6 progress and handoff").
+  `docs/phase6-plan.md` freezes exact sense identity,
   definition/provenance snapshots, retained private crops, atomic collection
   and review transactions, deterministic FSRS/day-limit semantics, migration
   v4, localized review UI, rotating SQLite backups and a journaled versioned

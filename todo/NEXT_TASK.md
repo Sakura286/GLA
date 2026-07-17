@@ -1,7 +1,7 @@
 # Next Task
 
-Status: **Phase 6 implementation approved; Gates 2 and 3 in progress
-(2026-07-17)**
+Status: **Phase 6 implementation approved; Gates 2 and 3 in progress and the
+Gate 4 atomic collection service core is implemented with tests (2026-07-17)**
 
 ## Completed Phase 2
 
@@ -150,6 +150,63 @@ boundaries, deterministic daily-limit/timezone behavior, generated FFI and
 localized UI work, hostile-archive/crash-recovery tests and a real Fate plus
 isolated-XDG restore acceptance protocol. Planning does not adopt a dependency
 or authorize implementation.
+
+## Phase 6 progress and handoff (2026-07-17)
+
+Ground truth for the next agent. Read `docs/phase6-plan.md` first; gate
+numbers below refer to that plan.
+
+Done and verified:
+
+- **Gate 0** passed; `fsrs 6.6.1` and `file_selector 1.1.0` decisions are in
+  `docs/phase6-dependency-audit.md` and `THIRD_PARTY_LICENSES.md`.
+- **Gate 1** fixture specifications are frozen under `fixtures/phase6/`.
+- **Gate 2** migration v4 is complete with migration/schema tests:
+  `scheduler_configs` + singleton `review_settings`, lexeme sense
+  provenance-snapshot columns with completeness triggers,
+  `examples.token_id`/`examples.media_asset_id`, `cards.primary_example_id`,
+  `resource_packages.origin`, rebuilt `review_states`/`review_logs` with the
+  `legacy_unversioned` mapping, quota/order indexes and content-addressed
+  media constraints.
+- **Gate 3 (partial)**: reader-side region crop retention, the bounded private
+  crop cache (`RetainedCropCache` store/cleanup/promote) and atomic promotion
+  into `$XDG_DATA_HOME/gla/media/sha256/` are done.
+- **Gate 4 core**: paired sense rows (`DictionaryIndex::resolve_sense`, FFI
+  sense DTOs) and the atomic collection service are done:
+  - `gla-application`: `collect_vocabulary` (lemma/reading validation,
+    dictionary id/version check, exact entry+sense re-resolution in Rust,
+    provenance snapshot, user-edited definitions as `user:{sha256}:{source
+    key}` senses retaining the verbatim source snapshot, optional promoted
+    crop) and `uncollect_vocabulary`; typed actionable `CollectionError`.
+  - `gla-storage-sqlite`: `SqliteVocabularyCollectionRepository::persist`
+    (one `Immediate` transaction; returns
+    created/restored/example_added/already_collected), `uncollect`,
+    `find_or_create_user_sense`, media dedup by SHA-256.
+  - Coverage: `crates/gla-application/tests/vocabulary_collection.rs`
+    (10 tests over the frozen collection fixture cases) plus 2 storage
+    atomicity tests (typed `Busy` without a partial graph; full rollback on a
+    token/revision conflict).
+
+Not done, in recommended order:
+
+1. **Gate 5 completion**: `gla-srs` wraps pinned `fsrs 6.6.1` with rating
+   mapping, rounding/clamping and config hashing, but has no numeric
+   conformance tests against `fixtures/phase6/fsrs-6.6.1-conformance-v1.json`
+   and no elapsed-days/replay/tolerance coverage yet.
+2. **Gate 6**: review queue/quota/study-day semantics and the atomic review
+   service (`fixtures/phase6/study-day-cases-v1.json` is frozen for this).
+3. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
+   failure and reference-aware media deletion (plan items 9-10).
+4. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
+   tooling) and the localized collection/review/data Flutter UI.
+5. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
+   crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen).
+6. Full verification matrix and the real Fate + isolated-restore acceptance.
+
+Verification at handoff: `cargo test --workspace` 152 passed / 0 failed;
+`cargo fmt --all --check` and `cargo clippy --workspace --all-targets --
+-D warnings` clean; `just test` (including 20 Flutter widget tests) and
+`just analyze` pass.
 
 ## Current authorization
 
