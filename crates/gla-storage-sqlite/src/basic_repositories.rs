@@ -1,6 +1,6 @@
 use gla_domain::{
     AiProvider, AiRequest, AnalysisRun, CaptureSession, Dictionary, DictionaryEntry, Example, Game,
-    GameId, GameProfile, MediaAsset, ResourcePackage, ReviewState, UserReadingOverride,
+    GameId, GameProfile, MediaAsset, ResourcePackage, UserReadingOverride,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
@@ -599,53 +599,5 @@ impl SqliteExampleRepository {
                 ))
             })
             .collect()
-    }
-}
-
-pub struct SqliteReviewStateRepository;
-impl SqliteReviewStateRepository {
-    pub fn upsert(transaction: &Transaction<'_>, state: &ReviewState) -> Result<(), StorageError> {
-        transaction.execute(
-            "INSERT INTO review_states(id,card_id,due_at,stability,difficulty,elapsed_days,scheduled_days,review_count,lapse_count,updated_at)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
-             ON CONFLICT(card_id) DO UPDATE SET due_at=excluded.due_at,stability=excluded.stability,difficulty=excluded.difficulty,
-             elapsed_days=excluded.elapsed_days,scheduled_days=excluded.scheduled_days,review_count=excluded.review_count,
-             lapse_count=excluded.lapse_count,updated_at=excluded.updated_at",
-            params![state.id().to_string(), state.card_id().to_string(), state.due_at().to_storage_string(), state.stability(), state.difficulty(),
-                state.elapsed_days(), state.scheduled_days(), i64::from(state.review_count()), i64::from(state.lapse_count()), state.updated_at().to_storage_string()],
-        )?;
-        Ok(())
-    }
-    pub fn get_for_card(
-        connection: &Connection,
-        card_id: gla_domain::CardId,
-    ) -> Result<Option<ReviewState>, StorageError> {
-        let row = connection.query_row("SELECT id,due_at,stability,difficulty,elapsed_days,scheduled_days,review_count,lapse_count,updated_at FROM review_states WHERE card_id=?1",
-            [card_id.to_string()], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, f64>(2)?, row.get::<_, f64>(3)?,
-                row.get::<_, i64>(4)?, row.get::<_, i64>(5)?, row.get::<_, i64>(6)?, row.get::<_, i64>(7)?, row.get::<_, String>(8)?))).optional()?;
-        row.map(|row| {
-            ReviewState::new(
-                parse_id(
-                    &row.0,
-                    "review_states.id",
-                    gla_domain::ReviewStateId::from_uuid,
-                )?,
-                card_id,
-                parse_timestamp(&row.1, "review_states.due_at")?,
-                row.2,
-                row.3,
-                row.4,
-                row.5,
-                row.6
-                    .try_into()
-                    .map_err(|_| StorageError::NumericOutOfRange)?,
-                row.7
-                    .try_into()
-                    .map_err(|_| StorageError::NumericOutOfRange)?,
-                parse_timestamp(&row.8, "review_states.updated_at")?,
-            )
-            .map_err(Into::into)
-        })
-        .transpose()
     }
 }

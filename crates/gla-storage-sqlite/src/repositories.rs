@@ -1,9 +1,8 @@
 use gla_domain::{
     AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType,
     DictionarySenseSnapshot, Example, ExampleId, LexemeNote, LexemeNoteId, LexemeSense,
-    LexemeSenseId, MediaAsset, MediaAssetId, ReviewLog, ReviewLogId, ReviewRating, ReviewStateId,
-    Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevision,
-    UtteranceRevisionId, validate_token_sequence,
+    LexemeSenseId, MediaAsset, MediaAssetId, ReviewStateId, Timestamp, Token, TokenId, UsageSource,
+    Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId, validate_token_sequence,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
@@ -770,65 +769,6 @@ impl SqliteVocabularyCollectionRepository {
         )?;
         crate::SqliteMediaRepository::create(transaction, &asset)?;
         Ok(asset.id())
-    }
-}
-
-pub struct SqliteReviewRepository;
-
-impl SqliteReviewRepository {
-    pub fn append(transaction: &Transaction<'_>, log: &ReviewLog) -> Result<(), StorageError> {
-        transaction.execute(
-            "INSERT INTO review_logs(id,card_id,rating,reviewed_at,elapsed_days,scheduled_days,stability,difficulty) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
-            params![log.id().to_string(), log.card_id().to_string(), log.rating().as_str(), log.reviewed_at().to_storage_string(), log.elapsed_days(), log.scheduled_days(), log.stability(), log.difficulty()],
-        )?;
-        Ok(())
-    }
-
-    pub fn list_for_card(
-        connection: &Connection,
-        card_id: CardId,
-    ) -> Result<Vec<ReviewLog>, StorageError> {
-        let mut statement = connection.prepare(
-            "SELECT id,rating,reviewed_at,elapsed_days,scheduled_days,stability,difficulty FROM review_logs WHERE card_id=?1 ORDER BY reviewed_at,id"
-        )?;
-        let rows = statement.query_map([card_id.to_string()], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-                row.get::<_, i64>(3)?,
-                row.get::<_, i64>(4)?,
-                row.get::<_, f64>(5)?,
-                row.get::<_, f64>(6)?,
-            ))
-        })?;
-        rows.map(|row| {
-            let row = row?;
-            let rating = match row.1.as_str() {
-                "again" => ReviewRating::Again,
-                "hard" => ReviewRating::Hard,
-                "good" => ReviewRating::Good,
-                "easy" => ReviewRating::Easy,
-                _ => {
-                    return Err(StorageError::InvalidStoredValue {
-                        field: "review_logs.rating",
-                        value: row.1,
-                    });
-                }
-            };
-            ReviewLog::new(
-                parse_id(&row.0, "review_logs.id", ReviewLogId::from_uuid)?,
-                card_id,
-                rating,
-                parse_timestamp(&row.2, "review_logs.reviewed_at")?,
-                row.3,
-                row.4,
-                row.5,
-                row.6,
-            )
-            .map_err(Into::into)
-        })
-        .collect()
     }
 }
 

@@ -1,14 +1,13 @@
 use gla_domain::{
     AiProviderId, AiRequestId, AiUsage, AiUsageId, AnalysisRun, AnalysisRunId, CaptureSessionId,
-    CardId, CardType, DictionarySenseSnapshot, GameId, LexemeNoteId, LexemeSenseId, ReviewLog,
-    ReviewLogId, ReviewRating, TextRange, Timestamp, Token, TokenId, UsageSource, Utterance,
-    UtteranceId, UtteranceRevisionId,
+    CardId, CardType, DictionarySenseSnapshot, GameId, LexemeNoteId, LexemeSenseId, TextRange,
+    Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
     CollectionWrite, SqliteAiRepository, SqliteCardRepository, SqliteCompleteAnalysisRepository,
-    SqliteLexemeRepository, SqliteReviewRepository, SqliteTokenRepository,
-    SqliteUtteranceRepository, SqliteVocabularyCollectionRepository, StorageError, TokenTotals,
-    begin_write_transaction, open_connection, run_migrations,
+    SqliteLexemeRepository, SqliteTokenRepository, SqliteUtteranceRepository,
+    SqliteVocabularyCollectionRepository, StorageError, TokenTotals, begin_write_transaction,
+    open_connection, run_migrations,
 };
 use rusqlite::Connection;
 
@@ -297,36 +296,6 @@ fn collecting_a_new_card_creates_an_immediately_due_unreviewed_state() {
         )
         .unwrap();
     assert_eq!(state.3, active_config);
-}
-
-#[test]
-fn review_logs_append_and_read_in_chronological_order() {
-    let (_directory, mut connection) = database();
-    let (_sense, card) = seed_card_graph(&connection);
-    let times = ["2026-07-15T00:00:02.000Z", "2026-07-15T00:00:01.000Z"];
-    for value in times {
-        let timestamp = Timestamp::from_datetime(
-            chrono::DateTime::parse_from_rfc3339(value)
-                .unwrap()
-                .to_utc(),
-        );
-        let log = ReviewLog::new(
-            ReviewLogId::new(),
-            card,
-            ReviewRating::Good,
-            timestamp,
-            0,
-            1,
-            1.0,
-            1.0,
-        )
-        .unwrap();
-        let transaction = begin_write_transaction(&mut connection).unwrap();
-        SqliteReviewRepository::append(&transaction, &log).unwrap();
-        transaction.commit().unwrap();
-    }
-    let logs = SqliteReviewRepository::list_for_card(&connection, card).unwrap();
-    assert!(logs[0].reviewed_at() < logs[1].reviewed_at());
 }
 
 #[test]

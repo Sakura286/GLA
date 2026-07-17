@@ -78,7 +78,7 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Version: `=1.16.0`
 - Upstream: https://github.com/uuid-rs/uuid
 - License: MIT OR Apache-2.0
-- Purpose: strongly typed entity identifiers and canonical UUID v4 generation/serialization
+- Purpose: strongly typed entity identifiers and canonical UUID v4 generation/serialization; fixed scheduler-config UUID parsing in `gla-application` tests
 - Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
 - Rationale: established UUID implementation with explicit v4 and Serde features
 - Alternatives considered: project-owned random identifier encoding; integer SQLite identifiers
@@ -88,7 +88,9 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Version: `=0.4.42`
 - Upstream: https://github.com/chronotope/chrono
 - License: MIT OR Apache-2.0
-- Purpose: validated UTC timestamps and fixed-millisecond SQLite timestamp conversion
+- Purpose: validated UTC timestamps, fixed-millisecond SQLite timestamp
+  conversion and Phase 6 local study-day derivation in `gla-domain`; injected
+  review-session clocks in `gla-application` tests
 - Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
 - Rationale: mature UTC date/time arithmetic and RFC 3339 parsing without platform-specific APIs
 - Alternatives considered: `time`; storing unchecked timestamp strings
@@ -120,8 +122,8 @@ System build tools (Clang, CMake, Ninja, pkg-config, GTK) are recorded with a do
 - Upstream: https://github.com/serde-rs/json
 - License: MIT OR Apache-2.0
 - Purpose: validate and persist versioned JSON object/array fields at the
-  SQLite boundary and parse the frozen Phase 6 FSRS conformance fixtures in
-  `gla-srs` tests
+  SQLite boundary and parse the frozen Phase 6 conformance fixtures in
+  `gla-srs` and `gla-domain` tests
 - Distribution: compiled into the Rust core and app; source from crates.io, locked in `Cargo.lock`
 - Rationale: canonical Serde JSON implementation with strict parse errors
 - Alternatives considered: unchecked JSON strings; `simd-json` (unnecessary complexity and mutable-input API)

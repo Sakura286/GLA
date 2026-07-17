@@ -8,6 +8,7 @@ mod reader;
 mod recognition_dedup;
 mod resources;
 mod retained_crop;
+mod review;
 
 pub use analysis::{AnalysisLimits, AnalysisServiceError, CompletedAnalysis, analyze_revision};
 pub use collection::{
@@ -26,3 +27,4 @@ pub use resources::{
     ResourceInstallStage, phase5_active_versions, phase5_analyzer_spec, phase5_dictionary_spec,
 };
 pub use retained_crop::{CropCleanupReport, PromotedCrop, RetainedCropCache, RetainedCropError};
+pub use review::{ReviewError, ReviewSession, StudyClock};

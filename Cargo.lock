@@ -962,17 +962,20 @@ checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
 name = "gla-application"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "gla-capture",
  "gla-dictionary",
  "gla-domain",
  "gla-japanese",
  "gla-ocr",
+ "gla-srs",
  "gla-storage-sqlite",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
  "thiserror 2.0.18",
+ "uuid",
 ]
 
 [[package]]
@@ -1015,6 +1018,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
+ "serde_json",
  "thiserror 2.0.18",
  "uuid",
 ]

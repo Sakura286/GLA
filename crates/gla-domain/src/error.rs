@@ -10,6 +10,8 @@ pub enum DomainError {
     NonPositiveValue { field: &'static str },
     #[error("{field} is outside the supported range")]
     ValueOutOfRange { field: &'static str },
+    #[error("{field} must be present when its memory-state counterpart is set")]
+    MissingMemoryStatePair { field: &'static str },
     #[error("invalid content-addressed media asset")]
     InvalidMediaAsset,
     #[error("invalid normalized region")]
