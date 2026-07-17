@@ -200,20 +200,49 @@ Done and verified:
     and saturation guards;
   - determinism, invalid-parameter and extreme-value coverage; `Scheduler::new`
     now rejects `desired_retention <= 0.0` to match the domain config.
+- **Gate 6**: queue, quota and atomic review are complete and tested:
+  - `gla-domain`: `study_day_for` (frozen `study-day-cases-v1.json` boundary
+    cases, ±840-minute offset range), v4-shaped `ReviewState`/`ReviewLog`
+    (memory-pair, revision-step and study-day invariants) and
+    `ReviewQuotaClass`; the preliminary Phase 2 review types and the
+    non-atomic `SqliteReviewRepository`/`SqliteReviewStateRepository`
+    upsert/append APIs were replaced, per the plan's "foundations, not final
+    semantics" note;
+  - `gla-storage-sqlite` (`src/review.rs`): `SqliteSchedulerConfigRepository`
+    (identity dedup), `SqliteReviewSettingsRepository` (singleton get,
+    validated limit updates, `ensure_active_config` legacy→versioned swap),
+    v4 `SqliteReviewStateRepository::get_for_card`,
+    `SqliteReviewQueueRepository` (due `due_at,card_id` / new
+    `created_at,card_id`, soft-deleted and future-due excluded),
+    `SqliteReviewRepository::quota_usage` (stored `study_day` + quota class)
+    and `SqliteReviewRepository::apply` — one `Immediate` transaction with
+    prompt-id idempotent replay first, then the `state_revision` guard,
+    Again-lapse only when previously reviewed, and full rollback on an
+    injected mid-transaction failure;
+  - `gla-application` (`src/review.rs`): `StudyClock` (injected UTC instant +
+    offset), `ReviewSession::build` (versioned-config swap, due-before-new
+    frozen queue sized to remaining daily quota), `ReviewSession::prompt`
+    (opaque `ReviewPrompt` retaining the four rating outcomes used both for
+    the button intervals and the submission), reveal gate, and
+    `ReviewSession::submit` returning the accepted `next_due_at`; local
+    midnight expires the session and rebuild requeues under the new day;
+  - coverage: 11 storage tests in `crates/gla-storage-sqlite/tests/review.rs`
+    and 12 service tests in `crates/gla-application/tests/review_service.rs`
+    (fixture-driven midnight invalidation and timezone non-reclassification,
+    frozen membership, limits including 0, retry replay, double-submit
+    conflict, restart preservation).
 
 Not done, in recommended order:
 
-1. **Gate 6**: review queue/quota/study-day semantics and the atomic review
-   service (`fixtures/phase6/study-day-cases-v1.json` is frozen for this).
-2. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
+1. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
    failure and reference-aware media deletion (plan items 9-10).
-3. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
+2. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
    tooling) and the localized collection/review/data Flutter UI.
-4. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
+3. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
    crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen).
-5. Full verification matrix and the real Fate + isolated-restore acceptance.
+4. Full verification matrix and the real Fate + isolated-restore acceptance.
 
-Verification at handoff: `cargo test --workspace` 162 passed / 0 failed / 9
+Verification at handoff: `cargo test --workspace` 189 passed / 0 failed / 9
 ignored; `cargo fmt --all --check` and `cargo clippy --workspace
 --all-targets -- -D warnings` clean; `just test` (including 20 Flutter widget
 tests), `just analyze` and `just build` pass.

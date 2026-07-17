@@ -37,8 +37,9 @@ Immediate task: `todo/NEXT_TASK.md`
   without reading or printing dialogue content.
 - **Phase 6 implementation was authorized on 2026-07-17 and is in progress:
   Gates 0-2 are complete, Gate 3 is mostly complete, the Gate 4 atomic
-  collection/uncollect services and the Gate 5 FSRS wrapper conformance are
-  implemented and tested, and Gates 6-10 remain.** Exact per-gate status and the recommended continuation order are
+  collection/uncollect services, the Gate 5 FSRS wrapper conformance and the
+  Gate 6 queue/quota/atomic review service are implemented and tested, and
+  Gates 7-10 remain.** Exact per-gate status and the recommended continuation order are
   recorded in `todo/NEXT_TASK.md` ("Phase 6 progress and handoff").
   `docs/phase6-plan.md` freezes exact sense identity,
   definition/provenance snapshots, retained private crops, atomic collection
