@@ -210,6 +210,32 @@ impl SqliteLexemeRepository {
 pub struct SqliteTokenRepository;
 
 impl SqliteTokenRepository {
+    pub fn revision_id_for(
+        connection: &Connection,
+        token_id: gla_domain::TokenId,
+    ) -> Result<Option<UtteranceRevisionId>, StorageError> {
+        let revision_id = connection
+            .query_row(
+                "SELECT a.revision_id
+                 FROM tokens t
+                 JOIN analysis_runs a ON a.id=t.analysis_run_id
+                 WHERE t.id=?1",
+                [token_id.to_string()],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?;
+        revision_id
+            .as_deref()
+            .map(|value| {
+                parse_id(
+                    value,
+                    "analysis_runs.revision_id",
+                    UtteranceRevisionId::from_uuid,
+                )
+            })
+            .transpose()
+    }
+
     pub fn create(transaction: &Transaction<'_>, token: &Token) -> Result<(), StorageError> {
         let text: String = transaction.query_row(
             "SELECT r.corrected_text FROM analysis_runs a JOIN utterance_revisions r ON r.id=a.revision_id WHERE a.id=?1",

@@ -333,6 +333,57 @@ fn token_repository_validates_range_against_its_revision_text() {
 }
 
 #[test]
+fn persisted_token_resolves_only_its_own_analysis_revision() {
+    let (_directory, mut connection) = database();
+    let session = seed_session(&connection);
+    let utterance = Utterance::new(
+        UtteranceId::new(),
+        session,
+        "日本".into(),
+        None,
+        Timestamp::now(),
+    )
+    .unwrap();
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let revision = SqliteUtteranceRepository::create(&transaction, &utterance).unwrap();
+    transaction.commit().unwrap();
+    let analysis = AnalysisRun::new(
+        AnalysisRunId::new(),
+        revision.id(),
+        "engine".into(),
+        "resource".into(),
+        "config".into(),
+        Timestamp::now(),
+    )
+    .unwrap();
+    let token = Token::new(
+        TokenId::new(),
+        analysis.id(),
+        0,
+        "日".into(),
+        "日".into(),
+        None,
+        None,
+        vec![],
+        None,
+        TextRange::new(0, 3).unwrap(),
+        vec![],
+        false,
+    )
+    .unwrap();
+    SqliteCompleteAnalysisRepository::record(&mut connection, &analysis, &[token.clone()]).unwrap();
+
+    assert_eq!(
+        SqliteTokenRepository::revision_id_for(&connection, token.id()).unwrap(),
+        Some(revision.id())
+    );
+    assert_eq!(
+        SqliteTokenRepository::revision_id_for(&connection, TokenId::new()).unwrap(),
+        None
+    );
+}
+
+#[test]
 fn complete_analysis_is_all_or_nothing() {
     let (_directory, mut connection) = database();
     let session = seed_session(&connection);
