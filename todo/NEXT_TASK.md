@@ -1,6 +1,6 @@
 # Next Task
 
-Status: **Phase 6 implementation approved; Gates 0-2, 4 and 5 complete, Gate 3
+Status: **Phase 6 implementation approved; Gates 0-2 and 4-7 complete, Gate 3
 mostly complete (2026-07-17)**
 
 ## Completed Phase 2
@@ -231,20 +231,66 @@ Done and verified:
     (fixture-driven midnight invalidation and timezone non-reclassification,
     frozen membership, limits including 0, retry replay, double-submit
     conflict, restart preservation).
+- **Gate 7**: generated FFI and the localized collection/review Flutter UI
+  are complete (the Data-tab backup UI ships with Gates 8-10, whose features
+  it displays):
+  - `gla-storage-sqlite`: `SqliteCardRepository::presentation` — one query
+    joining cards → senses → notes with LEFT JOINs to the primary example's
+    revision text, utterance speaker, session game title and crop path;
+    snapshot fields keep a card reviewable after dictionary removal;
+    soft-deleted/missing cards return `None`.
+    `SqliteVocabularyCollectionRepository::find_active_card` resolves the
+    note identity `lemma + reading` to the oldest active card for the
+    reader's collected-state indicator and uncollect target;
+  - `gla-application`: exports `ReviewPrompt`/`AppliedReview`;
+    `phase5_dictionary_source_info()` single-sources the CC-BY-SA-4.0
+    license, the Wiktionary fallback attribution URL and the
+    transform-config-hash JSON stamped onto sense snapshots;
+    `RetainedCropCache::contains` backs the dialog's screenshot hint;
+  - `gla-ffi`: new `api/collection.rs` (`collection_state`,
+    `collection_screenshot_available`, `collect_vocabulary_sense` — validates
+    token/revision/dictionary/sense BEFORE promoting the crop so a failed
+    attempt neither orphans media nor loses the retained screenshot, with
+    localized actionable errors — and `uncollect_vocabulary_card`) and new
+    `api/review.rs` (process-global session + single-prompt state;
+    `start_review_session`, `review_prompt` returning the card presentation
+    and the four retained intervals, `reveal_review_prompt`,
+    `submit_review_rating` returning the accepted `next_due_at` plus
+    refreshed quota progress, `get_review_limits`/`update_review_limits`;
+    midnight expiry surfaces as a `session_expired` flag the UI answers with
+    an automatic rebuild, and a transient storage error keeps the prompt for
+    retry). `just generate` ran twice with no second-run diff;
+  - Flutter: `collection/collection_api.dart` plus per-sense selectable rows
+    in `LanguagePanel` (radio rows keyed `sense-row-<entryKey>-<ordinal>`,
+    single-`Text.rich` keeps newline-preserving copy), a collect confirmation
+    dialog (editable lemma/reading/definition, source info, screenshot
+    availability, loading state), the four distinct outcome messages, a
+    collected indicator and confirmation-guarded uncollect, state re-queried
+    on every token selection; `review/review_api.dart` and
+    `review/review_panel.dart` (loading/empty/front/answer/submitting/
+    completed/error phases, quota-exhausted empty variant, Space reveal and
+    1-4 rating shortcuts inert while editing or submitting, exact day
+    intervals on the four buttons, separate new/due daily progress, a limits
+    dialog validating 0-9999 and persisting through Rust, automatic session
+    rebuild on midnight, constrained crop image with an error fallback);
+    `app_shell.dart` hosts 阅读/复习 in an `IndexedStack` + `NavigationBar`
+    that preserves the reader session across tabs — the Data tab is deferred
+    to Phase 6B;
+  - coverage: 5 storage, 2 application and 4 FFI unit tests plus 37 new
+    Flutter widget tests (16 collection, 19 review, 2 shell).
 
 Not done, in recommended order:
 
 1. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
    failure and reference-aware media deletion (plan items 9-10).
-2. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
-   tooling) and the localized collection/review/data Flutter UI.
-3. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
-   crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen).
-4. Full verification matrix and the real Fate + isolated-restore acceptance.
+2. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
+   crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen),
+   including the Gate 7 Data-tab UI that surfaces them.
+3. Full verification matrix and the real Fate + isolated-restore acceptance.
 
-Verification at handoff: `cargo test --workspace` 189 passed / 0 failed / 9
+Verification at handoff: `cargo test --workspace` 200 passed / 0 failed / 9
 ignored; `cargo fmt --all --check` and `cargo clippy --workspace
---all-targets -- -D warnings` clean; `just test` (including 20 Flutter widget
+--all-targets -- -D warnings` clean; `just test` (including 57 Flutter widget
 tests), `just analyze` and `just build` pass.
 
 ## Current authorization
