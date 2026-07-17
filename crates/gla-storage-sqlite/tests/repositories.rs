@@ -1,7 +1,8 @@
 use gla_domain::{
     AiProviderId, AiRequestId, AiUsage, AiUsageId, AnalysisRun, AnalysisRunId, CaptureSessionId,
-    CardId, CardType, GameId, LexemeNoteId, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating,
-    TextRange, Timestamp, Token, TokenId, UsageSource, Utterance, UtteranceId, UtteranceRevisionId,
+    CardId, CardType, DictionarySenseSnapshot, GameId, LexemeNoteId, LexemeSenseId, ReviewLog,
+    ReviewLogId, ReviewRating, TextRange, Timestamp, Token, TokenId, UsageSource, Utterance,
+    UtteranceId, UtteranceRevisionId,
 };
 use gla_storage_sqlite::{
     SqliteAiRepository, SqliteCardRepository, SqliteCompleteAnalysisRepository,
@@ -126,6 +127,56 @@ fn same_lemma_and_reading_reuses_note_but_senses_split() {
 
     assert_eq!(first.id(), again.id());
     assert_ne!(default_sense.id(), figurative.id());
+}
+
+#[test]
+fn source_sense_identity_reuses_versions_but_splits_ordinals() {
+    let (_directory, mut connection) = database();
+    let now = Timestamp::now();
+    let source = |version: &str, ordinal: u32| {
+        DictionarySenseSnapshot::new(
+            "dict-ja-zh-wiktionary".into(),
+            version.into(),
+            "entry-key".into(),
+            ordinal,
+            "學習".into(),
+            "学习".into(),
+            "Chinese Wiktionary".into(),
+            "CC-BY-SA-4.0".into(),
+            "https://example.invalid/entry".into(),
+            "{}".into(),
+        )
+        .unwrap()
+    };
+    let transaction = begin_write_transaction(&mut connection).unwrap();
+    let note =
+        SqliteLexemeRepository::find_or_create_note(&transaction, "学ぶ", "まなぶ", now).unwrap();
+    let original = SqliteLexemeRepository::find_or_create_source_sense(
+        &transaction,
+        note.id(),
+        &source("v1", 0),
+        now,
+    )
+    .unwrap();
+    let upgraded = SqliteLexemeRepository::find_or_create_source_sense(
+        &transaction,
+        note.id(),
+        &source("v2", 0),
+        now,
+    )
+    .unwrap();
+    let distinct = SqliteLexemeRepository::find_or_create_source_sense(
+        &transaction,
+        note.id(),
+        &source("v1", 1),
+        now,
+    )
+    .unwrap();
+    transaction.commit().unwrap();
+
+    assert_eq!(original.id(), upgraded.id());
+    assert_ne!(original.id(), distinct.id());
+    assert_eq!(original.definition_snapshot(), "学习");
 }
 
 fn seed_card_graph(connection: &Connection) -> (LexemeSenseId, CardId) {
@@ -371,7 +422,12 @@ fn persisted_token_resolves_only_its_own_analysis_revision() {
         false,
     )
     .unwrap();
-    SqliteCompleteAnalysisRepository::record(&mut connection, &analysis, &[token.clone()]).unwrap();
+    SqliteCompleteAnalysisRepository::record(
+        &mut connection,
+        &analysis,
+        std::slice::from_ref(&token),
+    )
+    .unwrap();
 
     assert_eq!(
         SqliteTokenRepository::revision_id_for(&connection, token.id()).unwrap(),

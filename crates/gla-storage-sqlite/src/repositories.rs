@@ -1,8 +1,8 @@
 use gla_domain::{
-    AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType, LexemeNote,
-    LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog, ReviewLogId, ReviewRating, ReviewStateId,
-    Timestamp, Token, UsageSource, Utterance, UtteranceId, UtteranceRevision, UtteranceRevisionId,
-    validate_token_sequence,
+    AiProviderId, AiUsage, AnalysisRun, CaptureSessionId, Card, CardId, CardType,
+    DictionarySenseSnapshot, LexemeNote, LexemeNoteId, LexemeSense, LexemeSenseId, ReviewLog,
+    ReviewLogId, ReviewRating, ReviewStateId, Timestamp, Token, UsageSource, Utterance,
+    UtteranceId, UtteranceRevision, UtteranceRevisionId, validate_token_sequence,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
@@ -202,6 +202,78 @@ impl SqliteLexemeRepository {
         transaction.execute(
             "INSERT INTO lexeme_senses(id,lexeme_note_id,sense_label,dictionary_entry_id,definition_snapshot,created_at) VALUES (?1,?2,?3,NULL,?4,?5)",
             params![sense.id().to_string(), sense.lexeme_note_id().to_string(), sense.sense_label(), sense.definition_snapshot(), sense.created_at().to_storage_string()],
+        )?;
+        Ok(sense)
+    }
+
+    pub fn find_or_create_source_sense(
+        transaction: &Transaction<'_>,
+        lexeme_note_id: LexemeNoteId,
+        snapshot: &DictionarySenseSnapshot,
+        created_at: Timestamp,
+    ) -> Result<LexemeSense, StorageError> {
+        let sense_key = snapshot.exact_source_key();
+        if let Some(row) = transaction
+            .query_row(
+                "SELECT id,definition_snapshot,created_at
+                 FROM lexeme_senses
+                 WHERE lexeme_note_id=?1 AND sense_key=?2",
+                params![lexeme_note_id.to_string(), sense_key],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
+                },
+            )
+            .optional()?
+        {
+            return LexemeSense::new(
+                parse_id(&row.0, "lexeme_senses.id", LexemeSenseId::from_uuid)?,
+                lexeme_note_id,
+                sense_key,
+                None,
+                row.1,
+                parse_timestamp(&row.2, "lexeme_senses.created_at")?,
+            )
+            .map_err(Into::into);
+        }
+        let sense = LexemeSense::new(
+            LexemeSenseId::new(),
+            lexeme_note_id,
+            sense_key.clone(),
+            None,
+            snapshot.displayed_definition().to_owned(),
+            created_at,
+        )?;
+        transaction.execute(
+            "INSERT INTO lexeme_senses(
+                 id,lexeme_note_id,sense_label,dictionary_entry_id,definition_snapshot,created_at,
+                 sense_key,source_dictionary_id,source_dictionary_version,source_entry_key,
+                 source_sense_ordinal,original_definition_snapshot,displayed_definition_snapshot,
+                 source_title,source_license,attribution_url,transform_metadata_json,user_modified
+             ) VALUES (
+                 ?1,?2,?3,NULL,?4,?5,
+                 ?3,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,0
+             )",
+            params![
+                sense.id().to_string(),
+                sense.lexeme_note_id().to_string(),
+                sense.sense_label(),
+                sense.definition_snapshot(),
+                sense.created_at().to_storage_string(),
+                snapshot.dictionary_id(),
+                snapshot.dictionary_version(),
+                snapshot.entry_key(),
+                i64::from(snapshot.sense_ordinal()),
+                snapshot.original_definition(),
+                snapshot.displayed_definition(),
+                snapshot.source_title(),
+                snapshot.source_license(),
+                snapshot.attribution_url(),
+                snapshot.transform_metadata_json(),
+            ],
         )?;
         Ok(sense)
     }

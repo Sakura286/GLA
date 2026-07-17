@@ -1,13 +1,13 @@
 use serde::Serialize;
 
 use crate::{
-    DictionaryEntryId, DictionaryId, DomainError, ExampleId, LexemeNoteId, LexemeSenseId,
-    Timestamp, UtteranceRevisionId,
+    DictionaryEntryId, DomainError, ExampleId, LexemeNoteId, LexemeSenseId, Timestamp,
+    UtteranceRevisionId,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DictionarySenseSnapshot {
-    dictionary_id: DictionaryId,
+    dictionary_id: String,
     dictionary_version: String,
     entry_key: String,
     sense_ordinal: u32,
@@ -22,7 +22,7 @@ pub struct DictionarySenseSnapshot {
 impl DictionarySenseSnapshot {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        dictionary_id: DictionaryId,
+        dictionary_id: String,
         dictionary_version: String,
         entry_key: String,
         sense_ordinal: u32,
@@ -34,6 +34,7 @@ impl DictionarySenseSnapshot {
         transform_metadata_json: String,
     ) -> Result<Self, DomainError> {
         for (field, value) in [
+            ("dictionary_id", dictionary_id.as_str()),
             ("dictionary_version", dictionary_version.as_str()),
             ("entry_key", entry_key.as_str()),
             ("original_definition", original_definition.as_str()),
@@ -71,8 +72,8 @@ impl DictionarySenseSnapshot {
         )
     }
 
-    pub const fn dictionary_id(&self) -> DictionaryId {
-        self.dictionary_id
+    pub fn dictionary_id(&self) -> &str {
+        &self.dictionary_id
     }
     pub fn dictionary_version(&self) -> &str {
         &self.dictionary_version
@@ -248,7 +249,7 @@ impl Example {
 #[cfg(test)]
 mod tests {
     use super::{DictionarySenseSnapshot, LexemeNote};
-    use crate::{DictionaryId, DomainError, LexemeNoteId, Timestamp};
+    use crate::{DomainError, LexemeNoteId, Timestamp};
 
     #[test]
     fn unknown_reading_is_empty_but_lemma_must_not_be_empty() {
@@ -262,7 +263,7 @@ mod tests {
 
     fn snapshot(version: &str, entry_key: &str, ordinal: u32) -> DictionarySenseSnapshot {
         DictionarySenseSnapshot::new(
-            DictionaryId::new(),
+            "dict-ja-zh-wiktionary".into(),
             version.into(),
             entry_key.into(),
             ordinal,
@@ -278,10 +279,10 @@ mod tests {
 
     #[test]
     fn exact_source_identity_excludes_version_but_includes_entry_and_ordinal() {
-        let dictionary_id = DictionaryId::new();
+        let dictionary_id = "dict-ja-zh-wiktionary";
         let make = |version: &str, entry: &str, ordinal: u32| {
             DictionarySenseSnapshot::new(
-                dictionary_id,
+                dictionary_id.into(),
                 version.into(),
                 entry.into(),
                 ordinal,
@@ -303,13 +304,30 @@ mod tests {
             make("v1", "entry", 0).exact_source_key(),
             make("v1", "entry", 1).exact_source_key()
         );
+        assert_ne!(
+            make("v1", "entry", 0).exact_source_key(),
+            DictionarySenseSnapshot::new(
+                "another-dictionary".into(),
+                "v1".into(),
+                "entry".into(),
+                0,
+                "學習".into(),
+                "学习".into(),
+                "fixture".into(),
+                "CC-BY-SA-4.0".into(),
+                "https://example.invalid/entry".into(),
+                "{}".into(),
+            )
+            .unwrap()
+            .exact_source_key()
+        );
     }
 
     #[test]
     fn dictionary_snapshot_rejects_empty_provenance() {
         assert_eq!(
             DictionarySenseSnapshot::new(
-                DictionaryId::new(),
+                "dict-ja-zh-wiktionary".into(),
                 "v1".into(),
                 "entry".into(),
                 0,
