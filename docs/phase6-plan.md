@@ -1,11 +1,10 @@
 # Phase 6 Vocabulary, FSRS, Backup and Restore Plan
 
-Status: **Implementation authorized and in progress (2026-07-17): Gates 0-2
-complete, Gate 3 mostly complete, Gate 4 collection services, Gate 5 FSRS
-conformance, Gate 6 queue/quota/atomic review, Gate 7 FFI plus localized
-collection/review UI and Gate 8 rotating SQLite backups implemented and
-tested; the Data tab ships with Gates 9-10; per-gate detail in
-`todo/NEXT_TASK.md`**
+Status: **Complete and verified (2026-07-17): all gates implemented; the
+full verification matrix and all twelve real-acceptance steps passed
+(acceptance also found and fixed the stale review/data tabs); sanitized
+evidence and per-gate detail in `todo/NEXT_TASK.md`; Phase 7 not
+authorized**
 
 ## Outcome
 

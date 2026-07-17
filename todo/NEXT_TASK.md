@@ -1,7 +1,8 @@
 # Next Task
 
-Status: **Phase 6 implementation approved; Gates 0-2 and 4-7 complete, Gate 3
-mostly complete (2026-07-17)**
+Status: **Phase 6 complete and verified (2026-07-17): all gates implemented,
+full verification matrix and all twelve real-acceptance steps passed;
+awaiting user direction to commit; Phase 7 not authorized**
 
 ## Completed Phase 2
 
@@ -309,20 +310,90 @@ Done and verified:
     override, failure preserves the sole valid backup, 4-way concurrent
     serialization, retention limit, startup cleanup).
 
-Not done, in recommended order:
+Not done: nothing — all twelve real-acceptance steps passed on 2026-07-17.
 
-1. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
-   failure and reference-aware media deletion (plan items 9-10).
-2. **Phase 6B Gates 9-10**: archive v1 export and restore with crash-recovery
-   journal (`fixtures/phase6/archive-cases-v1.json` is frozen), including the
-   Data-tab UI that surfaces backup/archive/restore status (Gate 7 left a
-   placeholder in `app_shell.dart`).
-3. Full verification matrix and the real Fate + isolated-restore acceptance.
+Real acceptance evidence (2026-07-17, sanitized counts/hashes/permissions
+only, no dialogue content):
 
-Verification at handoff: `cargo test --workspace` 224 passed / 0 failed / 9
-ignored; `cargo fmt --all --check` and `cargo clippy --workspace
---all-targets -- -D warnings` clean; `just generate` ran twice with no diff;
-`just test` (57 Flutter widget tests), `just analyze` and `just build` pass.
+- Step 5 passed last: recollecting the exact same sense from another
+  utterance showed "已添加例句"; the live database then held cards whose
+  examples merged without duplicating the card (final live shape: 8 cards,
+  11 examples, one card with 3 examples and one with 2).
+- Steps 1-4, 6-9, 12 passed interactively: production analyzer
+  `vibrato-0.5.2-ipadic-2.7.0` + dictionary `zhwiktionary@2026-07-06`
+  (119,292 entries) offline; Portal session → OCR → token → Chinese sense →
+  collect (content-addressed crops); same-day review with answer reveal and
+  rating (`new`-quota logs, actual next-due instants returned); app restart
+  preserved review state; the daily automatic backup fired and validates; a
+  warned manual export produced `/home/infinity/tmp/gla-archive-20260717-223154.zip`
+  (0600); the crop cache ended empty with no stale entries.
+- Steps 10-11 passed automatically against that real export: full
+  `validate_archive` under production limits; restore into an isolated XDG
+  root kept all 13 checked table counts and every `review_states`/
+  `review_logs`/`media_assets`/`lexeme_senses` row identical to the live
+  database; the 3 media files restored with identical SHA-256 and 0600
+  permissions; config bytes identical; restored database 0600 with passing
+  integrity/foreign-key checks; the pre-restore safety backup validates;
+  journal/staging cleaned; startup recovery a no-op; restart reopen fine;
+  no rebuildable resource needed reinstall.
+- Acceptance also surfaced and fixed one product bug: the `IndexedStack`
+  shell kept the review/data tabs stale (the review session was built at
+  app start, so freshly collected cards never appeared); both tabs now
+  refresh whenever they become visible.
+
+Done since the last handoff (2026-07-17):
+
+- **Gate 3 leftovers**: `gla-application` `src/media.rs`
+  `reconcile_orphan_media` removes promoted-but-unreferenced media and stale
+  promotion temporaries at startup (bounded per pass, never follows symlinks,
+  never removes media any `media_assets` row references); wired into
+  `init_app` together with the 24-hour retained-crop expiry, which also runs
+  at each reader session start. Storage gained
+  `SqliteMediaRepository::list_content_hashes`.
+- **Gate 9**: archive v1 export in `gla-application` (`src/archive.rs` +
+  `src/export.rs`): allowlisted ZIP layout, canonical manifest with
+  per-member kind/length/SHA-256 and included/excluded category
+  declarations, streaming member hashing, symlink/special-file and
+  inventory-change rejection, private staging, full self-validation before
+  publishing, and non-clobbering atomic publish into the user destination.
+  `validate_archive` enforces every hostile case frozen in
+  `fixtures/phase6/archive-cases-v1.json` (16 cases plus valid minimal) via a
+  local-header streaming pre-pass (the central-directory reader collapses
+  duplicate names). New dependency `unicode-normalization =0.1.24` (NFC
+  collision folding) is recorded in `THIRD_PARTY_LICENSES.md`.
+- **Gate 10**: restore and crash recovery in `gla-application`
+  `src/restore.rs`: full validation before any mutation, mandatory safety
+  backup in `state/backups/safety/` (outside the seven-file daily rotation,
+  newest 1 retained), private staging extraction with second-pass checksums,
+  `prepared`/`switching`/`committed` journal in `state/restore.journal`,
+  idempotent media/personal-dictionary merge, atomic config/database switch
+  retaining replaced targets, reopen+migrate+validate before commit,
+  deterministic startup recovery (`recover_interrupted_restore` wired into
+  `init_app` before any connection opens), and reconciliation that marks
+  missing built-in rebuildable resources `failed` (reinstall required).
+  `validate_backup_file` now removes the empty `-wal`/`-shm` sidecars a
+  read-only WAL open leaves behind (empty-WAL-only guard).
+- **Data tab**: FFI `api/data.rs` (backup status, one-at-a-time
+  export/restore jobs with cooperative cancellation, localized archive
+  errors; restore requires the reader stopped, drops its connection and
+  clears the review session — a cleared session surfaces as
+  `session_expired` so the review UI rebuilds automatically), Flutter `data/data_panel.dart` (backup status,
+  unencrypted-content warnings, progress/cancel, actionable results),
+  `file_selector 1.1.0` for native save/open dialogs, three-destination app
+  shell, 9 new widget tests. Acceptance testing then found that the
+  `IndexedStack` shell kept hidden panels alive with stale data: the review
+  session and backup status now refresh whenever their tab becomes visible
+  (`AppShellScope` + one new shell widget test).
+- Storage fixes: archive database version checks now read the project's
+  `schema_migrations` table (not the unused `PRAGMA user_version`).
+
+Verification at handoff: `cargo test --workspace` 262 passed / 0 failed;
+`cargo fmt --all --check` and `cargo clippy --workspace --all-targets --
+-D warnings` clean; `just generate` idempotent; `just test` (67 Flutter
+widget tests), `just analyze`, `just integration-test`, `just build` and
+`just doctor` pass; cargo-deny advisories/bans/licenses/sources all `ok`;
+strict CycloneDX 1.5 JSON validated for all ten workspace crates, then
+removed.
 
 ## Current authorization
 

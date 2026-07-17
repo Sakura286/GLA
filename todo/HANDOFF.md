@@ -35,19 +35,19 @@ Immediate task: `todo/NEXT_TASK.md`
   Chinese definition/attribution → selectable newline-preserving copy → stop
   loop also passed; the stopped session and SQLite integrity were verified
   without reading or printing dialogue content.
-- **Phase 6 implementation was authorized on 2026-07-17 and is in progress:
-  Gates 0-2 are complete, Gate 3 is mostly complete, and Gate 4 atomic
-  collection/uncollect services, Gate 5 FSRS wrapper conformance, Gate 6
-  queue/quota/atomic review service, Gate 7 generated FFI plus the localized
-  collection/review Flutter UI and Gate 8 rotating SQLite backups (migration
-  v5 `backup_runs`, validated/0600/fsync-renamed snapshots, retention of the
-  newest 7 valid copies, serialized daily triggers wired into collect/review
-  actions) are implemented and tested; the Gate 3 media-reconciliation
-  leftovers and Phase 6B Gates 9-10 (archive export/restore, Data tab)
-  remain.**
-  Exact per-gate status and the recommended continuation order are
-  recorded in `todo/NEXT_TASK.md` ("Phase 6 progress and handoff").
-  `docs/phase6-plan.md` freezes exact sense identity,
+- **Phase 6 is complete and verified (2026-07-17).** All gates are
+  implemented (exact-sense collection with provenance snapshots,
+  content-addressed private crops with startup orphan reconciliation, FSRS
+  6.6.1 conformance, atomic queue/quota review, generated FFI plus localized
+  collection/review UI, rotating SQLite backups, archive v1 export with
+  hostile-input validation, journaled restore with crash recovery, and the
+  Data tab). The full verification matrix and all twelve real-acceptance
+  steps passed: the interactive Fate loop (collect → example merge →
+  same-day review → restart persistence → backups → warned export) and the
+  isolated-XDG restore of the real exported archive were verified with
+  sanitized evidence only. Acceptance also found and fixed the stale
+  review/data tabs. Per-gate detail and acceptance evidence are recorded in
+  `todo/NEXT_TASK.md` ("Phase 6 progress and handoff"). `docs/phase6-plan.md` freezes exact sense identity,
   definition/provenance snapshots, retained private crops, atomic collection
   and review transactions, deterministic FSRS/day-limit semantics, migration
   v4, localized review UI, rotating SQLite backups and a journaled versioned
@@ -183,9 +183,8 @@ Environment observations may become stale. Re-run the repository doctor rather t
 - The JA→ZH dictionary MVP release gate is satisfied by the audited Chinese
   Wiktionary production resources and the completed Phase 5 pipeline.
 - Phase 5 has no remaining implementation or acceptance blocker.
-- Phase 6 implementation is approved under `docs/phase6-plan.md`; Gate 0 passed
-  without requiring an installation and Gates 2, 4, 5, 6 and 7 are complete
-  with Gate 3 mostly complete. Phase 7 and all
-  later phases remain unauthorized.
+- Phase 6 is complete and verified under `docs/phase6-plan.md` (all gates,
+  full matrix, all twelve real-acceptance steps, sanitized evidence in
+  `todo/NEXT_TASK.md`). Phase 7 and all later phases remain unauthorized.
 - Terminal/source-build launches may be denied GlobalShortcuts identity and
   correctly retain the application button fallback.
