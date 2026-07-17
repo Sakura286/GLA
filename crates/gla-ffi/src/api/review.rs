@@ -216,6 +216,7 @@ pub fn submit_review_rating(
             let connection = open_connection(&paths.data.join("gla.sqlite3"))
                 .map_err(|error| error.to_string())?;
             let progress = progress_dto(&connection, session.study_day())?;
+            crate::api::backup::spawn_daily_backup(&paths);
             Ok(ReviewSubmitDto {
                 session_expired: false,
                 applied: Some(AppliedReviewDto {

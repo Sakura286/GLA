@@ -30,6 +30,7 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
             "ai_requests",
             "ai_usage_ledger",
             "analysis_runs",
+            "backup_runs",
             "capture_sessions",
             "cards",
             "dictionaries",
@@ -59,6 +60,8 @@ fn migrations_create_exactly_the_planned_tables_and_triggers() {
         vec![
             "trg_ai_usage_no_delete",
             "trg_ai_usage_no_update",
+            "trg_backup_runs_no_delete",
+            "trg_backup_runs_no_update",
             "trg_lexeme_senses_validate_source_insert",
             "trg_lexeme_senses_validate_source_update",
             "trg_media_assets_validate_insert",

@@ -17,6 +17,9 @@ pub struct HealthReport {
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
+    if let Ok(paths) = gla_application::AppPaths::current() {
+        crate::api::backup::cleanup_stale_backup_temps(&paths);
+    }
 }
 
 /// Reports the health of the Rust core across the FFI bridge.

@@ -1,4 +1,5 @@
 mod analysis;
+mod backup;
 mod collection;
 mod language;
 mod lookup;
@@ -11,6 +12,9 @@ mod retained_crop;
 mod review;
 
 pub use analysis::{AnalysisLimits, AnalysisServiceError, CompletedAnalysis, analyze_revision};
+pub use backup::{
+    BackupRunOutcome, BackupService, BackupServiceError, BackupTrigger, RETAINED_BACKUP_COUNT,
+};
 pub use collection::{
     CollectionError, CollectionInputError, CollectionOutcome, CollectionRequest, CollectionResult,
     DictionarySourceInfo, collect_vocabulary, uncollect_vocabulary,

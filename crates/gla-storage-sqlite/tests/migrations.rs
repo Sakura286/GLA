@@ -66,7 +66,7 @@ fn phase4_migration_adds_ocr_provenance_without_changing_original_text() {
             "created_at",
         ]
     );
-    assert_eq!(LATEST_SCHEMA_VERSION, 4);
+    assert_eq!(LATEST_SCHEMA_VERSION, 5);
 }
 
 #[test]
@@ -226,7 +226,7 @@ fn phase6_migration_adds_versioned_scheduler_settings() {
         .unwrap()
         .collect::<Result<_, _>>()
         .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5]);
 
     let legacy_config: (String, String, String) = connection
         .query_row(
@@ -352,4 +352,85 @@ fn phase6_migration_versions_review_state_and_log_rows() {
     ] {
         assert!(log_columns.iter().any(|column| column == expected));
     }
+}
+
+#[test]
+fn backup_metadata_migration_adds_append_only_backup_runs() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("backup-metadata.db");
+    let mut connection = open_connection(&path).unwrap();
+
+    run_migrations(&mut connection).unwrap();
+
+    let columns: Vec<String> = connection
+        .prepare("SELECT name FROM pragma_table_info('backup_runs') ORDER BY cid")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        columns,
+        vec![
+            "id",
+            "trigger_kind",
+            "outcome",
+            "file_name",
+            "size_bytes",
+            "started_at",
+            "finished_at",
+            "failure_reason",
+        ]
+    );
+
+    connection
+        .execute(
+            "INSERT INTO backup_runs(
+                 id, trigger_kind, outcome, file_name, size_bytes,
+                 started_at, finished_at, failure_reason
+             ) VALUES (
+                 '10000000-0000-4000-8000-000000000001', 'daily', 'succeeded',
+                 'gla-backup-20260717T000000.000Z.sqlite3', 4096,
+                 '2026-07-17T00:00:00.000Z', '2026-07-17T00:00:01.000Z', NULL
+             )",
+            [],
+        )
+        .unwrap();
+
+    assert!(
+        connection
+            .execute(
+                "UPDATE backup_runs SET outcome = 'failed'
+                 WHERE id = '10000000-0000-4000-8000-000000000001'",
+                [],
+            )
+            .is_err(),
+        "backup_runs must reject updates"
+    );
+    assert!(
+        connection
+            .execute(
+                "DELETE FROM backup_runs
+                 WHERE id = '10000000-0000-4000-8000-000000000001'",
+                [],
+            )
+            .is_err(),
+        "backup_runs must reject deletes"
+    );
+    assert!(
+        connection
+            .execute(
+                "INSERT INTO backup_runs(
+                     id, trigger_kind, outcome, file_name, size_bytes,
+                     started_at, finished_at, failure_reason
+                 ) VALUES (
+                     '10000000-0000-4000-8000-000000000002', 'daily', 'unknown',
+                     NULL, NULL,
+                     '2026-07-17T00:00:00.000Z', '2026-07-17T00:00:01.000Z', NULL
+                 )",
+                [],
+            )
+            .is_err(),
+        "backup_runs must reject unknown outcomes"
+    );
 }

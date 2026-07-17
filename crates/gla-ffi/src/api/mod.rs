@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod collection;
 pub mod health;
 pub mod language;

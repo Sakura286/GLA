@@ -127,6 +127,7 @@ pub fn collect_vocabulary_sense(
         Timestamp::now(),
     )
     .map_err(collection_error_message)?;
+    crate::api::backup::spawn_daily_backup(&paths);
     Ok(CollectionResultDto {
         outcome: outcome_name(result.outcome).to_owned(),
         card_id: result.card_id.to_string(),

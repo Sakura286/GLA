@@ -62,6 +62,7 @@ entity_id!(AiUsageId);
 entity_id!(AiCacheId);
 entity_id!(ResourcePackageId);
 entity_id!(UserReadingOverrideId);
+entity_id!(BackupRunId);
 
 #[cfg(test)]
 mod tests {
