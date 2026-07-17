@@ -37,8 +37,8 @@ Immediate task: `todo/NEXT_TASK.md`
   without reading or printing dialogue content.
 - **Phase 6 implementation was authorized on 2026-07-17 and is in progress:
   Gates 0-2 are complete, Gate 3 is mostly complete, the Gate 4 atomic
-  collection/uncollect services are implemented and tested, and Gates 5-10
-  remain.** Exact per-gate status and the recommended continuation order are
+  collection/uncollect services and the Gate 5 FSRS wrapper conformance are
+  implemented and tested, and Gates 6-10 remain.** Exact per-gate status and the recommended continuation order are
   recorded in `todo/NEXT_TASK.md` ("Phase 6 progress and handoff").
   `docs/phase6-plan.md` freezes exact sense identity,
   definition/provenance snapshots, retained private crops, atomic collection
@@ -177,7 +177,8 @@ Environment observations may become stale. Re-run the repository doctor rather t
   Wiktionary production resources and the completed Phase 5 pipeline.
 - Phase 5 has no remaining implementation or acceptance blocker.
 - Phase 6 implementation is approved under `docs/phase6-plan.md`; Gate 0 passed
-  without requiring an installation and Gates 2 and 3 are in progress. Phase 7 and all
+  without requiring an installation and Gates 2, 4 and 5 are complete with Gate 3
+  mostly complete. Phase 7 and all
   later phases remain unauthorized.
 - Terminal/source-build launches may be denied GlobalShortcuts identity and
   correctly retain the application button fallback.

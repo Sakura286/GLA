@@ -1,8 +1,8 @@
 # Phase 6 Vocabulary, FSRS, Backup and Restore Plan
 
 Status: **Implementation authorized and in progress (2026-07-17): Gates 0-2
-complete, Gate 3 mostly complete, Gate 4 collection services implemented and
-tested; per-gate detail in `todo/NEXT_TASK.md`**
+complete, Gate 3 mostly complete, Gate 4 collection services and Gate 5 FSRS
+conformance implemented and tested; per-gate detail in `todo/NEXT_TASK.md`**
 
 ## Outcome
 

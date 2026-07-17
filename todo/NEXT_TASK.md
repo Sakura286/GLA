@@ -1,7 +1,7 @@
 # Next Task
 
-Status: **Phase 6 implementation approved; Gates 2 and 3 in progress and the
-Gate 4 atomic collection service core is implemented with tests (2026-07-17)**
+Status: **Phase 6 implementation approved; Gates 0-2, 4 and 5 complete, Gate 3
+mostly complete (2026-07-17)**
 
 ## Completed Phase 2
 
@@ -186,27 +186,37 @@ Done and verified:
     (10 tests over the frozen collection fixture cases) plus 2 storage
     atomicity tests (typed `Busy` without a partial graph; full rollback on a
     token/revision conflict).
+- **Gate 5**: FSRS wrapper conformance is complete and tested:
+  - `crates/gla-srs/tests/conformance.rs` loads the frozen
+    `fixtures/phase6/fsrs-6.6.1-conformance-v1.json`, pins the fixture
+    metadata to `UPSTREAM_VERSION`/`WRAPPER_POLICY_VERSION`, checks every
+    case/rating interval, stability and difficulty within the declared 1e-5
+    tolerance plus exact rounded days, and replays the frozen new-card Good
+    state into the four-day follow-up case;
+  - `gla-srs` exposes `ALGORITHM`, `DEFAULT_DESIRED_RETENTION` (0.9),
+    `DEFAULT_MAXIMUM_INTERVAL_DAYS` (36500), canonical
+    `Scheduler::parameters_json` and its SHA-256 `parameters_hash`;
+  - `completed_elapsed_days` counts whole UTC 24-hour periods with clock-skew
+    and saturation guards;
+  - determinism, invalid-parameter and extreme-value coverage; `Scheduler::new`
+    now rejects `desired_retention <= 0.0` to match the domain config.
 
 Not done, in recommended order:
 
-1. **Gate 5 completion**: `gla-srs` wraps pinned `fsrs 6.6.1` with rating
-   mapping, rounding/clamping and config hashing, but has no numeric
-   conformance tests against `fixtures/phase6/fsrs-6.6.1-conformance-v1.json`
-   and no elapsed-days/replay/tolerance coverage yet.
-2. **Gate 6**: review queue/quota/study-day semantics and the atomic review
+1. **Gate 6**: review queue/quota/study-day semantics and the atomic review
    service (`fixtures/phase6/study-day-cases-v1.json` is frozen for this).
-3. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
+2. **Gate 3 leftovers**: orphan media reconciliation after an injected SQLite
    failure and reference-aware media deletion (plan items 9-10).
-4. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
+3. **Gate 7**: generated FFI (`just generate`, needs `just install-tools`
    tooling) and the localized collection/review/data Flutter UI.
-5. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
+4. **Phase 6B Gates 8-10**: rotating backups, archive v1 export, restore with
    crash-recovery journal (`fixtures/phase6/archive-cases-v1.json` is frozen).
-6. Full verification matrix and the real Fate + isolated-restore acceptance.
+5. Full verification matrix and the real Fate + isolated-restore acceptance.
 
-Verification at handoff: `cargo test --workspace` 152 passed / 0 failed;
-`cargo fmt --all --check` and `cargo clippy --workspace --all-targets --
--D warnings` clean; `just test` (including 20 Flutter widget tests) and
-`just analyze` pass.
+Verification at handoff: `cargo test --workspace` 162 passed / 0 failed / 9
+ignored; `cargo fmt --all --check` and `cargo clippy --workspace
+--all-targets -- -D warnings` clean; `just test` (including 20 Flutter widget
+tests), `just analyze` and `just build` pass.
 
 ## Current authorization
 
